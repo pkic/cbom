@@ -137,7 +137,7 @@ Source: <https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_F
 | Id | Clause | Question | Evidence | Expressible | Required | Evaluable | Verdict | Checked |
 |---|---|---|---|---|---|---|---|---|
 | CNSA-category | Transition timeline by category of technology (FAQ version 2.0, April 2024; not repeated in version 2.1) | Does each interface support and prefer, or exclusively use, CNSA 2.0 algorithms by the date set for the product's category? | interface-disclosure I3, I4, I5; pqc-migration I1, I2, I3, I8, G1 | yes | yes | partly | Partial | primary |
-| CNSA-signing | Firmware and software signing: LMS or XMSS preferred now (FAQ version 2.1); fielded equipment transitioned by 31 December 2030 (FAQ version 2.1, p. 12; version 2.2, pp. 18-19) | Which algorithm does the product use to verify new software and firmware, and can that algorithm and its trust anchor be replaced? | change-core I13, I14; pqc-migration-ot I4 | partly | partly | partly | Partial | primary |
+| CNSA-signing | Firmware and software signing: LMS or XMSS preferred now, ML-DSA allowed (FAQ version 2.2, pp. 8, 11, 15); fielded equipment transitioned by 31 December 2030 (FAQ version 2.1, p. 12; version 2.2, pp. 18-19) | Which algorithm does the product use to verify new software and firmware, and can that algorithm and its trust anchor be replaced? | change-core I13, I14; pqc-migration-ot I4 | partly | partly | partly | Partial | primary |
 | CNSA-acquisition | CNSSP 15, as given in the FAQ version 2.2 (as in version 2.1): new acquisitions CNSA 2.0 compliant from 1 January 2027 | Does the product support CNSA 2.0 algorithms for each cryptographic purpose? | pqc-migration I1, I2, I3, I4, I5, G1 | yes | yes | yes | Deeper profile | primary |
 
 ## Gaps
