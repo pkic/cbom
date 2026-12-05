@@ -7,8 +7,8 @@ instrument:
   appliesTo: "Owners, operators and vendors of US national security systems"
   source: https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF
   summary: >
-    Names the algorithms for national security systems. The current FAQ (version 2.1,
-    December 2024) gives the dates of CNSSP 15: new acquisitions must be CNSA 2.0
+    Names the algorithms for national security systems. The current FAQ (version 2.2,
+    October 2026) gives the dates of CNSSP 15, as version 2.1 (December 2024) did: new acquisitions must be CNSA 2.0
     compliant from 1 January 2027, equipment and services that cannot support CNSA 2.0
     are phased out by 31 December 2030, and CNSA 2.0 is mandated by 31 December 2031,
     each unless otherwise noted. For firmware and software signing it prefers LMS or
@@ -42,7 +42,7 @@ questions:
       programme.
 
   - id: CNSA-signing
-    clause: "Firmware and software signing: LMS or XMSS preferred now; fielded equipment transitioned by 31 December 2030 (FAQ version 2.1)"
+    clause: "Firmware and software signing: LMS or XMSS preferred now, ML-DSA allowed (FAQ version 2.2, pp. 8, 11, 15); fielded equipment transitioned by 31 December 2030 (FAQ version 2.1, p. 12; version 2.2, pp. 18-19)"
     checked: primary
     question: >
       Which algorithm does the product use to verify new software and firmware, and
@@ -65,7 +65,7 @@ questions:
       change core.
 
   - id: CNSA-acquisition
-    clause: "CNSSP 15, as given in the FAQ version 2.1: new acquisitions CNSA 2.0 compliant from 1 January 2027"
+    clause: "CNSSP 15, as given in the FAQ version 2.2 (as in version 2.1): new acquisitions CNSA 2.0 compliant from 1 January 2027"
     checked: primary
     question: "Does the product support CNSA 2.0 algorithms for each cryptographic purpose?"
     evidence:
