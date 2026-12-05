@@ -130,15 +130,15 @@ The order requires agencies to review the cryptographic inventories of high valu
 
 US, guidance for national security systems, 2022-09. Applies to: Owners, operators and vendors of US national security systems.
 
-Names the algorithms for national security systems. The current FAQ (version 2.1, December 2024) gives the dates of CNSSP 15: new acquisitions must be CNSA 2.0 compliant from 1 January 2027, equipment and services that cannot support CNSA 2.0 are phased out by 31 December 2030, and CNSA 2.0 is mandated by 31 December 2031, each unless otherwise noted. For firmware and software signing it prefers LMS or XMSS now. The earlier FAQ (version 2.0, April 2024) set two dates for each category of technology, for example software and firmware signing (prefer by 2025, exclusively by 2030) and operating systems (2027 and 2033). Version 2.1 does not repeat that table.
+Names the algorithms for national security systems. The current FAQ (version 2.2, October 2026) gives the dates of CNSSP 15, as version 2.1 (December 2024) did: new acquisitions must be CNSA 2.0 compliant from 1 January 2027, equipment and services that cannot support CNSA 2.0 are phased out by 31 December 2030, and CNSA 2.0 is mandated by 31 December 2031, each unless otherwise noted. For firmware and software signing it prefers LMS or XMSS now. The earlier FAQ (version 2.0, April 2024) set two dates for each category of technology, for example software and firmware signing (prefer by 2025, exclusively by 2030) and operating systems (2027 and 2033). Version 2.1 does not repeat that table.
 
 Source: <https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF>
 
 | Id | Clause | Question | Evidence | Expressible | Required | Evaluable | Verdict | Checked |
 |---|---|---|---|---|---|---|---|---|
 | CNSA-category | Transition timeline by category of technology (FAQ version 2.0, April 2024; not repeated in version 2.1) | Does each interface support and prefer, or exclusively use, CNSA 2.0 algorithms by the date set for the product's category? | interface-disclosure I3, I4, I5; pqc-migration I1, I2, I3, I8, G1 | yes | yes | partly | Partial | primary |
-| CNSA-signing | Firmware and software signing: LMS or XMSS preferred now; fielded equipment transitioned by 31 December 2030 (FAQ version 2.1) | Which algorithm does the product use to verify new software and firmware, and can that algorithm and its trust anchor be replaced? | change-core I13, I14; pqc-migration-ot I4 | partly | partly | partly | Partial | primary |
-| CNSA-acquisition | CNSSP 15, as given in the FAQ version 2.1: new acquisitions CNSA 2.0 compliant from 1 January 2027 | Does the product support CNSA 2.0 algorithms for each cryptographic purpose? | pqc-migration I1, I2, I3, I4, I5, G1 | yes | yes | yes | Deeper profile | primary |
+| CNSA-signing | Firmware and software signing: LMS or XMSS preferred now (FAQ version 2.1); fielded equipment transitioned by 31 December 2030 (FAQ version 2.1, p. 12; version 2.2, pp. 18-19) | Which algorithm does the product use to verify new software and firmware, and can that algorithm and its trust anchor be replaced? | change-core I13, I14; pqc-migration-ot I4 | partly | partly | partly | Partial | primary |
+| CNSA-acquisition | CNSSP 15, as given in the FAQ version 2.2 (as in version 2.1): new acquisitions CNSA 2.0 compliant from 1 January 2027 | Does the product support CNSA 2.0 algorithms for each cryptographic purpose? | pqc-migration I1, I2, I3, I4, I5, G1 | yes | yes | yes | Deeper profile | primary |
 
 ## Gaps
 
