@@ -1,76 +1,89 @@
 # Contributing
 
-This guide describes how work moves through the CBOM Profiles Working Group. The goal is that
-anyone — a long-standing member or someone arriving six weeks late — can see what has been
-decided, what is still open, and how to weigh in.
+This guide explains how you can take part in the CBOM Profiles Working Group and how a
+suggestion becomes part of the work. You do not need to install anything or use a command line.
+Most participation happens on GitHub in the browser, and you can send suggestions by email.
 
-## The lifecycle of a topic
+## Where the work stands
 
-Every aspect of the methodology, and every sub-question within it, moves through four states.
-The state is shown by a `status:` label.
+The Release 1 publications record the methodology, the example profiles and the positions the
+working group has taken so far. They are Working Draft 0.1 and are open for comment. Decision
+0027 sets the rule for what happens next:
 
-1. **Raised** — A topic is opened. Open-ended exploration starts as a **Discussion**; a topic
-   that is already a concrete choice starts as an **Issue**. Either way, use the
-   [aspect topic template](./.github/ISSUE_TEMPLATE/aspect-topic.md) so the objective,
-   background, options, and open questions are stated up front. Apply the `aspect:*` label and,
-   if relevant, an `orientation:*` label.
+- Every decision taken before Release 1 is closed by the publications.
+- New questions start in the register of questions raised after Release 1,
+  [`questions-after-release-1.md`](questions-after-release-1.md).
+- When the publications are issued, they move to the PKI Consortium platform and are governed
+  there. The repository then keeps the methodology pages, profiles, examples and tools consistent
+  with them. The repository is tagged `release-1` at that point.
 
-2. **Deliberating** (`status:deliberating`) — The argument is open. Options are added and
-   challenged; questions are surfaced. Reactions (👍/👎) are *signal*, not the decision
-   mechanism. Keep one canonical thread per topic — link related threads rather than forking
-   the discussion.
+You can download the publications from the [website](https://pkic.github.io/cbom/), and read their
+Markdown sources in [`publications/src`](publications/src).
 
-3. **Converging** (`status:converging`) — Options have narrowed. A maintainer or the aspect
-   owner posts a **proposed decision** in the thread and gives notice (e.g. "decision in 7
-   days unless objections"). If the topic began as a Discussion, promote it to an Issue now so
-   it can be closed and linked to a PR.
+## How you can contribute
 
-4. **Decided** (`status:decided`) — The decision rule (below) has been satisfied. A
-   **decision record** is committed to [`/decisions`](./decisions) and linked from the issue.
-   The issue is closed when the corresponding spec change merges. If a topic is parked, use
-   `status:deferred` or `status:blocked` and say why.
+| You want to | Do this |
+|---|---|
+| Comment on a publication or an application-domain document | Open an issue with the *Comment on the drafts* template. Name the document and the section, say what is wrong or unclear, and propose a change if you have one. |
+| Report a defect in a profile, an example or a tool | Open an issue with the *Defect* template. Give the commands and files that reproduce it, what happened and what you expected. |
+| Suggest a tool for the tooling registry | Open an issue with the *Suggest a tool* template, or email the details to **cbom@lists.pkic.org**. Include a link to where the tool's maintainer states that it works with CBOMs. |
+| Suggest a reference for the reference register | Open an issue with the *Suggest a reference* template, or email **cbom@lists.pkic.org**. Include a link to the document itself. |
+| Explore an idea that is not yet a concrete proposal | Start a [Discussion](https://github.com/pkic/cbom/discussions). It can become an issue later. |
+| Change a file yourself | Open a pull request. The section on pull requests below explains what a pull request needs. |
 
-## The decision rule
+The most useful issues are specific. "Section 6.7 says a document conforms when every MUST rule
+holds, but it does not say what happens to a withheld value" is easier to act on than "the
+conformance chapter is unclear". If you found the problem by running a tool, include the command
+and the output.
 
-Default: **lazy consensus.** A proposed decision that draws no sustained objection within the
-notice period (default 7 calendar days) is adopted. "Sustained objection" means a substantive
-concern, not a preference — the objector is expected to propose an alternative.
+## How a suggestion becomes a change
 
-If consensus cannot be reached, escalate in this order:
+1. **Someone opens an issue.** A maintainer labels it and answers any question that has an answer
+   already.
+2. **A small fix goes straight to a pull request.** Typing errors, broken links and tool defects
+   with a clear cause are fixed without further discussion.
+3. **A question that changes a profile or a position goes into the register.** It gets an
+   identifier (R2-nn), states where it came from, what is already settled and what is left, and
+   later records its resolution.
+4. **The working group decides by lazy consensus.** A maintainer posts a proposed decision in the
+   issue and gives notice, normally seven calendar days. If nobody raises a substantive objection
+   in that time, the decision stands. A substantive objection explains the problem and proposes
+   an alternative; a preference alone is not enough.
+5. **If there is an objection that the thread cannot resolve,** the chair takes the question to
+   the next working-group call. The meeting notes record the outcome and any minority view.
+6. **A decision that sets a lasting position gets a decision record** in
+   [`decisions`](decisions), copied from [`decisions/0000-template.md`](decisions/0000-template.md).
+   The record states the options, the decision and the reasons. The pull request that implements
+   it links the record.
 
-1. The **aspect owner** makes a call and records the dissent in the decision record.
-2. Failing that, the topic goes to the next working-group **call** for a decision, with the
-   outcome recorded in committed meeting notes and the decision record.
+## Pull requests
 
-Record *who decided and why*, including any minority position. The audit trail matters more
-than unanimity.
+- **Work in Markdown.** The publications are written in Markdown, and the Word files are built
+  from it. Do not edit the Word files by hand.
+- **Run the tests.** `bash tests/run-profile-tests.sh` checks every profile, example, tool and
+  generated file. CI runs the same checks on every pull request, and a pull request must pass
+  them before it is merged.
+- **Regenerate what you change.** Every example CBOM, report and generated page is built by a
+  script in [`tools`](tools). If you change a profile or a builder, run the builder rather than
+  editing its output. [`tests/README.md`](tests/README.md) describes each check, and the test
+  output names the script to run when a generated file is out of date.
+- **Keep one change per pull request,** and link the issue it closes, for example
+  "Closes #98".
 
-## Roles
+## Calls and meetings
 
-- **Aspect owners** — listed in [`.github/CODEOWNERS`](./.github/CODEOWNERS). An owner shepherds
-  their aspect from raised to decided, keeps its thread canonical, and drafts its spec section.
-  Owners are not sole deciders; they drive the process.
-- **Maintainers** — manage labels, the board, releases, and the decision cadence. They can
-  invoke the decision rule.
-- **Contributors** — anyone participating. No special status is needed to raise a topic, argue
-  a position, or open a PR.
+Working-group calls are part of the process. The [meetings page](https://pkic.github.io/cbom/meetings/)
+lists past and upcoming calls, with agendas and recordings. A decision taken on a call is recorded
+in the issue or the decision record it concerns, so that people who were not on the call can
+follow it. [`CONTRIBUTING-meetings.md`](CONTRIBUTING-meetings.md) explains how maintainers keep
+the meetings and presentations pages up to date.
 
-## Decisions are records, not threads
+## Guides for maintainers
 
-When a topic is decided, copy [`decisions/0000-template.md`](./decisions/0000-template.md) to
-`decisions/NNNN-short-title.md`, fill it in, and link it from the issue. This is the single
-source of truth for *what was decided and why* — the thread is the evidence behind it, not the
-record of it.
+- [`CONTRIBUTING-tooling.md`](CONTRIBUTING-tooling.md): how the tooling registry is maintained.
+- [`CONTRIBUTING-references.md`](CONTRIBUTING-references.md): how the reference register is
+  maintained.
+- [`CONTRIBUTING-meetings.md`](CONTRIBUTING-meetings.md): how the meetings, presentations and
+  polls pages are maintained.
 
-## The specification evolves by pull request
-
-The methodology draft lives in `spec/` as **Markdown**. Wording is discussed at line level in
-PR review, which keeps the argument about *text* attached to the *text*. A PR that implements a
-decision should link the decision record. Word/PDF are generated for publication; do not edit
-binary formats in the repo.
-
-## Connecting async and sync
-
-Working-group calls are part of the process, not a side channel. Commit meeting notes to the
-repo (e.g. `meetings/YYYY-MM-DD.md`) and link the issues discussed, so a decision taken on a
-call is traceable from its issue and vice versa.
+If anything here is unclear, open a Discussion in the **General** category and ask.
