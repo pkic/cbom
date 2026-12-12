@@ -148,16 +148,16 @@ three producers · product records, system record, asset owner's register
 
 ### 8.2 Component profile: `pqc-migration-ot` v0.2 (in Release 1)
 
-Release 1 publishes the component profile as PQC Migration for substation components (Publication 2, 8.2 and Annex A), and this document applies it. It extends the change core. It raises certificationImpact, which the change core and PQC Migration share at SHOULD, to MUST, and adds two rules of its own:
+Release 1 publishes the component profile as PQC Migration for substation components (Publication 2, 8.2 and Annex A), and this document applies it. It extends the change core. It raises two rules of the change core to MUST: certificationImpact, which the change core and PQC Migration share at SHOULD, and verifierReplaceable. It adds one rule of its own:
 
 | Rule             | Requirement                                                                                                                                                                                                                                                                                 | Level  |
 |------------------------|--------------------------------------------------------------|---------------|
 | change-core\#I17 | `certificationImpact` on every interface except a peer interface: `none`, `retest`, `recertification`, or `not-applicable` where no capability is planned | MUST   |
 | change-core\#I18 | `impactedCertification` where the impact is a re-test or a re-certification                                                                                                                                                                                         | SHOULD |
 | I3               | `keysStoredIn` on every service interface, naming the interface that delivers or holds its keys                                                                                                                                                                    | MUST   |
-| I4               | `verifierReplaceable` on every interface that carries updates: `in-field`, `bootloader-update` or `not-replaceable`                                                                               | MUST   |
+| change-core\#I20 | `verifierReplaceable` on every interface that delivers updates: `in-field`, `bootloader-update` or `not-replaceable` | MUST   |
 
-The change core already supplies the update path: `updateMechanism` for the product and each management interface, `updateAuthority` where an interface carries updates, and `keyReplaceable` on storage.
+The change core already supplies the update path: `updateMechanism` for the product and each management interface, `updateAuthority` where an interface carries updates, `updateVerificationAlgorithm` where an interface delivers updates, and `keyReplaceable` on storage.
 
 ### 8.3 System profile: `ot-system`
 
@@ -353,7 +353,7 @@ The published record describes the protection IED, with ten interfaces:
 | `peer-ptp`                                      | peer         | IEEE 1588                        | Usually no cryptography                                                                                                      |
 | `sto-keys`                                      | storage      | —                                | The device private key and trust anchors                                                                                     |
 
-The record conforms to interface enumeration, the baseline, the change core and `pqc-migration-ot`. Two variants each leave out one fact. `…-fail-core-I13` has no `updateMechanism` on the enrolment interface, and fails the change core and the component profile. `…-fail-ot-I4` has no `verifierReplaceable` on the firmware update interface, and fails the component profile only.
+The record conforms to interface enumeration, the baseline, the change core and `pqc-migration-ot`. Three variants each leave out one fact. `…-fail-core-I13` has no `updateMechanism` on the enrolment interface, and `…-fail-core-I19` has no `updateVerificationAlgorithm` on the firmware update interface. Each fails the change core and the component profile. `…-fail-verifier` has no `verifierReplaceable` on the firmware update interface, and fails the component profile only.
 
 ### 11.4 What a planner can see
 

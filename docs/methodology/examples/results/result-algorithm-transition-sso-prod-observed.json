@@ -3,19 +3,19 @@
   "resultFormatVersion": "0.1",
   "policy": {
     "policyId": "pkic.example.policy.algorithm-transition",
-    "version": "0.4",
+    "version": "0.5",
     "file": "policy-algorithm-transition.policy.json",
     "digest": {
       "alg": "SHA-256",
-      "value": "e1b99cee28cc0494ce5f2c220cc4238021867bad52d9669d0d479d66bba1b08d"
+      "value": "577b03b0781715e8a3b0d38d4ff4e48bc1e6cfd29cc225d77a47b3c8716dd397"
     },
     "classificationSource": {
       "setId": "pkic.example.classification.algorithms",
-      "version": "0.1",
+      "version": "0.2",
       "file": "pkic-example-algorithms.classification.json",
       "digest": {
         "alg": "SHA-256",
-        "value": "463c109c0cc29f3ea48e286cf80ff83fceb6821a000158043be3c40c8e04a57d"
+        "value": "a7fefbcb47677b19d21948984ed4fefb646f5ecc3999b7df16ed37173478af6c"
       }
     }
   },
@@ -35,8 +35,9 @@
     }
   ],
   "summary": {
-    "acceptable": 18,
-    "not-applicable": 13
+    "acceptable": 15,
+    "not-applicable": 13,
+    "indeterminate-strength": 3
   },
   "findings": [
     {
@@ -280,13 +281,14 @@
       "attribute": "authentication",
       "value": "RSA-PKCS1-1.5-SHA-256",
       "family": "RSA",
-      "securityStrength": 112,
+      "securityStrength": null,
       "quantumVulnerable": true,
-      "status": "acceptable",
-      "nextTransition": {
-        "status": "deprecated",
-        "after": "2030-12-31"
-      }
+      "reason": "the algorithm name does not bind the key size or curve that its strength depends on",
+      "status": "indeterminate-strength",
+      "possibleStatuses": [
+        "acceptable",
+        "disallowed"
+      ]
     },
     {
       "document": "cbom-keycloak-deployment-observed.cdx.json",
@@ -308,13 +310,14 @@
       "attribute": "authentication",
       "value": "RSA-PKCS1-1.5-SHA-256",
       "family": "RSA",
-      "securityStrength": 112,
+      "securityStrength": null,
       "quantumVulnerable": true,
-      "status": "acceptable",
-      "nextTransition": {
-        "status": "deprecated",
-        "after": "2030-12-31"
-      }
+      "reason": "the algorithm name does not bind the key size or curve that its strength depends on",
+      "status": "indeterminate-strength",
+      "possibleStatuses": [
+        "acceptable",
+        "disallowed"
+      ]
     },
     {
       "document": "cbom-keycloak-deployment-observed.cdx.json",
@@ -336,13 +339,14 @@
       "attribute": "authentication",
       "value": "RSA-PKCS1-1.5-SHA-256",
       "family": "RSA",
-      "securityStrength": 112,
+      "securityStrength": null,
       "quantumVulnerable": true,
-      "status": "acceptable",
-      "nextTransition": {
-        "status": "deprecated",
-        "after": "2030-12-31"
-      }
+      "reason": "the algorithm name does not bind the key size or curve that its strength depends on",
+      "status": "indeterminate-strength",
+      "possibleStatuses": [
+        "acceptable",
+        "disallowed"
+      ]
     },
     {
       "document": "cbom-keycloak-deployment-observed.cdx.json",

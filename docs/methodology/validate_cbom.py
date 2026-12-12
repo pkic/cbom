@@ -533,6 +533,14 @@ def _literal_stages_tighten(old, new):
 
 
 def _subject_form_tightens(old, new):
+    # Each other accepted form must also be accepted by the base: adding one
+    # relaxes the rule (R2-33).
+    oa, na = old.get("alsoAccept") or {}, new.get("alsoAccept") or {}
+    for subject_type, forms in na.items():
+        extra = set(forms) - set(oa.get(subject_type, []))
+        if extra:
+            return (False, "accepts %s for a %s, which the base does not"
+                    % (", ".join(sorted(extra)), subject_type))
     o, n = old.get("startsWith"), new.get("startsWith")
     if isinstance(o, dict) or isinstance(n, dict):
         if not (isinstance(o, dict) and isinstance(n, dict)):
@@ -919,6 +927,46 @@ def identities(el):
     return out
 
 
+def manufacturer_part_numbers(el):
+    """The (part number, manufacturer) pairs an element is identified by: an
+    'mpn' identity whose party is the element's manufacturer, named by its
+    organisation. A part number is assigned by the original manufacturer, so it
+    identifies a product only together with the manufacturer's name (R2-33)."""
+    parties = {p.get("bom-ref"): p for p in el.get("parties", []) or []}
+    out = []
+    for ident in el.get("identifiers", []) or []:
+        party = parties.get(ident.get("party"))
+        roles = [r.get("role") for r in (party or {}).get("roles", []) or []]
+        maker = ((party or {}).get("organization") or {}).get("name")
+        if "manufacturer" not in roles or not maker:
+            continue
+        for i in ident.get("identities", []) or []:
+            scheme = i.get("scheme")
+            name = scheme if isinstance(scheme, str) else (scheme or {}).get("name")
+            if name == "mpn" and i.get("value"):
+                out.append((i["value"], maker))
+    return out
+
+
+def authorship(bom, subject):
+    """Who wrote the document and who supplies the subject, by organisation name,
+    from the subject's parties (CycloneDX 2.0) or metadata.supplier. 'thirdParty'
+    is True only when both are known and differ."""
+    author, supplier = None, None
+    for party in subject.get("parties", []) or []:
+        roles = [r.get("role") for r in party.get("roles", []) or []]
+        name = (party.get("organization") or {}).get("name")
+        if not name:
+            continue
+        if "author" in roles and not author:
+            author = name
+        if ("supplier" in roles or "manufacturer" in roles) and not supplier:
+            supplier = name
+    supplier = supplier or ((bom.get("metadata") or {}).get("supplier") or {}).get("name")
+    return {"author": author, "supplier": supplier,
+            "thirdParty": bool(author and supplier and author != supplier)}
+
+
 def purl_of(el):
     for scheme, value in identities(el):
         if scheme == "purl":
@@ -1124,6 +1172,8 @@ def extract_product(bom, registry=None):
             # of what it describes cannot be matched to a deployment, compared
             # with last quarter's, or joined to an SBOM.
             "identifier": ident,
+            "partNumbers": manufacturer_part_numbers(subject),
+            "authorship": authorship(bom, subject),
             "identifierFallback": "%s@%s" % (subject.get("name"), subject.get("version"))
                                   if subject.get("name") and subject.get("version") else None,
             "phases": phases, "docStage": stages[0] if len(stages) == 1 else None,
@@ -1492,7 +1542,12 @@ def check_group_rule(iface, rule, profile):
     for key in required_keys(rule, profile):
         depth = "in scope" if (not scoped or key in scoped) else "status only"
         values = entries.get(key)
-        if not values:
+        if not values and entry_markers.get(key):
+            # The entry exists only as disclosure markers, for example a status
+            # the author declares unknown. Its members are evaluated, so the
+            # report says 'unknown' rather than 'missing' (R2-34).
+            values = {}
+        elif not values:
             rows.append({"id": rule["_qid"], "level": rule["level"],
                          "attribute": "%s[%s]" % (rule["keyedBy"], key),
                          "ok": False, "state": "undeclared",
@@ -1589,11 +1644,15 @@ def check_product(product, interfaces, constraint, profile):
                 return (False, "no identifier form is defined for a subject of type %r"
                         % product.get("subjectType"))
         value = product.get("identifier")
+        also = (spec.get("alsoAccept") or {}).get(product.get("subjectType") or "", [])
         if present(value):
             if prefix and not str(value).startswith(prefix):
                 return (False, "subject identified as %r, which is not a %s identifier"
                         % (value, prefix))
             return (True, "= %r" % (value,))
+        if "mpn" in also and product.get("partNumbers"):
+            return (True, "= manufacturer part number %s"
+                    % ", ".join("%r by %s" % pm for pm in product["partNumbers"]))
         if product.get("identifierFallback"):
             return (False, "subject named as %r but carries no identifier in the "
                     "required form; a name and a version are not a stable identifier"
@@ -1903,6 +1962,14 @@ def validate(bom, profile, registry=None, as_of=None):
                                                     iface.get("_disclosure", {}), {}, registry)
             rows.append({"id": rule["_qid"], "level": rule["level"], "attribute": rule["context"],
                          "ok": ok, "state": state, "detail": detail})
+        who = product.get("authorship") or {}
+        if who.get("thirdParty"):
+            # A fact the author declares unknown still fails a MUST rule, but the
+            # reader is told who could supply it (R2-34).
+            for r in rows:
+                if r["state"] == "unknown":
+                    r["detail"] = "%s; the author (%s) is not the supplier, %s, who can state it" % (
+                        r["detail"], who["author"], who["supplier"])
         rows.sort(key=lambda r: rule_sort_key(r, chain))
         iface_ok = all(r["ok"] for r in rows if r["level"] == "MUST")
         report["interfaces"].append({

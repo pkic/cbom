@@ -191,11 +191,11 @@ A security policy maps well onto HSM Product:
 
 The record does not conform, and its failures show what a security policy cannot supply:
 
--   **Identification.** The module has part numbers and a certificate, but no package URL, which the baseline requires of a product (question register R2-33).
+-   **Identification.** The module has part numbers and a certificate, but no package URL. The baseline accepts a manufacturer part number with the manufacturer's name for such a product (R2-33), so the record passes P3 on its part numbers.
 
 -   **SBOM and vulnerability statements.** The security policy points to neither. Only the vendor can say whether they are published.
 
--   **Plans.** A security policy states what the validated firmware does, never what the vendor plans. On the PED, firmware load, cloning and export interfaces it lists only classical asymmetric algorithms, so the post-quantum status for those purposes is unknown (R2-34).
+-   **Plans.** A security policy states what the validated firmware does, never what the vendor plans. On the PED, firmware load, cloning and export interfaces it lists only classical asymmetric algorithms, so the post-quantum status for those purposes is unknown. The record declares it `unknown`. The rule still fails, and the report names Thales as the party who can state it (R2-34).
 
 -   **Signature state.** It lists LMS key generation and signing, but says nothing about protecting the signature state after a restore or a cloning. That supports the signature state attribute proposed in 8.1.
 
@@ -265,7 +265,7 @@ The financial services document describes AWS Payment Cryptography as a service 
 
 1.  Ask the vendor to review the Luna T7 record and supply the facts marked unknown, and write a record of the network appliance that cites it.
 
-2.  Settle R2-33 (identifying a product that has no package URL) and R2-34 (a capability status that the source does not state).
+2.  Ask Thales for the capability statuses the record declares unknown (R2-34).
 
 3.  Make the HSM Product rule on the PCI PTS HSM approval reference apply only when the HSM has an approval.
 

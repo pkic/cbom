@@ -1,7 +1,7 @@
 {
   "specFormat": "CycloneDX",
   "specVersion": "2.0",
-  "$comment": "NON-CONFORMING EXAMPLE. The protection IED record with verifierReplaceable left out on the firmware update interface. Fails pqc-migration-ot#I4 only: the operator cannot tell whether the device can be updated or has to be replaced.",
+  "$comment": "NON-CONFORMING EXAMPLE. The protection IED record with verifierReplaceable left out on the firmware update interface. Fails the substation component profile only, which raises change-core#I20 to MUST: the operator cannot tell whether the device can be updated or has to be replaced. The change core asks for the fact at SHOULD.",
   "serialNumber": "urn:uuid:0d7a5e10-62f3-4b51-9e3a-61850000c004",
   "version": 1,
   "metadata": {
@@ -816,6 +816,10 @@
             {
               "name": "pkic:profile:updateAuthoritySupported",
               "value": "installer"
+            },
+            {
+              "name": "pkic:profile:updateVerificationAlgorithm",
+              "value": "ECDSA-P-256-SHA-256"
             },
             {
               "name": "pkic:profile:certificationImpact",

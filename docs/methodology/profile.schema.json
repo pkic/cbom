@@ -461,9 +461,21 @@
                   }
                 }
               ]
+            },
+            "alsoAccept": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "mpn"
+                  ]
+                }
+              },
+              "$comment": "Other identifier forms accepted per subject type. 'mpn': a manufacturer part number together with the manufacturer's name (R2-33)."
             }
           },
-          "$comment": "A single prefix, or one prefix per subject type."
+          "$comment": "A single prefix, or one prefix per subject type, and optionally other accepted forms per subject type."
         },
         "productAttribute": {
           "type": "string"

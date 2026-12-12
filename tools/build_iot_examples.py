@@ -184,6 +184,7 @@ def s2():
                                        "the bootloader, so a larger post-quantum signature costs flash, not frames."),
             ("updateMechanism", "remote-managed"), ("updateAuthority", "platform"),
             ("updateAuthoritySupported", ["platform", "vendor"]),
+            ("updateVerificationAlgorithm", "ECDSA-P-256-SHA-256"), ("verifierReplaceable", "bootloader-update"),
             ("keysStoredIn", "sto-keys"), ("terminationOptions", "device"),
             ("executionEnvironment", "secure-element")]),
         iface("sto-keys", "LoRaWAN root key and firmware verification key, in a secure element", "storage", [

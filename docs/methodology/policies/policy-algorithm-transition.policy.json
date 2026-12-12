@@ -2,7 +2,7 @@
   "policyFormat": "pkic.cbom.policy",
   "policyFormatVersion": "0.2",
   "policyId": "pkic.example.policy.algorithm-transition",
-  "version": "0.4",
+  "version": "0.5",
   "title": "Quantum-vulnerable algorithm transition (NIST IR 8547, final)",
   "status": "illustrative",
   "interpretation": "mechanical",
@@ -28,11 +28,11 @@
   },
   "classificationSource": {
     "setId": "pkic.example.classification.algorithms",
-    "version": "0.1",
+    "version": "0.2",
     "file": "pkic-example-algorithms.classification.json",
     "digest": {
       "alg": "SHA-256",
-      "value": "463c109c0cc29f3ea48e286cf80ff83fceb6821a000158043be3c40c8e04a57d"
+      "value": "a7fefbcb47677b19d21948984ed4fefb646f5ecc3999b7df16ed37173478af6c"
     }
   },
   "schedule": [
@@ -61,6 +61,12 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.5",
+      "date": "2026-12-12",
+      "kind": "tightening",
+      "summary": "Uses classification set 0.2 (R2-32). A quantum-vulnerable algorithm whose name does not bind its key size or curve has no strength, and its finding is reported as indeterminate-strength instead of being placed on a schedule row by an assumed strength. After 2030 the outcome is the same at every strength, so only the status before 2031 of possibly short keys is affected."
+    },
     {
       "version": "0.4",
       "date": "2026-11-26",

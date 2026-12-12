@@ -178,6 +178,7 @@ def interfaces():
             ("integrationConstraints", "Firmware images are signed ECDSA-P256-SHA256 and verified by the bootloader."),
             ("updateMechanism", "local-network"), ("updateAuthority", "operator"),
             ("updateAuthoritySupported", ["operator", "installer"]),
+            ("updateVerificationAlgorithm", "ECDSA-P-256-SHA-256"),
             ("verifierReplaceable", "bootloader-update"), ("certificationImpact", "recertification"),
             ("impactedCertification", "IEC 62443-4-2 (ISASecure CSA)")]),
         iface("mgmt-eng", "Engineering configuration download", "management", [
@@ -281,11 +282,18 @@ def main():
     drop(v, "mgmt-enrol", "updateMechanism")
     write(os.path.join(OUT, "cbom-ot-protection-ied-product-fail-core-I13.cdx.json"), v)
 
+    v = variant(prod, "0c019", "NON-CONFORMING EXAMPLE. The protection IED record with updateVerificationAlgorithm "
+                "left out on the firmware update interface. Fails change-core#I19: the reader cannot tell which "
+                "signature algorithm guards the update path.")
+    drop(v, "upd-fw", "updateVerificationAlgorithm")
+    write(os.path.join(OUT, "cbom-ot-protection-ied-product-fail-core-I19.cdx.json"), v)
+
     v = variant(prod, "0c004", "NON-CONFORMING EXAMPLE. The protection IED record with verifierReplaceable left out "
-                "on the firmware update interface. Fails pqc-migration-ot#I4 only: the operator cannot tell whether "
-                "the device can be updated or has to be replaced.")
+                "on the firmware update interface. Fails the substation component profile only, which raises "
+                "change-core#I20 to MUST: the operator cannot tell whether the device can be updated or has to be "
+                "replaced. The change core asks for the fact at SHOULD.")
     drop(v, "upd-fw", "verifierReplaceable")
-    write(os.path.join(OUT, "cbom-ot-protection-ied-product-fail-ot-I4.cdx.json"), v)
+    write(os.path.join(OUT, "cbom-ot-protection-ied-product-fail-verifier.cdx.json"), v)
     print("written to", OUT)
 
 

@@ -92,12 +92,17 @@
             "deployment": "tag:",
             "service": "tag:",
             "system": "tag:"
+          },
+          "alsoAccept": {
+            "product": [
+              "mpn"
+            ]
           }
         }
       },
       "withholdable": false,
       "schemeRef": "subject",
-      "note": "Revised in v0.9. The form of the identifier depends on the subject type the document declares (P5). A product is identified by a package URL. A deployment has no package URL. It is identified by a tag URI (RFC 4151), such as 'tag:example.org,2026:deployment/sso-prod'. A tag URI can be minted by anyone who controls a domain name, with no registration, which is the situation of an operator naming its own deployments. A URN would need a registered namespace. Two records of the same deployment must use the same identifier. Revised in v0.10: a service (a provider's managed service) and a system (one system design as its integrator delivers it) are identified by a tag URI in the same way, for example 'tag:example.org,2026:service/managed-identity-eu' or 'tag:integrator.example,2026:system/sas-110kv-reference'."
+      "note": "Revised in v0.9. The form of the identifier depends on the subject type the document declares (P5). A product is identified by a package URL. A deployment has no package URL. It is identified by a tag URI (RFC 4151), such as 'tag:example.org,2026:deployment/sso-prod'. A tag URI can be minted by anyone who controls a domain name, with no registration, which is the situation of an operator naming its own deployments. A URN would need a registered namespace. Two records of the same deployment must use the same identifier. Revised in v0.10: a service (a provider's managed service) and a system (one system design as its integrator delivers it) are identified by a tag URI in the same way, for example 'tag:example.org,2026:service/managed-identity-eu' or 'tag:integrator.example,2026:system/sas-110kv-reference'. Revised on 12 December 2026 (R2-33): a product may instead be identified by a manufacturer part number together with the manufacturer's name, for a product such as a hardware module that has no package URL. CycloneDX 2.0 records the part number as an 'mpn' identity whose party is the manufacturer. A module validation certificate does not identify the product alone, because one certificate covers several part numbers and versions."
     },
     {
       "id": "P4",
@@ -271,6 +276,17 @@
         {
           "kind": "tightening",
           "summary": "Renamed: managementInterfaceAbsence → absent:management-interface. A record that uses the previous name no longer conforms."
+        }
+      ]
+    },
+    {
+      "version": "0.4",
+      "date": "2026-12-12",
+      "summary": "P3 accepts a manufacturer part number for a product (R2-33). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "relaxing",
+          "summary": "P3 accepts, for a product, a manufacturer part number together with the manufacturer's name, as well as a package URL. A hardware module that has no package URL can now be identified by its part numbers. No published example changes its verdict."
         }
       ]
     }
