@@ -11,13 +11,24 @@ network access and runs in the GitHub workflow.
 
 Usage: python3 tests/check-publication-links.py [--online]
 """
-import glob, os, re, sys, urllib.request
+import glob, os, re, sys, urllib.error, urllib.parse, urllib.request
+
+# Hosts that answer every automated request with 403 Forbidden, although the
+# page exists and opens in a browser. A 403 from one of these hosts is reported
+# as a note to check by hand, not as a failure. Any other error from them, and
+# any error from any other host, still fails. Add a host only after opening
+# the link in a browser.
+BOT_BLOCKING_HOSTS = {
+    "media.defense.gov",      # NSA and DoD publications
+    "dodcio.defense.gov",     # US Department of War CIO library
+    "dowcio.war.gov",         # US Department of War CIO library
+}
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SRC = os.path.join(ROOT, "publications", "src")
 LINK = re.compile(r"(?<!!)\[(?:[^\[\]]|\[[^\]]*\])*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 
-failures, external, checked = [], set(), 0
+failures, notes, external, checked = [], [], set(), 0
 for path in sorted(glob.glob(os.path.join(SRC, "*.md"))):
     name = os.path.basename(path)
     in_code = False
@@ -49,9 +60,16 @@ if "--online" in sys.argv:
             with urllib.request.urlopen(req, timeout=30) as r:
                 if r.status >= 400:
                     failures.append(f"{url}: HTTP {r.status}")
+        except urllib.error.HTTPError as e:
+            if e.code == 403 and urllib.parse.urlparse(url).hostname in BOT_BLOCKING_HOSTS:
+                notes.append(f"{url}: HTTP 403 from a host that refuses automated requests; check by hand")
+            else:
+                failures.append(f"{url}: {e}")
         except Exception as e:
             failures.append(f"{url}: {e}")
 
+for n in notes:
+    print("NOTE " + n)
 for f in failures:
     print("FAIL " + f)
 print(f"{checked} repository links and {len(external)} external links in "
