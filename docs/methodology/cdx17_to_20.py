@@ -13,6 +13,8 @@ will need revisiting when 2.0 is released.
   purl                                        identifiers[] asserted by a party
   supplier / manufacturer on a component      parties[] with a role
   protocolProperties.cryptoRefArray           protocolProperties.relatedCryptographicAssets
+  protocolProperties.type 'other', 'unknown'  dropped; 2.0 has no such value and the type
+                                              is optional
   relatedCryptoMaterialProperties.algorithmRef  relatedCryptographicAssets
   certificateProperties.signatureAlgorithmRef   relatedCryptographicAssets
   securedBy.algorithmRef (string)             securedBy.algorithmRef (array)
@@ -126,6 +128,9 @@ def convert_component(c, comps, asserter, is_service=False):
             if plat and not isinstance(plat, list):
                 ap["implementationPlatform"] = [plat]
         pp = cp.get("protocolProperties")
+        if pp and pp.get("type") in ("other", "unknown"):
+            # 2.0 lists only named protocol families and makes the type optional.
+            pp.pop("type")
         if pp and "cryptoRefArray" in pp:
             rel = related(pp.pop("cryptoRefArray"), comps)
             pp["relatedCryptographicAssets"] = rel + pp.get("relatedCryptographicAssets", [])
