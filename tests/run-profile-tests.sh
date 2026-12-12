@@ -960,6 +960,12 @@ printf '%s\n' "$OUT" | sed 's/^/  /'
 if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else failed=$((failed + 1)); fi
 
 echo
+echo "cdx17_to_20.py on legacy examples and scanner output"
+OUT="$("$PY" "$ROOT/tests/check-cdx17-to-20.py" 2>&1)"; RC=$?
+printf '%s\n' "$OUT" | sed 's/^/  /'
+if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else failed=$((failed + 1)); fi
+
+echo
 echo "Defects reported on GitHub"
 OUT="$("$PY" "$ROOT/tests/check-reported-issues.py" 2>&1)"; RC=$?
 printf '%s\n' "$OUT" | sed 's/^/  /'

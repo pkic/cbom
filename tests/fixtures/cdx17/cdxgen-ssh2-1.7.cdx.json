@@ -1,0 +1,405 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:187ebcd2-1c1b-4567-a256-6657dad604cd",
+  "version": 2,
+  "metadata": {
+    "timestamp": "2026-12-12T23:03:01Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "pkic:example:comment",
+        "value": "TEST FIXTURE trimmed from the CBOM that cdxgen 12.9.3 ('cbom --no-install-deps') wrote for mscdex/ssh2 at commit 320c624 (MIT): one of its five application components, its two source-derived algorithms and one of its 25 key files, with local paths shortened. Kept as cdxgen wrote them: a tool with authors and publisher, identity evidence by 'field', lifecycle phase pre-build, no subject. Input of tests/check-cdx17-to-20.py and tests/check-scanner-converter.py."
+      },
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "github"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "actions"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": ".github/workflows/ci.yml\\n.github/workflows/lint.yml\\nlib/protocol/keyParser.js\\ntest/fixtures/https_cert.pem\\ntest/fixtures/https_key.pem\\ntest/fixtures/keyParser/openssh_new_dsa.pub\\ntest/fixtures/keyParser/openssh_new_dsa_enc.pub\\ntest/fixtures/keyParser/openssh_new_dsa_enc_gcm.pub\\ntest/fixtures/keyParser/openssh_new_ecdsa.pub\\ntest/fixtures/keyParser/openssh_new_ecdsa_enc.pub\\ntest/fixtures/keyParser/openssh_new_ecdsa_enc_gcm.pub\\ntest/fixtures/keyParser/openssh_new_ed25519.pub\\ntest/fixtures/keyParser/openssh_new_rsa.pub\\ntest/fixtures/keyParser/openssh_new_rsa_enc.pub\\ntest/fixtures/keyParser/openssh_new_rsa_enc_gcm.pub\\ntest/fixtures/keyParser/openssh_old_dsa.pub\\ntest/fixtures/keyParser/openssh_old_dsa_enc.pub\\ntest/fixtures/keyParser/openssh_old_ecdsa.pub\\ntest/fixtures/keyParser/openssh_old_ecdsa_enc.pub\\ntest/fixtures/keyParser/openssh_old_rsa.pub\\ntest/fixtures/keyParser/openssh_old_rsa_enc.pub\\ntest/fixtures/keyParser/openssh_old_rsa_enc_aes256.pub\\ntest/fixtures/keyParser/rfc4716_rsa.pub\\ntest/fixtures/keyParser/rfc4716_rsa2.pub\\ntest/fixtures/keyParser/rfc4716_rsa3.pub\\ntest/fixtures/keyParser/rfc4716_rsa4.pub\\ntest/fixtures/keyParser/rfc4716_rsa5.pub\\ntest/fixtures/keyParser/rfc4716_rsa6.pub\\nhttps_cert.pem\\nhttps_key.pem\\nmd5\\nopenssh_new_dsa.pub\\nopenssh_new_dsa_enc.pub\\nopenssh_new_dsa_enc_gcm.pub\\nopenssh_new_ecdsa.pub\\nopenssh_new_ecdsa_enc.pub\\nopenssh_new_ecdsa_enc_gcm.pub\\nopenssh_new_ed25519.pub\\nopenssh_new_rsa.pub\\nopenssh_new_rsa_enc.pub\\nopenssh_new_rsa_enc_gcm.pub\\nopenssh_old_dsa.pub\\nopenssh_old_dsa_enc.pub\\nopenssh_old_ecdsa.pub\\nopenssh_old_ecdsa_enc.pub\\nopenssh_old_rsa.pub\\nopenssh_old_rsa_enc.pub\\nopenssh_old_rsa_enc_aes256.pub\\nrfc4716_rsa.pub\\nrfc4716_rsa2.pub\\nrfc4716_rsa3.pub\\nrfc4716_rsa4.pub\\nrfc4716_rsa5.pub\\nrfc4716_rsa6.pub\\nsha-1"
+      }
+    ]
+  },
+  "components": [
+    {
+      "group": "actions",
+      "name": "checkout",
+      "version": "v4",
+      "scope": "required",
+      "purl": "pkg:github/actions/checkout@v4",
+      "type": "application",
+      "bom-ref": "pkg:github/actions/checkout@v4",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": ".github/workflows/lint.yml"
+        },
+        {
+          "name": "cdx:github:workflow:name",
+          "value": "lint"
+        },
+        {
+          "name": "cdx:github:workflow:file",
+          "value": ".github/workflows/lint.yml"
+        },
+        {
+          "name": "cdx:github:job:name",
+          "value": "lint-js"
+        },
+        {
+          "name": "cdx:github:job:runner",
+          "value": "ubuntu-latest"
+        },
+        {
+          "name": "cdx:github:action:uses",
+          "value": "actions/checkout@v4"
+        },
+        {
+          "name": "cdx:github:action:versionPinningType",
+          "value": "tag"
+        },
+        {
+          "name": "cdx:github:action:isShaPinned",
+          "value": "false"
+        },
+        {
+          "name": "cdx:actions:isOfficial",
+          "value": "true"
+        },
+        {
+          "name": "cdx:actions:isVerified",
+          "value": "false"
+        },
+        {
+          "name": "cdx:github:checkout:persistCredentials",
+          "value": "false"
+        },
+        {
+          "name": "cdx:github:job:hasExplicitPermissionsBlock",
+          "value": "false"
+        },
+        {
+          "name": "cdx:github:workflow:hasExplicitPermissionsBlock",
+          "value": "false"
+        },
+        {
+          "name": "cdx:github:workflow:hasAnyExplicitPermissionsBlock",
+          "value": "false"
+        },
+        {
+          "name": "cdx:github:workflow:triggers",
+          "value": "pull_request,push"
+        },
+        {
+          "name": "cdx:github:workflow:hasPullRequestTrigger",
+          "value": "true"
+        },
+        {
+          "name": "cdx:github:workflow:workflowDispatchReceiverAliases",
+          "value": ".github/workflows/lint.yml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "source-code-analysis",
+                "confidence": 0.5,
+                "value": ".github/workflows/lint.yml"
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [
+        "official-action",
+        "pinning-tag",
+        "trusted-source"
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "md5",
+      "bom-ref": "crypto/algorithm/md5@1.2.840.113549.2.5",
+      "description": "Rivest, Shamir and Adleman (RSA) algorithm coupled with an Message Digest #5 (MD5) algorithm",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.5"
+      },
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "lib/protocol/keyParser.js"
+        },
+        {
+          "name": "cdx:crypto:primitive",
+          "value": "hash"
+        },
+        {
+          "name": "cdx:crypto:sourceType",
+          "value": "js-ast:node:crypto.createHash"
+        },
+        {
+          "name": "cdx:crypto:sourceLocation",
+          "value": "lib/protocol/keyParser.js:852:26"
+        },
+        {
+          "name": "cdx:crypto:sourceLocation",
+          "value": "lib/protocol/keyParser.js:859:14"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "md5",
+            "methods": [
+              {
+                "technique": "source-code-analysis",
+                "confidence": 1,
+                "value": "lib/protocol/keyParser.js#852"
+              },
+              {
+                "technique": "source-code-analysis",
+                "confidence": 1,
+                "value": "lib/protocol/keyParser.js#859"
+              }
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "location": "lib/protocol/keyParser.js",
+            "additionalContext": "hash",
+            "line": 852,
+            "symbol": "node:crypto.createHash"
+          },
+          {
+            "location": "lib/protocol/keyParser.js",
+            "additionalContext": "hash",
+            "line": 859,
+            "symbol": "node:crypto.createHash"
+          }
+        ]
+      },
+      "tags": [
+        "cryptographic-asset"
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "sha-1",
+      "bom-ref": "crypto/algorithm/sha-1@2.16.840.1.113719.1.2.8.82",
+      "description": "Novell digest algorithm",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.113719.1.2.8.82"
+      },
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "lib/protocol/keyParser.js"
+        },
+        {
+          "name": "cdx:crypto:primitive",
+          "value": "hash"
+        },
+        {
+          "name": "cdx:crypto:sourceType",
+          "value": "js-ast:node:crypto.createHash"
+        },
+        {
+          "name": "cdx:crypto:sourceLocation",
+          "value": "lib/protocol/keyParser.js:1056:8"
+        },
+        {
+          "name": "cdx:crypto:sourceLocation",
+          "value": "lib/protocol/keyParser.js:1057:8"
+        },
+        {
+          "name": "cdx:crypto:primitive",
+          "value": "hmac"
+        },
+        {
+          "name": "cdx:crypto:sourceType",
+          "value": "js-ast:node:crypto.createHmac"
+        },
+        {
+          "name": "cdx:crypto:sourceLocation",
+          "value": "lib/protocol/keyParser.js:1102:20"
+        },
+        {
+          "name": "cdx:crypto:sourceLocation",
+          "value": "lib/protocol/keyParser.js:1104:7"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "sha-1",
+            "methods": [
+              {
+                "technique": "source-code-analysis",
+                "confidence": 1,
+                "value": "lib/protocol/keyParser.js#1056"
+              },
+              {
+                "technique": "source-code-analysis",
+                "confidence": 1,
+                "value": "lib/protocol/keyParser.js#1057"
+              },
+              {
+                "technique": "source-code-analysis",
+                "confidence": 1,
+                "value": "lib/protocol/keyParser.js#1102"
+              },
+              {
+                "technique": "source-code-analysis",
+                "confidence": 1,
+                "value": "lib/protocol/keyParser.js#1104"
+              }
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "location": "lib/protocol/keyParser.js",
+            "additionalContext": "hash",
+            "line": 1056,
+            "symbol": "node:crypto.createHash"
+          },
+          {
+            "location": "lib/protocol/keyParser.js",
+            "additionalContext": "hash",
+            "line": 1057,
+            "symbol": "node:crypto.createHash"
+          },
+          {
+            "location": "lib/protocol/keyParser.js",
+            "additionalContext": "hmac",
+            "line": 1102,
+            "symbol": "node:crypto.createHmac"
+          },
+          {
+            "location": "lib/protocol/keyParser.js",
+            "additionalContext": "hash",
+            "line": 1104,
+            "symbol": "node:crypto.createHash"
+          }
+        ]
+      },
+      "tags": [
+        "cryptographic-asset"
+      ]
+    },
+    {
+      "name": "openssh_new_ed25519.pub",
+      "type": "cryptographic-asset",
+      "version": "183fb0db0146d629ff0689fbcdf07e4d343b33444b705b07caf1b05b82520d2a",
+      "bom-ref": "crypto/certificate/openssh_new_ed25519.pub@sha256:183fb0db0146d629ff0689fbcdf07e4d343b33444b705b07caf1b05b82520d2a",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "algorithmProperties": {
+          "executionEnvironment": "unknown",
+          "implementationPlatform": "unknown"
+        }
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "openssh_new_ed25519.pub",
+            "methods": [
+              {
+                "technique": "filename",
+                "confidence": 1,
+                "value": "test/fixtures/keyParser/openssh_new_ed25519.pub"
+              }
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "location": "test/fixtures/keyParser/openssh_new_ed25519.pub"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "test/fixtures/keyParser/openssh_new_ed25519.pub"
+        }
+      ],
+      "tags": [
+        "cryptographic-asset"
+      ]
+    }
+  ],
+  "services": [],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:187ebcd2-1c1b-4567-a256-6657dad604cd"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-12T23:03:01Z",
+      "text": "This Software Bill-of-Materials (SBOM) including GitHub Actions document was created on Saturday, December 12, 2026 with cdxgen. The data was captured during the pre-build lifecycle phase without building the application. This SBOM contains 5 GitHub Action references across 2 workflow(s) and 3 job(s). The workflows are: lint and CI. Version pinning breakdown: 5 tag-pinned. 5 official action(s) are from trusted sources. Security strengths: 5 action(s) are pinned to version tags and 5 action(s) are official GitHub Actions from github.com org. Overall, the workflow demonstrates good version pinning practices. The package type in this SBOM is github with a single purl namespace 'actions' described under components. The components were identified from 55 source files."
+    }
+  ]
+}
