@@ -64,7 +64,7 @@ PKI Consortium Publications 1 to 3 define all of this in full. This draft uses o
 
 **Health data stays sensitive for decades.** A patient record, an image or a genome stays sensitive for the patient's lifetime and often beyond. An adversary who records traffic today could read it once a quantum computer can break the key exchange that protected it. The interfaces that carry health data therefore come first, and a hospital needs to know how long the data on each interface must stay confidential. That lifetime is held in the operator's data register, which a deployment record points to (`data-register`). How the register is linked is open as cluster J of the decision backlog.
 
-**Some devices can never change.** A device whose verifier is fixed in boot ROM can never accept firmware signed with a new algorithm. IoT Device Estate records this as a permanent limit, and the question register proposes moving the update verification facts into the change core (R2-30). For such a device the choice is to shield it or to replace it.
+**Some devices can never change.** A device whose verifier is fixed in boot ROM can never accept firmware signed with a new algorithm. IoT Device Estate records this as a permanent limit, and the change core records the update verification algorithm and whether it can be replaced (R2-30). For such a device the choice is to shield it or to replace it.
 
 **Clinical safety constrains timing.** A cryptographic change must not interrupt care. Whether old and new algorithms can run side by side (`transitionMode`) decides whether a hospital can move one device at a time, without a maintenance window across a ward.
 

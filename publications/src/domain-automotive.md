@@ -67,7 +67,7 @@ PKI Consortium Publications 1 to 3 define all of this in full. This draft uses o
 
 **ECUs are constrained.** A small ECU may have too little memory to hold a post-quantum public key, too little processing to verify a post-quantum signature in the time allowed, or a bus too narrow to carry one. CAN frames, for example, carry a few bytes, and message authentication on them uses truncated symmetric tags for that reason. IoT Device Estate records these as hard limits of the device model, so that a policy can tell an ECU that will never move from one that needs only a software update.
 
-**Update signing is the root of trust.** The algorithm an ECU uses to verify its updates decides whether anything else on it can migrate. If the verifier can be replaced by an update, the ECU can move to post-quantum signatures in service. If the verifier is fixed in boot ROM, it cannot, and the ECU stays on its algorithm until it is replaced. The question register proposes moving the update verification facts into the change core (R2-30), so that every device profile records them in the same way.
+**Update signing is the root of trust.** The algorithm an ECU uses to verify its updates decides whether anything else on it can migrate. If the verifier can be replaced by an update, the ECU can move to post-quantum signatures in service. If the verifier is fixed in boot ROM, it cannot, and the ECU stays on its algorithm until it is replaced. The change core now records the update verification facts (R2-30), so every device profile records them in the same way.
 
 **Symmetric cryptography carries most of the in-vehicle traffic.** Message authentication between ECUs is usually symmetric, so it is not exposed to a quantum computer at the key sizes in use. What is exposed is how the symmetric keys are distributed, which is often asymmetric, and the signatures on updates and diagnostics. A record that lists only the bus authentication misses the exposure.
 
@@ -139,7 +139,7 @@ An ECU is a device model, so IoT Device Estate applies. The extension would add 
 
 -   **signature verification limits**: the largest public key and signature the ECU can hold and verify, and in how much time;
 
--   **the update verification algorithm**, and whether it can be replaced in service. This is the fact R2-30 proposes for the change core. If the change core adopts it, the extension cites it rather than repeating it.
+-   **the update verification algorithm**, and whether it can be replaced in service. The change core requires the algorithm (I19) and asks whether it can be replaced (I20), following R2-30, so the extension cites those rules rather than repeating them.
 
 The extension belongs in the future devices document, beside the medical device, payment card and terminal extensions. This draft states what automotive needs from it.
 
@@ -212,7 +212,7 @@ An illustrative gateway ECU with SecOC on CAN FD, a telematics link with TLS, an
 
 1.  Build the EVerest product record from its source.
 
-2.  Send the needs in 8.1 to the future devices document, and settle R2-30.
+2.  Send the needs in 8.1 to the future devices document.
 
 3.  Add UN Regulations No. 155 and No. 156, ISO/SAE 21434, ISO 24089 and the CRA questions for charging equipment to the regulatory sufficiency register.
 

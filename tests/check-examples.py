@@ -97,8 +97,10 @@ CASES = [
     (IED, OT, [], []),
     ("cbom-ot-protection-ied-product-fail-core-I13.cdx.json", CORE, [], ["mgmt-enrol/%s#I13" % CORE]),
     ("cbom-ot-protection-ied-product-fail-core-I13.cdx.json", BASE, [], []),
-    ("cbom-ot-protection-ied-product-fail-ot-I4.cdx.json", OT, [], ["upd-fw/%s#I4" % OT]),
-    ("cbom-ot-protection-ied-product-fail-ot-I4.cdx.json", CORE, [], []),
+    ("cbom-ot-protection-ied-product-fail-core-I19.cdx.json", CORE, [], ["upd-fw/%s#I19" % CORE]),
+    ("cbom-ot-protection-ied-product-fail-core-I19.cdx.json", BASE, [], []),
+    ("cbom-ot-protection-ied-product-fail-verifier.cdx.json", OT, [], ["upd-fw/%s#I20" % CORE]),
+    ("cbom-ot-protection-ied-product-fail-verifier.cdx.json", CORE, [], []),
     # lib60870, the open-source IEC 60870-5-101/104 library the substation gateway embeds, written
     # from its public source. It meets the baseline and not the change core.
     (LIB, ENUM, [], []),

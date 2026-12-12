@@ -33,17 +33,18 @@ network link. They belong in their own records, which would cite this one.
 
 ## Result
 
-Against HSM Key Hierarchy v0.2 the record does not conform: 251 checks pass, 37 are unknown, 15 MUST checks
+Against HSM Key Hierarchy v0.2 the record does not conform: 250 checks pass, 49 are unknown, 2 MUST checks
 fail and 2 SHOULD checks fail. The record is valid CycloneDX 2.0. The failures are what a security policy
 cannot supply:
 
-- **P3, identification.** The module has part numbers and a certificate, but no package URL (question
-  register R2-33).
+- **P3, identification, now passes.** The module has part numbers and a certificate, but no package URL. Since
+  R2-33 the baseline accepts the manufacturer's part numbers with the manufacturer's name.
 - **R1 and R2, SBOM and vulnerability statements.** The security policy points to neither, and only the
   vendor can say whether they are published.
-- **G1, twelve times.** On the PED, firmware load, cloning and export interfaces, the security policy lists
-  only classical asymmetric algorithms and states no plan, so the post-quantum status for key
-  establishment, authentication and non-repudiation is unknown (R2-34).
+- **G1, twelve times, reported as unknown.** On the PED, firmware load, cloning and export interfaces, the
+  security policy lists only classical asymmetric algorithms and states no plan, so the post-quantum status
+  for key establishment, authentication and non-repudiation is declared unknown. Since R2-34 the report
+  names Thales as the party who can state it. The rule still fails.
 - **P1 and P2 (SHOULD).** The firmware has no package URL, and a general-purpose HSM has no PCI PTS HSM
   approval reference. P2 should apply only when `productCertificationScheme` is not `none`.
 

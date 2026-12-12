@@ -105,6 +105,11 @@
     "software-update",
     "not-replaceable"
   ],
+  "verifierReplaceableVocabulary": [
+    "in-field",
+    "bootloader-update",
+    "not-replaceable"
+  ],
   "overrides": [
     {
       "id": "interface-disclosure#I9",
@@ -321,6 +326,45 @@
         ]
       },
       "note": "Added in R2-23. The scheme the re-test or re-certification falls under, such as FIPS 140-3, Common Criteria, PCI PTS, NESAS, FedRAMP or IEC 62443-4-2. In CycloneDX 2.0 it maps to certifications. Shared with the sibling profile under the same id."
+    },
+    {
+      "id": "I19",
+      "attribute": "updateVerificationAlgorithm",
+      "level": "MUST",
+      "constraint": {
+        "present": true,
+        "literals": [
+          "none"
+        ]
+      },
+      "withholdable": false,
+      "requiredWhen": {
+        "attribute": "updateMechanism",
+        "in": [
+          "physical-access",
+          "local-network",
+          "remote-managed"
+        ]
+      },
+      "note": "The signature algorithm the product uses to verify an update before it installs it, named under the inherited algorithm scheme, or 'none' where updates are not verified. The update path is the root of trust: if the verifier cannot move to a post-quantum algorithm, nothing else on the device can migrate safely. Applies to every interface that delivers updates to the product. It does not apply where the update mechanism is 'provider-managed', because a service provider deploys its own software and no update crosses an interface to the subject (R2-30)."
+    },
+    {
+      "id": "I20",
+      "attribute": "verifierReplaceable",
+      "level": "SHOULD",
+      "constraint": {
+        "enumRef": "verifierReplaceableVocabulary"
+      },
+      "withholdable": false,
+      "requiredWhen": {
+        "attribute": "updateMechanism",
+        "in": [
+          "physical-access",
+          "local-network",
+          "remote-managed"
+        ]
+      },
+      "note": "Whether the update verification algorithm, with its trust anchor, can change in the field ('in-field'), only through a bootloader update ('bootloader-update'), or not at all because it is fixed in boot ROM ('not-replaceable'). Splits a fleet into devices that can be updated and devices that must be replaced. Moved from the substation component profile, which raises it to MUST (R2-30)."
     }
   ],
   "groupRules": [
@@ -494,6 +538,21 @@
         {
           "kind": "tightening",
           "summary": "Renamed: blockedBy value provider → crypto-library. A record that uses the previous name no longer conforms."
+        }
+      ]
+    },
+    {
+      "version": "0.2",
+      "date": "2026-12-12",
+      "summary": "The update verifier (R2-30). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "tightening",
+          "summary": "Added I19 'updateVerificationAlgorithm', MUST on every interface that delivers updates to the product (updateMechanism 'physical-access', 'local-network' or 'remote-managed'): the signature algorithm that verifies an update, or 'none'. A record that does not state it no longer conforms."
+        },
+        {
+          "kind": "editorial",
+          "summary": "Added I20 'verifierReplaceable' at SHOULD, with its vocabulary, moved from the substation component profile. No verdict changes."
         }
       ]
     }

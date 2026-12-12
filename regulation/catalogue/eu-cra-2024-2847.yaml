@@ -42,32 +42,34 @@ questions:
       configuration it stores, sends and receives?
     evidence:
       - profile: pkic.example.interface-disclosure
-        rules: [I4, I5, P2]
-    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+        rules: [I4, I5, I15, P2]
+    levels: {expressible: "yes", required: "partly", evaluable: "partly"}
     verdict: partial
     rationale: >
       The baseline requires the authentication and encryption algorithms of every
       interface, which show how traffic is protected, and it requires at least one
-      management interface to be declared. It does not separately require how stored
-      configuration is protected against change.
+      management interface to be declared. It defines integrityProtection (I15) for
+      the content of a store, but only at MAY, so a conforming record need not say how
+      stored configuration is protected against change.
     gap: >
-      Candidate attribute: how a storage interface protects the integrity of what it
-      holds, alongside keyWrapping (I10).
+      A profile written as CRA evidence raises I15 to SHOULD or MUST. The question
+      then becomes deeper-profile.
 
   - id: CRA-I-2c
     clause: "Annex I, Part I, point (2)(c), and Part II, point (7)"
     checked: primary
     question: >
-      How do security updates reach the product, and whose updates does the product
-      accept?
+      How do security updates reach the product, whose updates does the product
+      accept, and how does it verify them?
     evidence:
       - profile: pkic.example.change-core
-        rules: [P2, I13, I14, I15]
+        rules: [P2, I13, I14, I15, I19]
     levels: {expressible: "yes", required: "yes", evaluable: "yes"}
     verdict: deeper-profile
     rationale: >
       The change core requires how new software reaches the product, or that nothing
-      can, and the parties whose updates the product accepts. The baseline does not.
+      can, the parties whose updates the product accepts, and the signature algorithm
+      that verifies an update. The baseline does not.
 
   - id: CRA-II-1
     clause: "Annex I, Part II, point (1)"

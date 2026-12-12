@@ -110,11 +110,16 @@
             "deployment": "tag:",
             "service": "tag:",
             "system": "tag:"
+          },
+          "alsoAccept": {
+            "product": [
+              "mpn"
+            ]
           }
         }
       },
       "withholdable": false,
-      "note": "Revised in v0.9. The form of the identifier depends on the subject type the document declares (P5). A product is identified by a package URL. A deployment has no package URL. It is identified by a tag URI (RFC 4151), such as 'tag:example.org,2026:deployment/sso-prod'. A tag URI can be minted by anyone who controls a domain name, with no registration, which is the situation of an operator naming its own deployments. A URN would need a registered namespace. Two records of the same deployment must use the same identifier. Revised in v0.10: a service (a provider's managed service) and a system (one system design as its integrator delivers it) are identified by a tag URI in the same way, for example 'tag:example.org,2026:service/managed-identity-eu' or 'tag:integrator.example,2026:system/sas-110kv-reference'.",
+      "note": "Revised in v0.9. The form of the identifier depends on the subject type the document declares (P5). A product is identified by a package URL. A deployment has no package URL. It is identified by a tag URI (RFC 4151), such as 'tag:example.org,2026:deployment/sso-prod'. A tag URI can be minted by anyone who controls a domain name, with no registration, which is the situation of an operator naming its own deployments. A URN would need a registered namespace. Two records of the same deployment must use the same identifier. Revised in v0.10: a service (a provider's managed service) and a system (one system design as its integrator delivers it) are identified by a tag URI in the same way, for example 'tag:example.org,2026:service/managed-identity-eu' or 'tag:integrator.example,2026:system/sas-110kv-reference'. Revised on 12 December 2026 (R2-33): a product may instead be identified by a manufacturer part number together with the manufacturer's name, for a product such as a hardware module that has no package URL. CycloneDX 2.0 records the part number as an 'mpn' identity whose party is the manufacturer. A module validation certificate does not identify the product alone, because one certificate covers several part numbers and versions.",
       "schemeRef": "subject"
     },
     {
@@ -382,6 +387,24 @@
         "notEquals": "storage"
       },
       "note": "What terminates the interface's cryptography: 'workload' where the subject does it itself; the bom-ref of the component of the same record that does it for the subject, such as an ingress, a service mesh sidecar or a gateway; or 'platform' on that component's own interface. 'none' states that no component terminated cryptography for this interface's traffic, because no cryptography was applied anywhere on its path, as on Modbus/TCP between a SCADA master and an RTU. A plaintext hop behind a terminator, such as HTTP from an ingress to the workload, names that terminator instead (issue #98). A product record seldom knows; Deployment Disclosure requires it. IoT Device Estate's terminationOptions states what a device model allows; this states what does terminate it."
+    },
+    {
+      "id": "I15",
+      "attribute": "integrityProtection",
+      "level": "MAY",
+      "constraint": {
+        "present": true,
+        "literals": [
+          "authenticated-encryption",
+          "none"
+        ]
+      },
+      "withholdable": true,
+      "requiredWhen": {
+        "attribute": "interfaceType",
+        "equals": "storage"
+      },
+      "note": "How the content of a store is protected against unauthorised modification: the name of the algorithm that protects it, such as a signature or MAC algorithm for signed configuration; 'authenticated-encryption' where the encryption algorithm stated under I4 already protects integrity, as AES-GCM does; or 'none'. I4 and I10 show confidentiality only. A profile written as evidence for the Cyber Resilience Act, Annex I, Part I, point (2)(f), can raise this rule (R2-31)."
     }
   ],
   "exclusions": [
@@ -772,6 +795,28 @@
         {
           "kind": "relaxing",
           "summary": "I14 'terminatedBy' accepts the literal 'none' for an interface on which no cryptography was applied anywhere on its path. Before, such an interface could not conform to Deployment Disclosure without stating something untrue. An absent value still fails. No published example changes its verdict."
+        }
+      ]
+    },
+    {
+      "version": "0.10",
+      "date": "2026-12-12",
+      "summary": "Integrity protection of stored content (R2-31). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "editorial",
+          "summary": "Added I15 'integrityProtection' at MAY on storage interfaces: how the store's content is protected against modification. No verdict changes."
+        }
+      ]
+    },
+    {
+      "version": "0.10",
+      "date": "2026-12-12",
+      "summary": "P3 accepts a manufacturer part number for a product (R2-33). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "relaxing",
+          "summary": "P3 accepts, for a product, a manufacturer part number together with the manufacturer's name, as well as a package URL. A hardware module that has no package URL can now be identified by its part numbers. No published example changes its verdict."
         }
       ]
     }

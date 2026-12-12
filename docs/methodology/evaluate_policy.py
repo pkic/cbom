@@ -122,6 +122,25 @@ def schedule_for(policy, cls):
     return None
 
 
+STRENGTH_KEYS = {"securityStrength", "securityStrengthBelow", "securityStrengthAtLeast"}
+
+
+def strength_candidates(policy, cls):
+    """The schedule rows that could apply to a classification that gives no
+    strength: every row that matches on everything except strength and depends
+    on strength. Empty when the classification gives a strength."""
+    if cls.get("securityStrength") is not None:
+        return []
+    rows = []
+    for rule in policy.get("schedule", []):
+        w = rule.get("when", {})
+        if "quantumVulnerable" in w and w["quantumVulnerable"] != cls.get("quantumVulnerable"):
+            continue
+        if STRENGTH_KEYS & set(w):
+            rows.append(rule)
+    return rows
+
+
 def status_on(rule, date):
     if rule.get("status"):
         return rule["status"], None
@@ -155,13 +174,29 @@ def algorithm_transition(policy, docs, date, registry):
                             finding["status"] = "unclassified"
                         else:
                             rule = schedule_for(policy, cls)
-                            status, nxt = status_on(rule or {}, date)
                             finding.update({"family": cls.get("family"),
                                             "securityStrength": cls.get("securityStrength"),
-                                            "quantumVulnerable": cls.get("quantumVulnerable"),
-                                            "status": status})
-                            if nxt:
-                                finding["nextTransition"] = nxt
+                                            "quantumVulnerable": cls.get("quantumVulnerable")})
+                            candidates = strength_candidates(policy, cls) if rule is None else []
+                            if candidates:
+                                # The name does not bind the key size or curve, and the
+                                # schedule depends on strength. No row is chosen by an
+                                # assumed strength (R2-32). Where every row that could
+                                # apply gives the same status on the date, that status
+                                # is reported; otherwise the finding is indeterminate.
+                                possible = sorted({status_on(r, date)[0] for r in candidates})
+                                finding["reason"] = ("the algorithm name does not bind the key size "
+                                                     "or curve that its strength depends on")
+                                if len(possible) == 1:
+                                    finding["status"] = possible[0]
+                                else:
+                                    finding["status"] = "indeterminate-strength"
+                                    finding["possibleStatuses"] = possible
+                            else:
+                                status, nxt = status_on(rule or {}, date)
+                                finding["status"] = status
+                                if nxt:
+                                    finding["nextTransition"] = nxt
                     findings.append(finding)
     summary = {}
     for f in findings:

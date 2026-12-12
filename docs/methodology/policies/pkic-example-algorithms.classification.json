@@ -2,7 +2,7 @@
   "classificationFormat": "pkic.cbom.classification",
   "classificationFormatVersion": "0.1",
   "setId": "pkic.example.classification.algorithms",
-  "version": "0.1",
+  "version": "0.2",
   "title": "Example classification of the algorithm names used in the worked examples",
   "status": "illustrative",
   "$comment": "Facts about algorithms, not judgements: the family, the classical security strength in bits, and whether a cryptographically relevant quantum computer would break the algorithm. A policy refers to this set by its digest under classificationSource, and holds its own schedule or classes. The same facts can therefore serve several policies and several jurisdictions, and a correction is made once. The entries were moved here unchanged from the inline classification of policy-algorithm-transition 0.3, policy-edge-posture 0.2 and policy-readiness-gap 0.2, which held identical copies. Names follow the forms the examples use, including the CycloneDX cryptography registry form and some protocol code-point names; aligning these with the registry is open as cluster D of the decision backlog.",
@@ -17,7 +17,22 @@
     },
     {
       "names": [
-        "RSA-2048",
+        "RSA-2048"
+      ],
+      "family": "RSA",
+      "securityStrength": 112,
+      "quantumVulnerable": true
+    },
+    {
+      "names": [
+        "RSA-3072"
+      ],
+      "family": "RSA",
+      "securityStrength": 128,
+      "quantumVulnerable": true
+    },
+    {
+      "names": [
         "RS256",
         "RS384",
         "RS512",
@@ -44,17 +59,9 @@
         "RSA-OAEP-SHA-256-MGF1-SHA-256"
       ],
       "family": "RSA",
-      "securityStrength": 112,
+      "securityStrength": null,
       "quantumVulnerable": true,
-      "note": "JOSE and TLS names do not carry the RSA key size. They are classified at 112 bits, the strength of the RSA-2048 keys Keycloak generates by default; a record that states a larger key in its key material is classified by that key."
-    },
-    {
-      "names": [
-        "RSA-3072"
-      ],
-      "family": "RSA",
-      "securityStrength": 128,
-      "quantumVulnerable": true
+      "note": "These names do not carry the RSA modulus size, so the set gives no strength. A policy reports a strength-dependent finding for them as indeterminate. A record avoids the question by naming the algorithm with its size, for example RSA-2048 (R2-32)."
     },
     {
       "names": [
@@ -79,16 +86,12 @@
         "X25519",
         "secp256r1",
         "P-256",
-        "ECDH-ES",
         "ES256",
         "ECDSA-P256-SHA256",
         "ecdsa_secp256r1_sha256",
         "Ed25519",
-        "EdDSA",
         "ed25519",
-        "ECDSA-SHA256",
-        "ECDHE-secp256r1",
-        "ECDH"
+        "ECDHE-secp256r1"
       ],
       "family": "EC",
       "securityStrength": 128,
@@ -100,7 +103,6 @@
         "P-384",
         "ES384",
         "ecdsa_secp384r1_sha384",
-        "ECDSA-SHA384",
         "ECDHE-secp384r1",
         "ECDSA-P-384-SHA-384"
       ],
@@ -124,13 +126,26 @@
         "P-521",
         "ES512",
         "ecdsa_secp521r1_sha512",
-        "ECDSA-SHA512",
         "ECDHE-secp521r1",
         "ECDSA-P-521-SHA-512"
       ],
       "family": "EC",
       "securityStrength": 256,
       "quantumVulnerable": true
+    },
+    {
+      "names": [
+        "ECDH-ES",
+        "EdDSA",
+        "ECDSA-SHA256",
+        "ECDH",
+        "ECDSA-SHA384",
+        "ECDSA-SHA512"
+      ],
+      "family": "EC",
+      "securityStrength": null,
+      "quantumVulnerable": true,
+      "note": "These names do not bind the curve, so the set gives no strength. A policy reports a strength-dependent finding for them as indeterminate. A record avoids the question by naming the curve, for example ECDSA-P-256-SHA-256 or ECDHE-secp256r1 (R2-32)."
     },
     {
       "names": [
@@ -182,6 +197,11 @@
       "version": "0.1",
       "date": "2026-11-26",
       "summary": "Moved out of the three example policies, unchanged."
+    },
+    {
+      "version": "0.2",
+      "date": "2026-12-12",
+      "summary": "Names that do not bind the parameter their strength depends on get no strength (R2-32): 24 RSA names without a modulus size and 6 elliptic-curve names without a curve. They were classified at an assumed strength. Quantum vulnerability is unchanged for every name."
     }
   ]
 }

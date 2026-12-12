@@ -56,7 +56,7 @@ CASES = [
     (dr("hsm-product/examples/cbom-example-payment-hsm-product-fail-I1.cdx.json"), HSM, [],
      ["service:mgmt-console/hsm-product#I1"]),
     # A real HSM written as a gap analysis from public documentation.
-    (dr("hsm-luna-t7/examples/cbom-thales-luna-t7-fw-7.15.1.cdx.json"), HSMK, [], ("count", 52)),
+    (dr("hsm-luna-t7/examples/cbom-thales-luna-t7-fw-7.15.1.cdx.json"), HSMK, [], ("count", 51)),
     # Financial services: a managed payment HSM service, also a gap analysis.
     (dr("fs-payment-cryptography-service/examples/cbom-aws-payment-cryptography-service.cdx.json"),
      m("service-disclosure"), [], ("count", 22)),

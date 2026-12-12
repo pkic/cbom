@@ -1,5 +1,5 @@
 {
-  "$comment": "Illustrative machine-readable CBOM profile for the substation automation use case: the component profile. DERIVED from the change core v0.1, so it inherits the capability, enablement and update-path rules and adds four per-interface rules. A supplier of a protection IED, bay controller, gateway or router describes one product at one firmware version against it. The integrator's system document is a separate overlay, sas-system, which is described in the use case and not yet published as a rules file. Rule ids are local: this profile's rules are cited as 'pqc-migration-ot#I1'. Values in the worked example are illustrative.",
+  "$comment": "Illustrative machine-readable CBOM profile for the substation automation use case: the component profile. DERIVED from the change core v0.2, so it inherits the capability, enablement and update-path rules. It adds one per-interface rule (I3, keysStoredIn on a service interface) and raises two inherited rules to MUST: certificationImpact (change-core#I17) and verifierReplaceable (change-core#I20). A supplier of a protection IED, bay controller, gateway or router describes one product at one firmware version against it. The integrator's system document is described by the system profile ot-system, drafted in the operational technology domain document. Rule ids are local: this profile's rules are cited as 'pqc-migration-ot#I1'. Values in the worked example are illustrative.",
   "profileId": "pkic.example.pqc-migration-ot",
   "profileTag": "pqc-migration-ot",
   "title": "PQC Migration for Substation Automation Components (Example)",
@@ -48,11 +48,6 @@
   },
   "$inherited": "The disclosure model and the requirement keywords are inherited from the base and are deliberately not restated. Restating an inherited block would override the base's value silently, so a later change to the base, such as a new marker prefix, would not reach this profile and every marker would stop being recognised without an error. Only appliesTo is restated, because narrowing the carrier range is a real choice and the validator checks that a restated range does not widen the base's.",
   "$commentCertification": "IEDs are certified per product version. Changing their cryptography can trigger IEC 61850 conformance re-testing, IEC 62443-4-2 re-certification, or the operator's own type approval. certificationImpact states what enabling the interface's capability would trigger for this product; the operator's own type approval stays in the operator's register.",
-  "verifierReplaceableVocabulary": [
-    "in-field",
-    "bootloader-update",
-    "not-replaceable"
-  ],
   "productRules": [],
   "interfaceRules": [
     {
@@ -74,20 +69,6 @@
         "equals": "service"
       },
       "note": "On every service interface: the interface that delivers or holds its keys, by reference within the document. GOOSE and sampled values name the group key interface, which separates the data plane from the key plane (position O3). The literals of PQC Migration Extended I8 are accepted: 'none' where the interface uses no keys, 'out-of-band' where keys are provisioned outside the product, and 'product-managed' where the product generates and rotates them itself."
-    },
-    {
-      "id": "I4",
-      "attribute": "verifierReplaceable",
-      "level": "MUST",
-      "constraint": {
-        "enumRef": "verifierReplaceableVocabulary"
-      },
-      "withholdable": false,
-      "requiredWhen": {
-        "attribute": "updateMechanism",
-        "notEquals": "none"
-      },
-      "note": "Whether the algorithm the device uses to verify new firmware, with its trust anchor, can change in the field ('in-field'), only through a bootloader update ('bootloader-update'), or not at all because it is fixed in boot ROM ('not-replaceable'). Splits a fleet into devices that can be updated and devices that must be replaced."
     }
   ],
   "exclusions": [
@@ -112,7 +93,7 @@
     "$comment": "C9.",
     "mapping": "mapping-cyclonedx-spdx.md",
     "conformingExample": "examples/cbom-ot-protection-ied-product.cdx.json",
-    "nonConformingExample": "examples/cbom-ot-protection-ied-product-fail-ot-I4.cdx.json"
+    "nonConformingExample": "examples/cbom-ot-protection-ied-product-fail-verifier.cdx.json"
   },
   "overrides": [
     {
@@ -120,6 +101,12 @@
       "level": "MUST",
       "withholdable": false,
       "note": "Raised to MUST: certification impact turns each substation action into a schedule. Was pqc-migration-ot#I1 before R2-23."
+    },
+    {
+      "id": "change-core#I20",
+      "level": "MUST",
+      "withholdable": false,
+      "note": "Raised to MUST: whether the firmware verifier can change decides between updating a device and replacing it at refurbishment. This was the profile's own I4 until the change core took the attribute over (R2-30); the id I4 is not reused."
     }
   ],
   "changelog": [
@@ -160,6 +147,17 @@
         {
           "kind": "tightening",
           "summary": "Renamed: keyStoreRef → keysStoredIn. A record that uses the previous name no longer conforms."
+        }
+      ]
+    },
+    {
+      "version": "0.2",
+      "date": "2026-12-12",
+      "summary": "verifierReplaceable moves to the change core (R2-30). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "editorial",
+          "summary": "I4 'verifierReplaceable' is withdrawn and replaced by an override that raises change-core#I20 to MUST, with the same vocabulary. A record that met I4 meets change-core#I20. The id I4 is not reused."
         }
       ]
     }

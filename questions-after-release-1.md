@@ -7,7 +7,7 @@ the closing pass over Publications 1 to 4.
 
 Each item says where it came from, what is already settled about it, and what is left.
 
-On 18 November 2026 the working group widened Release 1 before issue, and most items were resolved in it. Each item ends with its resolution. R2-07 is partly resolved.
+On 18 November 2026 the working group widened Release 1 before issue, and most items were resolved in it. Each item ends with its resolution. R2-30 to R2-34 were resolved on 12 December 2026. R2-07 is partly resolved.
 
 ## Methodology
 
@@ -263,6 +263,7 @@ profile no longer declares its own I4 and raises change-core#I20 to MUST, in the
 `certificationImpact`. IoT Device Estate inherits both. The baseline is unchanged. Not yet applied.
 Effect on the register: CNSA-signing moves from partial to deeper-profile, and CRA-I-2c gains the
 algorithm in its evidence.
+Resolved in Release 1, 12 December 2026, as proposed, with one change: I19 and I20 apply where `updateMechanism` is `physical-access`, `local-network` or `remote-managed`. A `provider-managed` service deploys its own software, so no update crosses an interface to it. The substation component profile withdraws I4 and raises change-core#I20 to MUST. The OT and IoT examples state both facts, and a new failure variant, `…-fail-core-I19`, leaves out the algorithm. CNSA-signing is now deeper-profile, and CRA-I-2c cites I19. Publication 2, C.1 and position 46.
 
 **R2-31 — Integrity protection of what a store holds.**
 From: the regulatory sufficiency register (CRA Annex I, Part I, point (2)(f)). The CRA requires stored data,
@@ -279,6 +280,7 @@ Proposed: (b). Option (a) leaves signed configuration and non-authenticated encr
 (c) changes the conformance of every published record for a fact that matters to one regulation. At MAY,
 no existing record changes its verdict. Not yet applied. Effect on the register: CRA-I-2f stays partial
 for the baseline and becomes deeper-profile once a profile requires the attribute.
+Resolved in Release 1, 12 December 2026, as option (b). The baseline v0.10 gains `integrityProtection` (I15) at MAY on storage interfaces. CRA-I-2f stays partial and names the step that makes it deeper-profile. Publication 2, C.1 and position 47.
 
 **R2-32 — Strength for names that do not carry the key size.**
 From: the comparison of the example classification set with crypto-algorithm-kb
@@ -294,6 +296,7 @@ than applying a schedule row chosen by an assumed strength. For a quantum-vulner
 after 2030 is the same at every strength, so only the current status of possibly short keys changes. The
 CBOM can avoid the question: where an interface states the key size, for example in `keyTypes` or the
 certificate algorithm, the policy uses it. Not yet applied, because it changes published results.
+Resolved in Release 1, 12 December 2026, as proposed. Classification set 0.2 gives no strength to 24 RSA names and 6 elliptic-curve names. The algorithm-transition method reports such a finding as `indeterminate-strength` and lists the possible statuses, unless every schedule row that could apply gives the same status on the evaluation date. The policies move to versions 0.5 (algorithm transition) and 0.4 (readiness gap, edge posture). The Keycloak product result now has 48 findings of indeterminate strength. Publication 2, 10.3 and position 48.
 
 **R2-33 — Identifying a product that has no package URL.**
 From: the Luna T7 record written from its FIPS 140-3 security policy (`drafts/hsm-luna-t7/`). P3 requires a
@@ -305,6 +308,7 @@ Proposed. P3 accepts, for a product, a package URL or a manufacturer part number
 manufacturer's name, since CycloneDX 2.0 defines `mpn` as assigned by the original manufacturer. A record
 may add the module validation reference, but a certificate covers several part numbers and versions, so it
 does not identify the subject alone. Not yet applied.
+Resolved in Release 1, 12 December 2026, as proposed. P3 in the baseline and in Interface Enumeration accepts, for a product, an `mpn` identity whose party is the manufacturer, named by its organisation. The Luna T7 record passes P3 on its part numbers. Publication 2, 6.1 and position 49.
 
 **R2-34 — A capability status that the source does not state.**
 From: the same record. G1.1 requires a capability status for every purpose on every interface and cannot
@@ -316,3 +320,4 @@ Proposed. Keep G1.1 non-withholdable, so that a vendor cannot conform without st
 document whose author is not the subject's supplier mark the status `unknown`, which fails the rule in the
 same way as any other unknown MUST fact but is reported as `unknown` rather than as missing. The verdict
 does not change; the report tells the reader who could supply the fact. Not yet applied.
+Resolved in Release 1, 12 December 2026, as proposed. A group entry declared only by disclosure markers is evaluated, so a status declared `unknown` is reported as unknown, not as a missing entry. When the document's author and the subject's supplier are both named and differ, every unknown fact in the report names the supplier as the party who can state it. The Luna T7 record's twelve G1 failures now read this way. Publication 2, 6.6 and position 50.

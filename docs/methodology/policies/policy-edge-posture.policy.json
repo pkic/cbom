@@ -2,7 +2,7 @@
   "policyFormat": "pkic.cbom.policy",
   "policyFormatVersion": "0.2",
   "policyId": "pkic.example.policy.edge-posture",
-  "version": "0.3",
+  "version": "0.4",
   "title": "Post-quantum posture of a connection, from both of its ends",
   "status": "illustrative",
   "interpretation": "interpretive",
@@ -21,11 +21,11 @@
   },
   "classificationSource": {
     "setId": "pkic.example.classification.algorithms",
-    "version": "0.1",
+    "version": "0.2",
     "file": "pkic-example-algorithms.classification.json",
     "digest": {
       "alg": "SHA-256",
-      "value": "463c109c0cc29f3ea48e286cf80ff83fceb6821a000158043be3c40c8e04a57d"
+      "value": "a7fefbcb47677b19d21948984ed4fefb646f5ecc3999b7df16ed37173478af6c"
     }
   },
   "purposes": {
@@ -63,6 +63,12 @@
     "peer-not-found": "An interface names a far end that is not an interface in the document it points into."
   },
   "changelog": [
+    {
+      "version": "0.4",
+      "date": "2026-12-12",
+      "kind": "editorial",
+      "summary": "Uses classification set 0.2 (R2-32). The policy reads only family and quantum vulnerability, which are unchanged, so every result is the same apart from the policy version and digest."
+    },
     {
       "version": "0.3",
       "date": "2026-11-26",
