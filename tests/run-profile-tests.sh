@@ -837,6 +837,36 @@ expect_output "the library is inherited across the join" "inherited via cbom-key
               "$CONF" "$DEPL" --with "$PROD"
 expect_exit   "without the cited document it still conforms" 0 "$CONF" "$DEPL"
 expect_output "and says what was not resolved" "not supplied" "$CONF" "$DEPL"
+# Issue #98: an interface with no cryptography anywhere on its path states
+# terminatedBy 'none'. The replicas' link is rewritten to carry none.
+"$PY" - "$CONF" "$TMP" <<'PY'
+import json, os, sys
+for tb in ("none", None):
+    doc = json.load(open(sys.argv[1], encoding="utf-8"))
+    def walk(node):
+        if isinstance(node, dict):
+            yield node
+            for v in node.values():
+                yield from walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                yield from walk(v)
+    for c in walk(doc):
+        if c.get("bom-ref") == "crypto:protocol:int-cache" and "properties" in c:
+            c["cryptoProperties"]["protocolProperties"].pop("relatedCryptographicAssets", None)
+            props = [p for p in c["properties"] if p["name"] != "pkic:profile:terminatedBy"]
+            props += [{"name": "pkic:profile:" + a, "value": "none"}
+                      for a in ("keyExchange", "encryption", "authentication")]
+            if tb:
+                props.append({"name": "pkic:profile:terminatedBy", "value": tb})
+            c["properties"] = props
+    name = "cbom-plaintext-%s.json" % (tb or "absent")
+    json.dump(doc, open(os.path.join(sys.argv[2], name), "w"))
+PY
+expect_exit   "an interface with no cryptography conforms with terminatedBy none" 0 \
+              "$TMP/cbom-plaintext-none.json" "$DEPL" --with "$PROD"
+expect_exit   "and fails when terminatedBy is left out" 1 \
+              "$TMP/cbom-plaintext-absent.json" "$DEPL" --with "$PROD"
 expect_exit   "a build-time literal at configured fails" 1 \
               "$EX/cbom-keycloak-deployment-configured-fail-literal.cdx.json" "$DEPL" --with "$PROD"
 expect_output "because the operator holds the answer" "the producer holds the answer" \
