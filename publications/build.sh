@@ -17,6 +17,8 @@ declare -A NAMES=(
   [domain-hsm-and-key-management]=CBOM-Profiles-Application-domain-HSMs-and-key-management
   [domain-healthcare]=CBOM-Profiles-Application-domain-Healthcare
   [domain-automotive]=CBOM-Profiles-Application-domain-Automotive
+  [domain-identity]=CBOM-Profiles-Application-domain-Identity
+  [domain-defence]=CBOM-Profiles-Application-domain-Defence-and-national-security
 )
 for src in "${!NAMES[@]}"; do
   pandoc "$src.md" \

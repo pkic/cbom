@@ -120,6 +120,20 @@ title: Overview
          charging, where constrained ECUs and update verifiers decide what can migrate.</p>
       <span class="card-cta">Download (Word) &#8595;</span>
     </a>
+    <a class="feature-card" href="{{ '/assets/publications/CBOM-Profiles-Application-domain-Identity.docx' | relative_url }}" download>
+      <span class="card-kicker">Working Draft 0.1</span>
+      <h3>Identity</h3>
+      <p>How the methodology applies to identity providers, authenticators, digital identity wallets
+         and relying parties, where one signing key is checked by many verifiers.</p>
+      <span class="card-cta">Download (Word) &#8595;</span>
+    </a>
+    <a class="feature-card" href="{{ '/assets/publications/CBOM-Profiles-Application-domain-Defence-and-national-security.docx' | relative_url }}" download>
+      <span class="card-kicker">Working Draft 0.1</span>
+      <h3>Defence and national security</h3>
+      <p>How the methodology applies to products bought for national security systems, long-lived
+         platforms and coalition links, where the buyer sets the suite and much is disclosed only in confidence.</p>
+      <span class="card-cta">Download (Word) &#8595;</span>
+    </a>
   </div>
 </section>
 
