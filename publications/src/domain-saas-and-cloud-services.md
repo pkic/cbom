@@ -20,7 +20,7 @@ SaaS tests the methodology in ways no other domain does:
 
 The domain also absorbs the use case registered so far as "managed and cloud service disclosure".
 
-This is a working draft. It sits outside Release 1 and starts from the positions Release 1 ratified. Positions proposed here are listed in chapter 12.
+This is a working draft. It sits outside Release 1 and starts from the positions that Release 1 puts forward for ratification. Positions proposed here are listed in chapter 12.
 
 1. Scope and readers
 --------------------
@@ -35,7 +35,7 @@ This document covers services that a customer uses but does not run:
 
 -   **managed security services**, such as key management, certificate services and identity providers.
 
-All three layers are in scope. A service built on another service cites the record of the service beneath it, so a customer can follow the chain down to the platform.
+All four kinds are in scope. Managed security services are treated here as services for the structure of their records: the service record, the tenant record, regions and change notices. Their domain profiles come from the documents on HSMs and key management, PKI and trust services, and identity. A service built on another service cites the record of the service beneath it, so a customer can follow the chain down to the platform.
 
 The readers are:
 
@@ -83,7 +83,7 @@ Seven conditions shape how a service's cryptography can be described. Each has a
 | A service has no releases, only continuous change.                                                                                | A record must say when it was produced and what makes the provider produce a new one.                                                                        |
 | Providers protect their internals.                                                                                                | A public variant describes the customer-facing interfaces and may leave internal ones out; a restricted variant, shared under agreement, describes them all. |
 
-The fourth condition is the one most customers care about. A service that encrypts its traffic with a post-quantum key exchange still exposes stored data if the keys that protect that data, or the backups of it, rely on classical cryptography. For a long-lived record, such as a contract, a health file or an archive, the store matters more than the session.
+The fourth condition is the one most customers care about. A service that encrypts its traffic with a post-quantum key exchange can still expose stored data. The weak point is not the symmetric encryption at rest: data encrypted under 256-bit symmetric keys, such as AES-256 data keys wrapped by AES-256 key-encryption keys, is not what a quantum computer threatens. The exposure lies in the public-key cryptography around the store. Stored data is exposed when the keys that protect it are wrapped or transported with quantum-vulnerable public-key algorithms, as when a customer imports its own key material. It is also exposed when the data, its backups or its keys cross a link that relies on classical key exchange, such as the link to an external key service, replication between regions or the export of backups. For a long-lived record, such as a contract, a health file or an archive, the store matters more than the session.
 
 Key custody decides who could expose that data and who can change how it is protected. This document uses three custody models:
 
@@ -93,7 +93,7 @@ Key custody decides who could expose that data and who can change how it is prot
 
 -   **external keys**: the keys stay outside the provider, in the customer's own key service or hardware.
 
-A service usually supports some of these models and not others, and the choice is made tenant by tenant.
+A service usually supports some of these models and not others. Within one tenant, the customer usually chooses the model store by store, for each bucket, database, volume or key, and often by policy.
 
 4. The service in the methodology's terms
 -----------------------------------------
@@ -133,12 +133,12 @@ The table lists the interfaces a service typically has. The last two columns sho
 | API authentication            | OAuth 2.0 access tokens, signed tokens (JWS), mutual TLS          | Token signature algorithms, from tokens it receives | Where signing keys are held and how often they change                                                                              |
 | Federation                    | SAML assertions, OpenID Connect ID tokens                         | Signature algorithms in the metadata and tokens     | The service's own signing and decryption keys                                                                                      |
 | Webhooks and callbacks        | HMAC or signature over each message                               | The algorithm, from messages it receives            | How the shared secret or signing key is stored                                                                                     |
-| Stored customer data          | Envelope encryption: data keys wrapped by key-encryption keys     | Nothing directly                                    | The data and wrapping algorithms, and the key custody                                                                              |
-| Backups and replicas          | Encryption of backups; protection of replication between regions  | Nothing directly                                    | Whether backups use the same keys and algorithms as live data                                                                      |
-| Key service interface         | Wrap and unwrap calls to a key service, often backed by hardware  | The key service named in its tenant settings        | Which key service, which key types, and module validation                                                                          |
+| Stored customer data          | Envelope encryption: data keys wrapped by key-encryption keys     | Nothing directly under provider-managed keys. Under customer-managed or external keys, the key type and its use, from the key service's API and logs | The data and wrapping algorithms, and the key custody                                                                              |
+| Backups and replicas          | Encryption of backups; protection of replication between regions  | Nothing directly under provider-managed keys. Under customer-managed or external keys, the key type and its use, from the key service's API and logs | Whether backups use the same keys and algorithms as live data                                                                      |
+| Key service interface         | Wrap and unwrap calls to a key service, often backed by hardware  | The key service named in its tenant settings. Under external custody, the customer runs one end of the link to its own key service and can observe the link's TLS parameters there | Which key service, which key types, and module validation                                                                          |
 | Secrets used internally       | Credentials the service holds for other services                  | Nothing                                             | How they are stored and rotated                                                                                                    |
 
-The first four rows face the customer. Their facts can be compared with what the customer observes, so a service profile should not let the provider withhold them. The last four sit behind the endpoints. Their facts rest on the provider's word and on audit. The public variant of a record may leave them out, and the restricted variant must include them (chapter 8).
+The first four rows face the customer. Their facts can be compared with what the customer observes, so a service profile should not let the provider withhold the algorithm facts of these interfaces. The implementing library may still be withheld in the public variant, as the baseline allows. The last four sit behind the endpoints. Their facts rest on the provider's word and on audit. The public variant must still declare its stores of customer data with their key custody (`service-disclosure#P2`, `#I1` and `#I3`). It may leave out the key service interface, the internal secrets and the interfaces to the services beneath. The restricted variant must include them all (chapter 8).
 
 The working group keeps one list of protocol names. Service names such as OAuth 2.0, OpenID Connect and SAML are added to that list, and this document holds the detail.
 
@@ -171,7 +171,7 @@ Two of these change what a customer can do today. Questionnaire replacement turn
 | Onboarding | Tenant record, once the tenant is set up                                                                                                | The customer, its auditors and, where required, its regulator               |
 | Operation  | A new service record whenever an interface changes or on the stated schedule; a new tenant record whenever the tenant's settings change | The customer's policy, which decides whether the record it holds is current |
 | Renewal    | The current service and tenant records                                                                                                  | The customer, against its renewal requirements                              |
-| Exit       | A final tenant record, stating how the customer's data and keys were returned or destroyed                                              | The customer and its auditors                                               |
+| Exit       | A final tenant record showing that the stores are closed, with a pointer to the provider's evidence that the data was deleted or its keys destroyed (crypto-shredding). The pointer is a context pointer, not a CBOM fact | The customer and its auditors                                               |
 
 A service record states when it was produced and what makes the provider produce a new one: a fixed schedule, any change to an interface, or both. It also points to where the provider announces changes. With those three facts a customer's policy can decide how old a record may be before it is treated as out of date. The service profile does not set that age, because the right answer differs between a payroll service and a public web site.
 
@@ -184,7 +184,7 @@ The service disclosure profile and its restricted pair (8.2 and 8.3) are publish
 
 ### 8.1 What they build on
 
-A service profile should extend the interface disclosure baseline, directly or through another Release 1 profile, as the OT, telecom and SaaS drafts do. A profile that extends another may narrow what it accepts but never widen it, because widening would relax a rule. The baseline accepts the subject type `service` from v0.10, so a service profile can extend it. The change core accepts `service` from v0.2, with the update mechanism `provider-managed`, so a service profile can extend the change core too.
+A service profile should extend the interface disclosure baseline, directly or through another Release 1 profile, as the OT and telecom drafts and the profiles in this chapter do. A profile that extends another may narrow what it accepts but never widen it, because widening would relax a rule. The baseline accepts the subject type `service` from v0.10, so a service profile can extend it. The change core accepts `service` from v0.2, with the update mechanism `provider-managed`, so a service profile can extend the change core too.
 
 The working group added `service` to the baseline and to the change core in Release 1. Adding a subject type alters no rule a product or deployment record has to meet, so existing records and verdicts are unaffected.
 
@@ -195,24 +195,24 @@ The service disclosure profile extends the baseline with the subject type `servi
 | Rule           | Requirement                                                                                                                                                                                                                                                   | Level  |
 |---------------------|---------------------------------------------------------------|---------------|
 | P1             | `serviceRegions`: the regions the record describes. Editions and service tiers go in the coverage statement                                                                                                                         | MUST   |
-| P2             | At least one storage interface for customer data, or `absent:storage-interface` stating `stores-no-customer-data`                                                                                          | MUST   |
+| P2             | At least one storage interface for customer data, or `absent:storage-interface` stating `stores-no-customer-data`. Publication 2, Annex C does not yet list this value; its addition is proposed (12.3)                                                                                          | MUST   |
 | P3             | A citation, by link and digest, of the record of each service it runs on, or a statement that it runs on infrastructure the provider operates itself                                                                                                          | MUST   |
 | P4             | `recordRefreshTrigger`: what makes the provider produce a new record: `schedule`, `interface-change` or `schedule-and-interface-change`                | MUST   |
 | I1             | On every storage interface, `keyCustodySupported`: the custody models a tenant can choose, from `provider-managed`, `customer-managed` and `external` | MUST   |
-| I3             | On every storage interface, `keyCustody`: the custody model a new tenant gets unless it chooses another. The present-state attribute behind I1.                                                                                     | MUST   |
 | I2             | On every storage interface, `storageRegion`: where the data is held                                                                                                                                                                 | SHOULD |
-| I14 (baseline) | On every interface except storage, `terminatedBy`: what terminates its cryptography, such as the service itself or the ingress in front of it                                                                                       | SHOULD |
+| I3             | On every storage interface, `keyCustody`: the custody model a new tenant gets unless it chooses another. The present-state attribute behind I1.                                                                                     | MUST   |
+| I14 (baseline) | On each customer-facing interface, `terminatedBy`: what terminates its cryptography, such as the service itself or the ingress in front of it                                                                                       | SHOULD |
 | R1             | A pointer to where the provider announces changes (context kind `change-notice`)                                                                                                                                                    | MUST   |
 
 The table summarises the profile. The rules file in Release 1, [`profile-service-disclosure.rules.json`](../../docs/methodology/profile-service-disclosure.rules.json), is the authority where the two differ.
 
-The baseline already requires the protocol, key exchange, encryption and authentication of every interface, and does not let them be withheld. That suits a service, because a customer can observe the first three of them at the endpoints anyway.
+The baseline already requires the protocol, key exchange, encryption and authentication of every communication interface, and does not let them be withheld. That suits a service, because a customer can observe them on the customer-facing interfaces anyway.
 
 ### 8.3 The public and restricted pair
 
 The pair uses the coverage statement that every record already carries:
 
--   The **public variant** declares coverage `all-external`. It describes every customer-facing interface in full, and may leave internal interfaces out. It may withhold the implementing library, as the baseline allows.
+-   The **public variant** declares coverage `all-external`. It describes every customer-facing interface in full, and may leave internal interfaces out, but it must still declare its stores of customer data with their key custody. It may withhold the implementing library, as the baseline allows. Release 1 does not enforce this coverage: Service Disclosure accepts any coverage that the baseline accepts, including `partial`. This document therefore proposes that Service Disclosure narrow `coverage` to `all` or `all-external`, as Procurement P2 does (12.2).
 
 -   The **restricted variant** declares coverage `all`. It describes the storage, backup and replication interfaces and the interfaces to the services beneath, and does not withhold the implementing library.
 
@@ -220,26 +220,30 @@ The restricted profile is derived from the service disclosure profile. It requir
 
 ### 8.4 Key-custody depth
 
-A deeper profile for customers whose main concern is stored data, drafted as `service-key-custody` v0.1-draft. It extends Service Disclosure, Restricted, because the facts it asks for are internal ones. The baseline already requires the algorithms that wrap the data keys (`keyWrapping`) on every storage interface, so the depth does not repeat them. It adds, on every storage interface:
+A deeper profile for customers whose main concern is stored data, drafted as `service-key-custody` v0.1-draft. It extends Service Disclosure. Many of the facts it asks for are published by providers today, such as which key service backs a service and the validation of that key service's hardware, and Publication 2 keeps audience separate from depth (11.3). A restricted pair, `service-key-custody-restricted`, removes withholdability in the same way as Service Disclosure, Restricted, and the public variant may mark the internal facts as withheld. The baseline already requires the algorithms that wrap the data keys (`keyWrapping`) on every storage interface, so the depth does not repeat them. It adds the following rules, on every storage interface unless the rule says otherwise:
 
 | Rule | Requirement                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Level  |
 |-----------|------------------------------------------------------------------------|-----------------|
-| I1   | `keysStoredIn`: the interface of the key service that holds the keys, as a component of the same record or, by BOM-Link, of a record the document cites; `out-of-band` where the tenant's own service holds them and no record of it is cited; `product-managed`; or `none`. The literals are those of PQC Migration Extended I8 (question register, R2-22 and R2-27). | MUST   |
+| I1   | `keysStoredIn`: the interface of the key service that holds the keys, as a component of the same record or, by BOM-Link, of a record the document cites; `out-of-band` where the tenant's own service holds them and no record of it is cited; `product-managed`; or `none`. The literals are those of PQC Migration Extended (`pqc-migration-extended#I8`). Publication 2, Annex C is being corrected to list them. | MUST   |
 | I2   | `replicaProtection`: whether backups and replicas are protected as the live data is: `same-as-primary`, `differs-from-primary` or `no-replicas`                                                                                                                                                                                                                       | MUST   |
-| I3   | `moduleValidationScheme` of the module that holds the keys, with the vocabulary of PQC Migration                                                                                                                                                                                                                                                                                                                                                    | SHOULD |
+| I3   | `moduleValidationScheme` of the module that holds the keys, with the vocabulary of PQC Migration. It is stated on the key service's interface that I1 names, not on the storage interface, because Publication 2, C.1 defines it for the module that implements the interface that carries it. Where that interface is in a cited record, the cited record states it                                                                                                                                                                                                                                                                                                                                                    | SHOULD |
 
 ### 8.5 Service change planning
 
-A profile for customers planning around the provider's post-quantum work, drafted as \`service-change-planning\` v0.1-draft. It extends the change core, which accepts `service` from v0.2, and needs no new attributes: capability, blocker and roadmap per purpose apply to a service endpoint as they do to a product interface. It narrows the change core to the subject type service and the stage configured, and adds one rule: the record cites the records it builds on, by hash.
+A profile for customers planning around the provider's post-quantum work, drafted as `service-change-planning` v0.1-draft. It extends the change core, which accepts `service` from v0.2, and needs no new attributes: capability, blocker and roadmap per purpose apply to a service endpoint as they do to a product interface. It narrows the change core to the subject type service and the stage configured, and adds one rule: the record cites the records it builds on, by hash.
 
 ### 8.6 Tenant record
 
-The tenant record is a deployment record with the service record as the record it cites. It is drafted as `tenant-disclosure` v0.1-draft, extending Deployment Disclosure with two rules. Every storage interface states the custody model the tenant chose (`keyCustody`, I1). Where that is `external`, the interface names the tenant's key service, in a record the tenant record cites (`keysHeldBy`, I2). The chosen model should be one the service record offers; the evaluator does not compare the two records.
+The tenant record is a deployment record with the service record as the record it cites. It is drafted as `tenant-disclosure` v0.1-draft, extending Deployment Disclosure with two rules. Every storage interface states the custody model the tenant chose (`keyCustody`, I1). Where that is `external`, the interface names the tenant's key service, in a record the tenant record cites (`keysStoredIn`, I2). The chosen model should be one the service record offers; the evaluator does not compare the two records.
+
+A storage interface in a tenant record stands for a class of stores that share one custody model, and a tenant record may declare several classes.
+
+Release 1 does not settle three points that the tenant record depends on. First, Publication 2, C.1 defines `keyCustody` as the custody model a new tenant gets. Using the same name in the tenant record for the model one tenant chose gives the name a second meaning, which Publication 2, 6.8 does not allow, and the working group must decide how to resolve this (12.3). Second, C.1 defines `correspondsTo` as the product interface that a deployment interface realises, so Release 1 does not define the join from a tenant interface to an interface of the service record. Third, Deployment Disclosure requires `terminatedBy` on every interface except storage and a `configuration-source` pointer at `configured` (`deployment-disclosure#R1`), and Publication 2 describes a deployment record as written by the operator. A customer that writes its own tenant record may not know these facts.
 
 9. Policies for services
 ------------------------
 
-The three published policies apply to services without change. A fourth is proposed.
+Algorithm transition applies to services without change. Readiness gap and edge posture need their inputs extended before they can read a service record and a tenant record. Publication 2, 10.4 defines the readiness gap as matching a product record, a configured record and an observed record using `correspondsTo`. Edge posture joins the two ends of a connection with `connectsTo`, which Service Disclosure does not require. This extension is proposed work (12.4). A fourth policy is proposed.
 
 -   **Algorithm transition.** Reads the algorithms on each interface and says, for a stated date, whether each is acceptable under the transition schedule. For a service, the customer-facing interfaces and the storage interfaces are read separately, because they are replaced on different timetables.
 
@@ -247,9 +251,9 @@ The three published policies apply to services without change. A fourth is propo
 
 -   **Edge posture.** Reads both ends of a connection. For a federation link, one end is the service and the other is the customer's identity provider, so each party holds one record.
 
--   **Record currency (proposed).** Reads when a service record was produced, what triggers a new one and when the provider last announced a change. It reports whether the customer holds the current record, against an age the customer sets.
+-   **Record currency (proposed).** Reads when a service record was produced, what triggers a new one and when the provider last announced a change. It reports whether the customer holds the current record, against an age the customer sets. The financial services document proposes the same policy, and the two should be written once.
 
-For stored data the customer adds what only it knows: what the data is and how long it must stay confidential. Release 1 places that in the customer's own data register, linked from the tenant record. A harvest-now-decrypt-later assessment then reads the register's confidentiality lifetime against the wrapping algorithms the key-custody depth records.
+For stored data the customer adds what only it knows: what the data is and how long it must stay confidential. Release 1 places that in the customer's own data register, linked from the tenant record. A harvest-now-decrypt-later assessment then reads the register's confidentiality lifetime against the key wrapping of each store (baseline I10) and the protection of the links that carry its keys.
 
 10. Worked examples
 -------------------
@@ -258,7 +262,7 @@ The first example is published with Release 1. The second, and the records for t
 
 ### 10.1 Keycloak as a managed service
 
-A provider runs Keycloak 26.7.3 as a managed identity service for many customers. Release 1 already publishes the Keycloak product record and two deployment records for one operator. The service example turns them into a service record:
+A provider runs Keycloak 26.7.3, the version pinned by Release 1, as a managed identity service for many customers. Release 1 already publishes the Keycloak product record and two deployment records for one operator. The service example turns them into a service record:
 
 -   the product record stays as it is, and the service record cites it for each interface Keycloak provides;
 
@@ -275,7 +279,7 @@ This tests the subject type `service`, the coverage-based pair, and the citation
 | Record                                                                                     | Service disclosure                                                                                          | Restricted                                             |
 |-----------------------------------------|---------------------------|--------------------------------|
 | Restricted variant, coverage `all`                               | Conforms                                                                                                    | Conforms                                               |
-| Public variant, coverage `all-external`, internal links left out | Conforms                                                                                                    | Fails: coverage is not `all` |
+| Public variant, coverage `all-external`, internal links left out | Conforms                                                                                                    | Fails `service-disclosure-restricted#P1`: coverage is not `all` |
 | Restricted variant without key custody on the realm-key store                              | Fails I1 and I3                                                                                             | Fails I1 and I3                                        |
 | Restricted variant, against the baseline v0.9                                              | Fails: v0.9 does not accept the subject type `service`. Against v0.10 it conforms | —                                                      |
 
@@ -287,7 +291,7 @@ The example showed four things:
 
 -   The public variant can keep the storage interface and still leave out the internal links, which coverage `all-external` permits.
 
--   The realm-key store records keyWrapping `none` under provider-managed custody. That is exactly what a customer of this service would want to know before placing its users' credentials there.
+-   The realm-key store records keyWrapping `none` under provider-managed custody. The realm keys are the service's token-signing and token-encryption keys, not keys that protect customer data. The users' credentials, such as password hashes and one-time-password secrets, are held in the user tables of the database, and the database's or the volume's encryption protects them at rest. A customer would still want to know that the keys that sign its users' tokens are stored unwrapped.
 
 ### 10.2 A tenant with provider-managed keys
 
@@ -301,7 +305,7 @@ A tenant record for one customer of the managed service. It cites the restricted
 | The same without `replicaProtection` | Key custody             | Fails I2                                                   |
 | Service record with the change core's facts                    | Service change planning | Conforms, and conforms to both service disclosure profiles |
 
-The change-planning record takes its capability facts from the Keycloak product record, interface by interface, through `correspondsTo`. Only the ingress, which the provider runs itself, needs facts of its own. The provider writes little that the vendor has not already written.
+The change-planning record takes its capability facts from the Keycloak product record, interface by interface, through `correspondsTo`. Only the ingress, which the provider runs itself, needs facts of its own. The provider writes little that the vendor has not already written. Release 1 does not yet describe this behaviour. The change core does not include `correspondsTo`, and Publication 2, 5.6 says that only implementation facts, such as the implementing library, follow a join. A product's capability is also not always the service's capability, because the provider's configuration or its ingress may block it. Unless the editors of Publication 2 confirm that capability facts follow a join, the record must restate them, and the verdict above depends on their answer (12.3).
 
 The external-key case is not tested: a service that offers external keys is needed for it. Nothing checks that a tenant's choice is one the service offers. That would need a constraint that compares a value with a list in a cited record.
 
@@ -315,20 +319,21 @@ A service record does not replace an audit or a certification. It gives an audit
 | SOC 2                                  | A report on the provider's controls, including encryption                            | The cryptographic facts the controls rest on, per interface, which an auditor can compare with the report  |
 | ISO/IEC 27001, 27017 and 27018         | An information security management system, with cloud and personal-data guidance     | Evidence for the cryptographic controls, and the key custody of stores holding personal data               |
 | CSA STAR and the Cloud Controls Matrix | Self-assessment or audit against the matrix                                          | Answers to the matrix's encryption and key-management controls, from the record instead of a questionnaire |
-| FedRAMP                                | Authorisation for US federal use, with validated cryptographic modules               | Module validation of the key service and the implementing libraries                                        |
+| FedRAMP                                | Authorisation for US federal use. Cryptographic modules need an active NIST CMVP validation, or must be an update stream of a validated module. At Moderate, a provider may use non-validated modules for data that is not sensitive if it documents its reasons | Module validation of the key service and the implementing libraries. All FIPS 140-2 certificates moved to the CMVP historical list in September 2026 |
 | EU cloud certification scheme (EUCS)   | Not yet adopted                                                                      | To be mapped once the scheme is final                                                                      |
-| DORA                                   | A register of information on contractual arrangements with ICT third-party providers | The service and tenant records as the cryptographic part of each entry                                     |
-| NIS2                                   | Supply-chain security measures for essential and important entities                  | Evidence of what each provider's service uses, and how current it is                                       |
+| DORA                                   | A register of information on contractual arrangements with ICT third-party providers, in the templates of Implementing Regulation (EU) 2024/2956. Encryption and key management under Delegated Regulation (EU) 2024/1774, Articles 6 and 7, including updates to cryptography in the light of developments in cryptanalysis (Article 6(4)) | The service and tenant records as supporting evidence linked to each register entry. The provider's and the tenant's cryptographic facts as evidence for the financial entity's encryption and key-management policy |
+| NIS2, for the provider                 | Cloud computing service providers are regulated entities in their own right. Implementing Regulation (EU) 2024/2690, Annex section 9, requires a policy and procedures on cryptography | Evidence of the provider's own cryptographic measures |
+| NIS2, for the customer                 | Supply-chain security measures for essential and important entities (Article 21(2)(d)) | Evidence of what each provider's service uses, and how current it is |
 | Data protection law                    | Encryption as a measure to protect personal data                                     | Which stores hold personal data, how they are encrypted, and who holds the keys                            |
 
-The mapping to the Cloud Controls Matrix is the most useful first step. The Cloud Security Alliance's Quantum-safe Security Working Group has already identified the matrix's controls that bear on quantum-safe security, so a service profile can be lined up with work the cloud community already uses.
+The mapping to the Cloud Controls Matrix is the most useful first step. The Cloud Security Alliance's Quantum-safe Security Working Group has already identified the matrix's controls that bear on quantum-safe security, in its paper "Quantum-Safe Security Governance with the Cloud Controls Matrix" (30 July 2024), so a service profile can be lined up with work the cloud community already uses.
 
 12. Positions and open work
 ---------------------------
 
 ### 12.1 Release 1 positions this document starts from
 
-| Position                                                                                                                                                                                      | Ratified in   |
+| Position                                                                                                                                                                                      | Put forward in |
 |---------------------------------------------------------------------------|-------------------------|
 | Each party states what it knows.                                                                                                                                                              | Publication 2 |
 | A public and a restricted variant of one record; the restricted profile derives from the public one by tightening.                                                                            | Publication 2 |
@@ -336,9 +341,10 @@ The mapping to the Cloud Controls Matrix is the most useful first step. The Clou
 | Records cite each other by link and digest, and are joined, not merged.                                                                                                                       | Publication 2 |
 | A sector profile extends a Release 1 profile, directly or through another, and adds only rules specific to its sector.                                                                        | Publication 3 |
 | The operator's data register holds what data each interface carries, linked by a context pointer.                                                                                             | Publication 2 |
-| The public variant declares coverage `all-external`; the restricted variant declares `all` and may not withhold the implementing library. | Publication 2 |
+| The restricted variant declares coverage `all` and may not withhold the implementing library. | Publication 2 |
 | The context kind `change-notice` points to the provider's change announcements.                                                                                     | Publication 2 |
 | The change core accepts the subject type `service`.                                                                                                                 | Publication 2 |
+| Tenancy is a separate record, not a boundary inside the service record. A managed service therefore needs no boundary rule. | Publication 3 (13.2, position 21) |
 
 ### 12.2 Positions proposed in this document
 
@@ -346,14 +352,25 @@ The mapping to the Cloud Controls Matrix is the most useful first step. The Clou
 |-----------------------------------------------------------------------------------|-----------------|
 | Software, platform and infrastructure services are all in scope. A service built on another cites its record.                                                                                                 | 1       |
 | A service record uses the subject type `service`. Its coverage names the regions, editions and tiers it describes; where the cryptography differs, one record per group of regions. | 4       |
+| Service Disclosure narrows `coverage` to `all` or `all-external`, as Procurement P2 does, so that the public variant declares `all-external`. | 8.3 |
 | The service record states what any tenant can choose. A tenant record states what one tenant chose. Either party may write the tenant record and names who did.                                               | 4, 8.6  |
 | A service profile does not set a maximum age. The record states when it was produced, what triggers a new one, and where changes are announced.                                                               | 7       |
-| Tenancy is a separate record, not a boundary inside the service record. A managed service therefore needs no boundary rule (Publication 3, Step 2; question register, R2-25).                                 | 4, 8.6  |
 | The working group approaches the Cloud Security Alliance, through its Quantum-safe Security Working Group, to co-own this document.                                                                           | 11      |
 
 ### 12.3 Questions for the working group
 
-The three questions raised in earlier drafts were settled in Release 1. The change core accepts `service`, `keyCustody` and `keyCustodySupported` are in the attribute list, and `change-notice` is a context kind. No question is open.
+The three questions raised in earlier drafts were settled in Release 1. The change core accepts `service`, `keyCustody` and `keyCustodySupported` are in the attribute list, and `change-notice` is a context kind. The working group settled the following on 12 December 2026, and the changes to Release 1 are proposed in the question register (R2-38):
+
+-   On a tenant record, `keyCustody` states the custody model in effect for that tenant. A note to Publication 2, C.1 will say so, since C.1 defines it as the custody model a new tenant gets (8.6).
+
+-   `stores-no-customer-data` is added to the vocabulary of `absent:storage-interface` (8.2).
+
+-   `correspondsTo` is extended so that a tenant interface can name the interface of a cited service record that it realises (8.6).
+
+-   Capability facts follow a join only as product facts follow a deployment join in Release 1, which is what the change-planning example relies on (10.2).
+
+-   Backups and replicas are stores under P2. A backup or replica either has its own storage interface, or the primary store's `replicaProtection` states that it is protected as the live data is (8.4).
+
 
 ### 12.4 Open work
 
@@ -362,6 +379,8 @@ The three questions raised in earlier drafts were settled in Release 1. The chan
 -   Review the three draft profiles (8.4, 8.5, 8.6) and their examples, and decide whether the tenant record's custody choice should be checked against the service record.
 
 -   Map the service disclosure profile to the Cloud Controls Matrix.
+
+-   Extend the readiness-gap and edge-posture policies so that they can read a service record and a tenant record (chapter 9).
 
 Annex A. Service terms and methodology terms
 --------------------------------------------
@@ -384,15 +403,15 @@ Annex A. Service terms and methodology terms
 Annex B. Service attributes
 ---------------------------
 
-These attributes are defined in Release 1 (Publication 2, C.1) and used by the two service disclosure profiles. The draft profiles add `replicaProtection` (8.4) and `keysHeldBy` (8.6), and use `keysStoredIn` and `moduleValidationScheme` from Release 1 on storage interfaces.
+These attributes are defined in Release 1 (Publication 2, C.1) and used by the two service disclosure profiles. The exception is the value `stores-no-customer-data`, which Annex C does not yet list; its addition is proposed (12.3). The draft profiles add `replicaProtection` (8.4). They use `keysStoredIn` from Release 1 on storage interfaces, and `moduleValidationScheme` from Release 1 on the key service's interface.
 
 | Attribute                                           | Where                                                                          | Values                                                                                                                                          | Level                                 |
 |-------------------------|----------------------------|----------------------------------|-------------|
 | `keyCustodySupported`     | Storage interface, service record                                              | `provider-managed`, `customer-managed`, `external` (a set)        | MUST                                  |
-| `keyCustody`              | Storage interface, service record (the default) and tenant record (the choice) | one of the values above                                                                                                                         | MUST                                  |
+| `keyCustody`              | Storage interface, service record (the model a new tenant gets, as C.1 defines it). The tenant record uses it for the tenant's choice, which C.1 does not yet cover (12.3) | one of the values above                                                                                                                         | MUST                                  |
 | `storageRegion`           | Storage interface, service record                                              | a region identifier, as the provider names it                                                                                                   | SHOULD                                |
 | `recordRefreshTrigger`     | Document                                                                       | `schedule`, `interface-change` or `schedule-and-interface-change` | MUST                                  |
 | `serviceRegions`          | Service record                                                                 | region identifiers, as the provider names them                                                                                                  | MUST                                  |
-| `absent:storage-interface` | Service record, when it has no storage interface                               | `stores-no-customer-data`                                                                                             | MUST, in place of a storage interface |
+| `absent:storage-interface` | Service record, when it has no storage interface                               | `stores-no-customer-data` (not yet listed in Annex C)                                                                                             | MUST, in place of a storage interface |
 
 Attribute names follow the methodology's convention: the bare name states what is in use, and the `Supported` form states what can be chosen.

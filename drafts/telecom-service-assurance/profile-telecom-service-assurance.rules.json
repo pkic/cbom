@@ -1,5 +1,5 @@
 {
-  "$comment": "DRAFT. The telecom service-assurance overlay. Extends the generic system overlay system-disclosure, which supplies the citations, the join to product interfaces, usage and the key provider. Adds the component-to-service dependency mapping the telecom CBOM document asks for (3.2.4), and the operator operatorBoundary.",
+  "$comment": "DRAFT. The telecom service-assurance overlay. Extends the generic system overlay system-disclosure, which supplies the citations, the join to product interfaces, usage and the key provider. Adds the component-to-service dependency mapping the telecom CBOM document asks for (3.2.4), and the operator boundary.",
   "profileId": "pkic.example.telecom-service-assurance",
   "profileTag": "telecom-service-assurance",
   "title": "Telecom Service Assurance Overlay (draft)",
@@ -13,7 +13,7 @@
   "objective": {
     "$comment": "C1. The consumer is the operator's service assurance team, or a customer of a critical service such as a public safety authority. The decision is the one the telecom document names: how a weakness or a change at one component affects the services built on it.",
     "consumer": "An operator's service assurance team, or a customer of a critical communications service acting through the operator.",
-    "decision": "For each interface the system uses: which services depend on it and whether it crosses the operator operatorBoundary, so that a weakness or a migration at that interface can be traced to the services, and the partners, it affects.",
+    "decision": "For each interface the system uses: which services depend on it and whether it crosses the operator boundary, so that a weakness or a migration at that interface can be traced to the services, and the partners, it affects.",
     "decisionOptions": [
       "record the dependencies and take no further action",
       "raise the priority of a migration that affects a critical service",
@@ -40,10 +40,12 @@
     }
   },
   "boundaryVocabulary": [
-    "intra-operator",
-    "inter-operator"
+    "intra-plmn",
+    "inter-plmn",
+    "plmn-to-intermediary",
+    "plmn-to-npn"
   ],
-  "$commentBoundary": "'inter-operator': the connection leaves the operator's network, to a roaming partner, an interconnect provider (IPX) or another network, the operatorBoundary 3GPP TS 33.210 draws between security domains.",
+  "$commentBoundary": "'intra-plmn': the connection stays in the operator's network. 'inter-plmn': it goes directly to another operator's network, such as a roaming partner. 'plmn-to-intermediary': it goes to an interconnect provider (IPX) that relays it. 'plmn-to-npn': it goes to a non-public network. The value set follows question register R2-37 (12 December 2026); the attribute name follows Publication 3, 13.2.",
   "productRules": [
     {
       "id": "P1",
@@ -77,7 +79,7 @@
     },
     {
       "id": "I2",
-      "attribute": "operatorBoundary",
+      "attribute": "boundary",
       "level": "MUST",
       "constraint": {
         "enumRef": "boundaryVocabulary"
@@ -87,7 +89,7 @@
         "attribute": "designUse",
         "equals": "in-use"
       },
-      "note": "Whether the connection stays in the operator's network or crosses to another. A change on an inter-operator interface needs the other party to change too."
+      "note": "Whether the connection stays in the operator's network or crosses to another network or an intermediary. A change on an interface that leaves the operator's network needs the other party to change too."
     },
     {
       "id": "I3",
@@ -98,10 +100,14 @@
       },
       "withholdable": true,
       "requiredWhen": {
-        "attribute": "operatorBoundary",
-        "equals": "inter-operator"
+        "attribute": "boundary",
+        "in": [
+          "inter-plmn",
+          "plmn-to-intermediary",
+          "plmn-to-npn"
+        ]
       },
-      "note": "The component that terminates the operatorBoundary, by its bom-ref: the SEPP for N32, a security gateway for Za, or the interconnect provider where it relays the traffic."
+      "note": "The component that terminates the boundary, by its bom-ref: the SEPP for N32, a security gateway for Za, or the interconnect provider where it relays the traffic."
     }
   ],
   "exclusions": [

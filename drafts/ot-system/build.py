@@ -70,20 +70,20 @@ def profile():
             "relationshipTypes": ["interface"], "lifecycleStages": ["configured"]},
         "appliesTo": {"cyclonedx": {"min": "1.6", "tested": "2.0"}},
         "zonePathVocabulary": ["within-zone", "crosses-zones"],
-        "securityLevelVocabulary": ["sl-c-1", "sl-c-2", "sl-c-3", "sl-c-4"],
         "productRules": [
             {"id": "P1", "description": "S3. System names its zones", "level": "MUST",
              "constraint": {"productAttribute": "zones"}, "withholdable": False,
              "note": "The zones of the design, in the sense of IEC 62443-3-2. Each interface names one of them "
                      "(I1)."},
-            {"id": "P2", "description": "S5. System states the IEC 62443-3-3 capability security level its "
-                                        "integrator claims for it as delivered",
-             "level": "SHOULD", "constraint": {"productAttribute": "claimedSecurityLevel",
-                                               "enumRef": "securityLevelVocabulary"},
-             "withholdable": True,
-             "note": "S5. A claim the record reports, not a judgement it makes: the capability security level "
-                     "(SL-C) the integrator states for the system as delivered. SHOULD, because many systems in "
-                     "service were never assessed against IEC 62443-3-3, and a MUST would exclude them."}],
+            {"id": "P2", "description": "S5. System states the target security level of each zone and each "
+                                        "conduit",
+             "level": "MAY", "constraint": {"productAttribute": "targetLevels"},
+             "withholdable": True, "list": True,
+             "note": "S5. The IEC 62443-3-3 target security level (SL-T) set for each zone and each conduit, one "
+                     "entry per zone or conduit, written as the zone name or the conduit's bom-ref, an equals "
+                     "sign, and sl-t-0 to sl-t-4. A target is a fact of the design. The achieved level (SL-A) is "
+                     "the result of an assessment, which is a judgement, so the record does not carry it and "
+                     "points to the assessment report instead (decision of 12 December 2026)."}],
         "interfaceRules": [
             {"id": "I1", "attribute": "zone", "level": "MUST", "constraint": {"inSubjectList": "zones"},
              "withholdable": False,
@@ -94,6 +94,7 @@ def profile():
              "note": "S3. Whether the connection on this interface stays in its zone or crosses into another."},
             {"id": "I3", "attribute": "crossesConduit", "level": "MUST",
              "constraint": {"refersToLocal": {}},
+             "list": True,
              "withholdable": True,
              "requiredWhen": {"attribute": "zonePath", "equals": "crosses-zones"},
              "note": "S3. The conduit the path crosses, as the bom-ref of the system component that implements "
@@ -223,7 +224,9 @@ def system_record(ied, ied_bytes, gw, gw_bytes):
                            {"name": P + "coverage", "value": "partial"},
                            {"name": P + "zones", "value": "station-bus"},
                            {"name": P + "zones", "value": "control-centre"},
-                           {"name": P + "claimedSecurityLevel", "value": "sl-c-2"}],
+                           {"name": P + "targetLevels", "value": "station-bus=sl-t-2"},
+                           {"name": P + "targetLevels", "value": "control-centre=sl-t-2"},
+                           {"name": P + "targetLevels", "value": "sys:substation-gateway=sl-t-2"}],
             "identifiers": [{"party": "party:document-author", "identities": [
                 {"scheme": {"name": "tag-uri", "description": "A tag URI (RFC 4151)."}, "value": SUBJECT_TAG}]}],
             "parties": [{"bom-ref": "party:document-author", "roles": [{"role": "author"}],

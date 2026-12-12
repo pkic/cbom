@@ -59,8 +59,8 @@ Seven conditions shape how cryptography can be described and changed in OT. Each
 |-----------------------------------------------|-----------------------------------------------------|
 | Devices stay in the field for 20 to 30 years             | Trust-anchor lifetimes and refurbishment dates matter more than product release dates. A device can outlive an algorithm transition plan.                                            |
 | Devices are certified per product version                | A change to cryptography can trigger re-testing or re-certification. The cost of a change includes that.                                                                             |
-| Some traffic has hard real-time limits                   | Some algorithms cannot be used on some paths. GOOSE trip messages must arrive within 3 ms, and an ML-DSA-44 signature is 2,420 bytes.                                                |
-| Integrity and authority matter more than confidentiality | Most control traffic needs to stay confidential only briefly. The quantum risk is forgery of firmware, configuration, commands or keys. Links that leave the site are the exception. |
+| Some traffic has hard real-time limits                   | Some algorithms cannot be used on some paths. GOOSE trip messages must arrive within 3 ms (IEC 61850-5, message type 1A, performance classes P2 and P3), and an ML-DSA-44 signature is 2,420 bytes. GOOSE is a layer-2 frame that is not fragmented, so that signature alone does not fit in the 1,500-byte payload of a standard Ethernet frame. |
+| Integrity and authority matter more than confidentiality | Most control traffic needs to stay confidential only briefly. The quantum risk is forgery of firmware, configuration, commands or keys. Links that leave the site are the exception. Some data also stays sensitive for years: SCL configuration files, protection settings, network topology, and credentials carried in engineering sessions. |
 | Change happens in planned outages                        | A capability that ships in a release is used only at the next outage or refurbishment.                                                                                               |
 | Many devices can only be observed passively              | Active probing can disturb a process. Observed records rely on passive monitoring and inspection, which cannot see everything (8.5).                                                 |
 | Many protocols have no cryptography                      | For those paths the decision is about the conduit that carries them, not the device.                                                                                                 |
@@ -75,9 +75,9 @@ The messages under the 3 ms budget are not the migration target. Each asymmetric
 
 Two standards conditions decide much of this:
 
--   IEC 62351-3 profiles TLS for MMS and IEC 60870-5-104. A device can claim 62351-3 conformance only for the groups that profile lists, and it lists no post-quantum groups. Conformance itself blocks migration, even when the device's TLS library could do more.
+-   IEC 62351-3:2023 (edition 2.0) profiles TLS 1.2 and TLS 1.3 for MMS and IEC 60870-5-104. A device can claim 62351-3 conformance only for the groups that profile lists. The 2023 edition predates the standardised ML-KEM groups for TLS, so it is not expected to list any; this is to be confirmed against its Table 4. Conformance itself blocks migration, even when the device's TLS library could do more.
 
--   GDOI, used for group keys under IEC 62351-9, has no post-quantum key exchange. Its successor, G-IKEv2 (RFC 9838), does not define an ML-KEM exchange either.
+-   GDOI, which IEC 62351-9:2023 profiles for group keys and which runs over IKEv1, has no post-quantum key exchange. The IETF has already replaced it: G-IKEv2 (RFC 9838, November 2025) obsoletes GDOI and works with multiple key exchanges in IKEv2 (RFC 9370) and with post-quantum preshared keys (RFC 8784). The IETF document that defines ML-KEM for IKEv2 has been approved and is in the RFC Editor queue. The blocker is therefore the IEC layer: IEC 62351-9 does not yet profile G-IKEv2, and products have not implemented it.
 
 4. The OT system in the methodology's terms
 -------------------------------------------
@@ -118,7 +118,7 @@ Two standards conditions decide much of this:
 
 -   Running: the asset owner's site record built from passive monitoring; the integrator's as-built system record; what changed since the last report.
 
--   Showing compliance: NIS2 and CRA reporting for essential entities; IEC 62443 certification evidence; supervision by a national competent authority.
+-   Showing compliance: NIS2 evidence for essential and important entities (the asset owner); CRA vulnerability handling and reporting for manufacturers (the product supplier), which has applied since 11 September 2026; IEC 62443 certification evidence; supervision by a national competent authority. Whether MZ Automation is a manufacturer or an open-source steward under the CRA is for the maintainer to state.
 
 -   Which device profile applies. A component of an engineered system, such as a protection IED, follows the substation component profile, because certification impact and real-time limits decide its migration. A device model in a fleet, such as a water telemetry RTU, follows IoT Device Estate, because the decision is update, replace, shield or accept per model. A device may be evaluated against both.
 
@@ -148,13 +148,13 @@ three producers · product records, system record, asset owner's register
 
 ### 8.2 Component profile: `pqc-migration-ot` v0.2 (in Release 1)
 
-Release 1 publishes the component profile as PQC Migration for substation components (Publication 2, 8.2 and Annex A), and this document applies it. It extends the change core. It raises two rules of the change core to MUST: certificationImpact, which the change core and PQC Migration share at SHOULD, and verifierReplaceable. It adds one rule of its own:
+Release 1 publishes the component profile as an illustrative example profile, PQC Migration for substation components (Publication 2, 8.2 and Annex A), and this document applies it. It extends the change core. It raises two rules of the change core to MUST: certificationImpact, which the change core and PQC Migration share at SHOULD, and verifierReplaceable. It adds one rule of its own:
 
 | Rule             | Requirement                                                                                                                                                                                                                                                                                 | Level  |
 |------------------------|--------------------------------------------------------------|---------------|
 | change-core\#I17 | `certificationImpact` on every interface except a peer interface: `none`, `retest`, `recertification`, or `not-applicable` where no capability is planned | MUST   |
 | change-core\#I18 | `impactedCertification` where the impact is a re-test or a re-certification                                                                                                                                                                                         | SHOULD |
-| I3               | `keysStoredIn` on every service interface, naming the interface that delivers or holds its keys                                                                                                                                                                    | MUST   |
+| pqc-migration-ot\#I3 | `keysStoredIn` on every service interface, naming the interface that delivers or holds its keys                                                                                                                                                                    | MUST   |
 | change-core\#I20 | `verifierReplaceable` on every interface that delivers updates: `in-field`, `bootloader-update` or `not-replaceable` | MUST   |
 
 The change core already supplies the update path: `updateMechanism` for the product and each management interface, `updateAuthority` where an interface carries updates, `updateVerificationAlgorithm` where an interface delivers updates, and `keyReplaceable` on storage.
@@ -171,9 +171,11 @@ The profile's subject is one system design, not a site. A system record cites th
 |-----------|------------------------------------------------------------------------|-----------------|
 | S1   | Cite every product record by link and digest                                                                                                                                                                  | MUST   |
 | S2   | State `designUse` for every interface of every cited product: `in-use`, `disabled` or `not-connected`     | MUST   |
-| S3   | Declare the zones, and name the conduit each path between zones crosses with `crossesConduit`                                                                                           | MUST   |
+| S3   | Declare the zones, and name every conduit that each path between zones crosses with `crossesConduit`, a list in which each entry names a component of the same record | MUST   |
 | S4   | For every interface in use, name the system component that provides its keys or trust, or state `product` (held in the product alone) or `none` (no keys) | MUST   |
-| S5   | State the IEC 62443-3-3 security level of the system as delivered                                                                                                                                             | SHOULD |
+| S5   | State the IEC 62443-3-3 target security level (SL-T) of each zone and each conduit | MAY    |
+
+IEC 62443-3-3 assigns security levels to each zone and each conduit, not to a whole system, so S5 records one target level for each zone and each conduit, from `sl-t-0` to `sl-t-4`. In the draft rules file this is `targetLevels`, a list with one entry per zone or conduit, such as `station-bus=sl-t-2`. A target level is a fact of the design, so the record can state it. The achieved level (SL-A) is the result of an assessment, which is a judgement, so the record does not carry it and points to the assessment report instead. S5 is a MAY, because many systems in service were never assessed against IEC 62443-3-3. The working group settled this on 12 December 2026.
 
 The verdict on a system record covers the integrator's own statements. Each product record's verdict is reported beside it, including a product that conforms to no profile.
 
@@ -187,7 +189,7 @@ There is no object for a connection between devices. A conduit is an interface o
 |--------|----------------------------------|----------------------------------------------------------|
 | S1   | system-disclosure P1, I1 | the citations, each with its digest; `correspondsTo`                                                                                                                                    |
 | S2   | system-disclosure P2, I2 | `designUse`; each interface of a cited record matched by a `correspondsTo`                                                                                        |
-| S3   | ot-system P1, I1, I2, I3 | `zones` on the system; `zone` and `zonePath` on each interface; `crossesConduit` where the path crosses zones |
+| S3   | ot-system P1, I1, I2, I3 | `zones` on the system; `zone` and `zonePath` on each interface; `crossesConduit`, a list, where the path crosses zones |
 | S4   | system-disclosure I3     | `keysProvidedBy` on each interface in use                                                                                                                                                  |
 | S5   | ot-system P2             | `claimedSecurityLevel`, from `sl-c-1` to `sl-c-4`                                                                                      |
 
@@ -199,7 +201,7 @@ Writing the rules showed four things. Three of them led to new checks in the ref
 
 -   S2 asks that every interface of every cited product is listed. The product rule `coversCitedInterfaces` reads each cited record and fails if one of its interfaces has no `correspondsTo` pointing at it. With `--cited-profile`, the evaluator also reports each cited record's verdict beside the system record's.
 
--   An interface's `zone` must be one of the system's `zones`, which `inSubjectList` checks. A `crossesConduit` must name a component of the same record, which `refersToLocal` checks.
+-   An interface's `zone` must be one of the system's `zones`, which `inSubjectList` checks. Each entry in `crossesConduit` must name a component of the same record, which `refersToLocal` checks.
 
 The first system record is the reference substation (chapter 11). It cites two product records: the protection IED, and lib60870, which the substation gateway embeds (12.1). It lists their thirteen interfaces. Nine are in use. Sampled values and IEC 60870-5-101 are `not-connected`, and the design turns off the firmware update interface and IEC 60870-5-104 without TLS. Three paths cross from the station bus to the control centre, all through the substation gateway: certificate enrolment, remote engineering and IEC 60870-5-104 over TLS. GOOSE and the GDOI interface name the station server's group key server as their key provider. TLS, MMS, enrolment, engineering and the IEC 104 link name the enrolment service. The record conforms to the baseline, System Disclosure and `ot-system`. Two variants fail: one has no conduit on the enrolment path, and one has no key provider on GOOSE.
 
@@ -215,7 +217,7 @@ The gateway's supplier has published no record, so the integrator joins the gate
 
 ### 8.5 Passive observation
 
-An OT deployment profile has no rule of its own on observation methods. A site record uses the `observationMethod` values that deployment disclosure already defines, and states `unknown` where the wire hides a value.
+An OT deployment profile has no rule of its own on observation methods. A site record uses `observationMethod`, which Deployment Disclosure already requires, and states `unknown` where the wire hides a value. Release 1 lists `observationMethod` in Publication 2, Annex C.1, and the Deployment Disclosure rules file gives it a controlled vocabulary: `active-probe`, `passive-sensor`, `endpoint-query`, `platform-query` and `inspection`. Annex C.2 lists the same values.
 
 Two options were considered: a profile that accepts only `passive-sensor` and `inspection`, or no new rule. No new rule was chosen, for three reasons.
 
@@ -227,7 +229,7 @@ Two options were considered: a profile that accepts only `passive-sensor` and `i
 
 | Path                            | Passive monitoring sees                                                                | It does not see                                        |
 |------------------------|----------------------------------------------------|------------------------|
-| TLS 1.2 (IEC 62351-3)           | Version, cipher suite, key exchange group, certificates and their signature algorithms | —                                                      |
+| TLS 1.2 (IEC 62351-3)           | Version, cipher suite, key exchange group, certificates and their signature algorithms | The certificate on resumed sessions and after renegotiation. Only the initial full handshake shows it, so a sensor installed after a long-lived association has started may never see it, and `observedAt` matters for this reason |
 | TLS 1.3                         | Version, cipher suite, key exchange group                                              | The certificate and its signature, which are encrypted |
 | GOOSE and SV with IEC 62351-6   | That the messages carry a MAC, and the key identifier                                  | The key, and where it came from                        |
 | GOOSE and SV without protection | That they carry no cryptography                                                        | —                                                      |
@@ -240,7 +242,7 @@ Two options were considered: a profile that accepts only `passive-sensor` and `i
 
 A passively observed TLS 1.3 interface therefore has `authentication` stated as `unknown`. Its record fails the baseline's I5 and conforms to the entry profile, like the Keycloak record that was observed through `pg_stat_ssl` alone. The asset owner pairs it with a configured record read by inspection, and the readiness-gap policy reads both.
 
-Where a protocol carries no version on the wire, an observed record states `protocolVersion` as `unknown`. The configured record states the edition of the standard that the device implements, for example IEC 60870-5-104:2006. An interface that carries no cryptography anywhere on its path states `terminatedBy` as `none`.
+Where a protocol carries no version on the wire, an observed record states `protocolVersion` as `unknown`. This has a consequence. `protocolVersion` is rule I2 of both the entry profile, Interface Enumeration, and the baseline, and `unknown` fails a MUST rule (Publication 2, 6.6). A passively observed record of Modbus/TCP, DNP3 or IEC 60870-5-104 therefore conforms to no profile at all, unlike the TLS 1.3 record above. Release 1 has no literal for a version that is not on the wire, and the working group decided on 12 December 2026 not to add one: a literal for "not visible" would give the fact two meanings, "not visible" and "not known", which the methodology avoids, and `observationMethod` already tells the reader how the value was sought. Such an observed record is therefore paired with a configured record. The configured record states the edition of the standard that the device implements, for example IEC 60870-5-104:2006. An interface that carries no cryptography anywhere on its path states `terminatedBy` as `none`.
 
 9. Policies in OT
 -----------------
@@ -258,7 +260,7 @@ Where a protocol carries no version on the wire, an observed record states `prot
 10. Worked example: an open-source IEC 61850 stack
 --------------------------------------------------
 
-The first OT example with real values is [libIEC61850](https://github.com/mz-automation/libiec61850) v1.6.2, an open-source (GPLv3) IEC 61850 library from MZ Automation, built with Mbed TLS 3.6. Device makers embed it to give a product MMS, GOOSE and sampled values. The working group wrote the record from the project's public source. The maintainers have not reviewed it.
+The first OT example with real values is [libIEC61850](https://github.com/mz-automation/libiec61850) v1.6.2, an open-source (GPLv3) IEC 61850 library from MZ Automation, built with Mbed TLS 3.6. Device makers embed it to give a product MMS, GOOSE and sampled values. The working group wrote the record from the project's public source. The maintainers have not reviewed it. Version 1.6.2.1, tagged on 24 July 2026, one day after v1.6.2, fixes an off-by-one error in the GOOSE receiver's length check (issue #603). The record describes v1.6.2.
 
 ### 10.1 Why a library first
 
@@ -271,9 +273,11 @@ The record describes five interfaces at the stage `implemented`. Where the libra
 | Interface                                                                 | Protocol                                | What the record states                                                                                                                                                                                                                                    | Source                                                                                                         |
 |-----------------------|------------|----------------------------------------|-------------------------|
 | `tls-mms`                                       | TLS 1.2 and 1.3 (IEC 62351-3/4)         | Key exchange and cipher are agreed with the peer (`peer-defined`) from the Mbed TLS 3.6 defaults, none of them post-quantum. The application supplies the certificate and key (`deployment-defined`). | `hal/tls/mbedtls3/tls_mbedtls.c`, `hal/inc/tls_config.h` |
-| `svc-mms`                                       | MMS                                     | No cryptography. An optional ACSE password is sent in clear unless MMS runs over `tls-mms`.                                                                                                                                     | README                                                                                                         |
-| `svc-goose`, `svc-sv` | GOOSE, sampled values (layer 2)         | No cryptography. The library implements no IEC 62351-6 protection for layer-2 messages.                                                                                                                                                                   | README                                                                                                         |
-| `svc-rsession`                                  | R-GOOSE and R-SV (beta, off by default) | HMAC-SHA256-128 or HMAC-SHA256-256 and, in session protocol version 2, GCM encryption, chosen by the application. The application provisions the keys; the library has no group key distribution.                                                         | `src/r_session/r_session.c`                                                        |
+| `svc-mms`                                       | MMS                                     | No cryptography. An optional ACSE password is sent in clear unless MMS runs over `tls-mms`.                                                                                                                                     | `src/mms/inc/iso_connection_parameters.h` (`ACSE_AUTH_PASSWORD`)                                                |
+| `svc-goose`, `svc-sv` | GOOSE, sampled values (layer 2)         | No cryptography. The library implements no IEC 62351-6 protection for layer-2 messages.                                                                                                                                                                   | The v1.6.2 release source (inferred from the absence of such code)                                              |
+| `svc-rsession`                                  | R-GOOSE and R-SV (labelled beta; built by default when Mbed TLS is present; no MAC and no encryption unless the application configures them) | HMAC-SHA256-128 or HMAC-SHA256-256 and, in session protocol version 2, GCM encryption, chosen by the application. The application provisions the keys; the library has no group key distribution.                                                         | `src/r_session/r_session.c`                                                        |
+
+The R-session interface is present in any build with Mbed TLS, because the build options `CONFIG_IEC61850_R_GOOSE` and `CONFIG_IEC61850_R_SMV` default to on. A new R-session starts with no encryption and no MAC. The record therefore states `defaultState` as `enabled` for `svc-rsession`, and its integration constraints say that a session has no MAC and no encryption until the application adds keys.
 
 The record names Mbed TLS 3.6.0 as the implementing library of `tls-mms` and `svc-rsession`, and libIEC61850 itself for the other three. It states its management interface as absent (`not-applicable-to-subject`). It cites a companion SBOM, the project's GitHub security advisories and its security policy, and states that no vulnerability statements are published.
 
@@ -288,17 +292,21 @@ The record names Mbed TLS 3.6.0 as the implementing library of `tls-mms` and `sv
 
 A record written from public source stops at the baseline. The change-planning facts come from the maintainer, or from the supplier of a device that embeds the library.
 
-MMS, GOOSE and SV use no key at all. The record states their `keysStoredIn` as `none`, the literal PQC Migration Extended already defines for an interface that uses no keys, and the component profile's rule I3 accepts it.
+MMS, GOOSE and SV use no key at all. The record states their `keysStoredIn` as `none`, the literal PQC Migration Extended already accepts for an interface that uses no keys (`pqc-migration-extended#I8`, which accepts `none`, `out-of-band` and `product-managed`), and the component profile's rule `pqc-migration-ot#I3` accepts it. Publication 2, Annex C does not yet list these literals and is being corrected to do so.
 
 ### 10.4 What a planner can already see
 
 -   GOOSE and sampled values from this library carry no protection. For a device built on it, the first question for those paths is not migration but protection, and the answer is the conduit that carries them.
 
--   TLS key exchange is blocked twice. Mbed TLS 3.6 has no post-quantum group. In July 2026 its maintainers planned ML-KEM in the crypto library after ML-DSA, with TLS and X.509 support not yet on the roadmap. And libIEC61850 integrates only Mbed TLS 2.28 and 3.6, not 4.x. The provider has to move first, then the library.
+-   TLS key exchange is blocked twice. Mbed TLS 3.6 has no post-quantum group. The Mbed TLS roadmap lists initial ML-DSA support for the second quarter of 2026 and lists ML-KEM support as future work with no date; post-quantum support in TLS and X.509 is not on the roadmap. And libIEC61850 integrates only Mbed TLS 2.28 and 3.6, not 4.x. The provider has to move first, then the library.
 
--   The default maximum certificate size is 8,192 bytes. An ML-DSA-87 public key and signature alone take 7,219 bytes, before names and extensions. A deployment that moves to ML-DSA certificates has to raise the limit.
+-   The library's only supported TLS provider is about to reach the end of its support. The Mbed TLS project maintains the 3.6 LTS branch until March 2027. Mbed TLS 4.1 LTS, released in March 2026, is maintained until March 2029, but libIEC61850 does not integrate any 4.x release. The record also names Mbed TLS 3.6.0, the version the README tells users to download, which predates many security fixes on the 3.6 branch; the record should state the patch version that was actually used.
 
--   The default minimum key length is 1,024 bits, and TLS 1.2 renegotiation, including legacy renegotiation, is on. These are findings for a configured record and a policy, not for migration.
+-   The library's build instructions pin the first 3.6 release. The README in `third_party/mbedtls` downloads Mbed TLS v3.6.0, not the current patch of the 3.6 LTS branch, so a build that follows the instructions misses the later 3.6 fixes. The record names 3.6.0 for that reason.
+
+-   The default maximum certificate size is 8,192 bytes, and the library checks it for each certificate. An ML-DSA-87 public key and signature take 7,219 bytes, so an ML-DSA-87 certificate comes close to the limit once names, validity and extensions are added; composite certificates exceed it. The whole chain must also fit the TLS library's handshake buffer. This estimate is to be confirmed in the planned build (14.3).
+
+-   The default minimum key length is 1,024 bits, and legacy renegotiation (without RFC 5746) is allowed by default. IEC 62351-3 expects secure renegotiation, so the finding is the legacy mode, not renegotiation itself. These are findings for a configured record and a policy, not for migration.
 
 -   R-GOOSE keys come from the application. The key plane lives outside the library, which the record states with `keysStoredIn` set to `out-of-band`.
 
@@ -308,11 +316,11 @@ None of this needed the maintainer. What the record cannot show is whether the m
 
 The build script, the record and its SBOM are in the repository under [`drafts/ot-libiec61850/`](../../drafts/ot-libiec61850/). Both documents validate against the pinned CycloneDX 2.0 schema.
 
--   Ask MZ Automation to review the record and to supply the change-core facts.
+-   Ask MZ Automation to review the record and to supply the change-core facts. The request should also ask about the unreleased "L2 GOOSE security" code on the public branch `v1.6_develop_329_GOOSE_signatures`, and about plans to integrate Mbed TLS 4.x.
 
 -   Write a record for [lib60870](https://github.com/mz-automation/lib60870), the same maintainer's IEC 60870-5-104 library, which carries the control-centre link over IEC 62351-3 TLS.
 
-Sources: the libIEC61850 [README](https://github.com/mz-automation/libiec61850), [CHANGELOG](https://github.com/mz-automation/libiec61850/blob/v1.6/CHANGELOG), [TLS integration](https://github.com/mz-automation/libiec61850/blob/v1.6/hal/tls/mbedtls3/tls_mbedtls.c) and [R-session source](https://github.com/mz-automation/libiec61850/tree/v1.6/src/r_session); the Mbed TLS [mailing list, July 2026](https://lists-ec2.trustedfirmware.org/archives/list/mbed-tls@lists.trustedfirmware.org/thread/64SPHA7HRNLHFMIVFWET6YH6HQZK3ACY/) and [roadmap](https://mbed-tls.readthedocs.io/en/latest/roadmap/).
+Sources: the libIEC61850 [README](https://github.com/mz-automation/libiec61850), [CHANGELOG](https://github.com/mz-automation/libiec61850/blob/v1.6/CHANGELOG), [TLS integration](https://github.com/mz-automation/libiec61850/blob/v1.6/hal/tls/mbedtls3/tls_mbedtls.c) and [R-session source](https://github.com/mz-automation/libiec61850/tree/v1.6/src/r_session); the Mbed TLS [roadmap](https://mbed-tls.readthedocs.io/en/latest/roadmap/), with the [mailing list, July 2026](https://lists-ec2.trustedfirmware.org/archives/list/mbed-tls@lists.trustedfirmware.org/thread/64SPHA7HRNLHFMIVFWET6YH6HQZK3ACY/) as supporting context, and the Mbed TLS [maintained branches](https://github.com/Mbed-TLS/mbedtls/blob/development/BRANCHES.md).
 
 11. Worked example: a reference substation
 ------------------------------------------
@@ -335,7 +343,7 @@ The case was chosen because energy is the first sector listed in NIS2, protectio
 
 ### 11.2 The reference system
 
-The reference system has six components: a protection IED, a bay controller, a station gateway that talks IEC 60870-5-104 to the control centre, a station server that hosts the GDOI key server and the HMI, an engineering workstation, and a WAN router that carries the conduit to the control centre. It has two zones: the station and the WAN. Values are taken from the published standards and are illustrative until a supplier offers a real product.
+The reference system has six components: a protection IED, a bay controller, a substation gateway that talks IEC 60870-5-104 to the control centre and also acts as the firewall between the zones, a station server that hosts the GDOI key server and the HMI, an engineering workstation, and the certificate enrolment service with its issuing CA, which runs at the control centre. It has two zones, `station-bus` and `control-centre`, and one conduit between them: the substation gateway, which every path between the zones crosses. The system record (8.3) cites two product records, the protection IED and lib60870, which the gateway embeds. The bay controller and the engineering workstation have no product records yet, so the system record states `coverage` as `partial`. The station server's key server, the enrolment service and the gateway are components of the system record itself. Values are taken from the published standards and are illustrative until a supplier offers a real product.
 
 ### 11.3 The protection IED
 
@@ -346,11 +354,11 @@ The published record describes the protection IED, with ten interfaces:
 | `svc-goose`, `svc-sv` | service      | GOOSE, sampled values            | Integrity by HMAC-SHA256 under a group key, which is already resistant. Keys come from `int-gdoi`. |
 | `tls-mms`                                       | service      | TLS 1.2 and 1.3, IEC 62351-3     | ECDHE and ECDSA. Blocked by a standard.                                                                                      |
 | `svc-mms`                                       | service      | MMS with IEC 62351-8 role tokens | The token signature grants authority. Blocked by a standard.                                                                 |
-| `int-gdoi`                                      | interconnect | GDOI over IKEv1                  | The key plane. Blocked by a standard.                                                                                        |
+| `int-gdoi`                                      | interconnect | GDOI over IKEv1                  | The key plane. Blocked by a standard: the IETF mechanisms exist (G-IKEv2 with RFC 9370 and RFC 8784, and ML-KEM for IKEv2, which has been approved), but IEC 62351-9 does not yet profile G-IKEv2. |
 | `mgmt-enrol`                                    | management   | EST or SCEP                      | Device certificates with long validity                                                                                       |
 | `upd-fw`                                        | management   | firmware update                  | `verifierReplaceable` decides between update and replacement                                       |
-| `mgmt-eng`                                      | management   | engineering download             | Often protected only by TLS and access control                                                                               |
-| `peer-ptp`                                      | peer         | IEEE 1588                        | Usually no cryptography                                                                                                      |
+| `mgmt-eng`                                      | management   | engineering download             | Often vendor-specific; frequently no cryptography, or TLS with access control                                                |
+| `peer-ptp`                                      | peer         | IEEE 1588                        | Usually no cryptography. Where IEEE 1588 authentication is used, its keys come from `int-gdoi` (IEC 62351-9:2023 added GDOI support for PTP) |
 | `sto-keys`                                      | storage      | —                                | The device private key and trust anchors                                                                                     |
 
 The record conforms to interface enumeration, the baseline, the change core and `pqc-migration-ot`. Three variants each leave out one fact. `…-fail-core-I13` has no `updateMechanism` on the enrolment interface, and `…-fail-core-I19` has no `updateVerificationAlgorithm` on the firmware update interface. Each fails the change core and the component profile. `…-fail-verifier` has no `verifierReplaceable` on the firmware update interface, and fails the component profile only.
@@ -361,9 +369,9 @@ Read with a system record, the product record shows the following:
 
 -   The protection traffic does not need to change, because its integrity protection is already symmetric.
 
--   The key plane will take longest. Group key distribution, role tokens and certificate enrolment are all waiting for standards.
+-   The key plane will take longest. For group key distribution and certificate enrolment, the IETF mechanisms already exist: G-IKEv2 (RFC 9838) works with RFC 9370 and RFC 8784, ML-KEM for IKEv2 has been approved, EST and CMP do not depend on the algorithm, and RFC 9881 defines ML-DSA in X.509 certificates. What is missing is the IEC profile: IEC 62351-9 does not yet profile G-IKEv2 or post-quantum enrolment, and products have not implemented them. Role tokens are still waiting for their standard.
 
--   The control-centre link can be protected now at the conduit, while the gateway's 62351-3 TLS waits for its standard.
+-   The control-centre link can be protected at the conduit as soon as the substation gateway, which is the conduit, supports IKEv2 with ML-KEM or post-quantum preshared keys (RFC 8784), while the gateway's 62351-3 TLS waits for its standard.
 
 -   For each device model, `verifierReplaceable` separates devices that can be updated from devices that have to be replaced at refurbishment.
 
@@ -373,7 +381,7 @@ A list of algorithms alone would show none of these points.
 
 ### 11.5 How it is written in CycloneDX
 
-TLS is a protocol component. GOOSE, sampled values, MMS, IEC 60870-5-104 and GDOI are services, because the CycloneDX protocol types do not include them. Each service depends on the component that carries it. The group key is a dependency: `svc-goose` depends on the key material, and the key material on `int-gdoi`. The system record is a separate document that cites the product records by BOM-Link and hash. CycloneDX 1.7 cannot express zones. In CycloneDX 2.0 the blueprint model, with zones, boundaries and flows, is the candidate. Until it is settled, the draft system record states zones and conduits as properties.
+TLS is a protocol component. GOOSE, sampled values, MMS, IEC 60870-5-104 and GDOI are services, because the CycloneDX protocol types do not include them. Each service depends on the component that carries it. The group key is a dependency: `svc-goose` depends on the key material, and the key material on `int-gdoi`. The system record is a separate document that cites the product records by BOM-Link and hash. CycloneDX 1.7 can name a trust zone only on a service (`trustZone`, `x-trust-boundary`). It cannot declare a system's zones or the conduit a path crosses. In CycloneDX 2.0 the blueprint model, with zones, boundaries and flows, is the candidate. Until it is settled, the draft system record states zones and conduits as properties.
 
 ### 11.6 What the example leaves out
 
@@ -392,13 +400,13 @@ lib60870 v2.4.1 (July 2026) is the open-source IEC 60870-5-101 and IEC 60870-5-1
 
 Three findings:
 
--   The default cipher suites include `TLS_RSA_WITH_AES_128_CBC_SHA256`, which IEC 62351-4:2018 makes mandatory. It uses RSA key transport, so a session recorded today can be decrypted once the server's RSA key is broken.
+-   The default cipher suites include `TLS_RSA_WITH_AES_128_CBC_SHA256`, which a comment in the library's source describes as mandatory under IEC 62351-4:2018. That comment was copied from libIEC61850, where it refers to the MMS profiles. For an IEC 104 link the governing TLS profile is IEC 62351-3, and whether the 2023 edition still makes this suite mandatory has not been confirmed. The suite uses RSA key transport, so a session recorded today can be decrypted once the server's RSA key is broken.
 
--   The README names only Mbed TLS 2.28, whose support ended at the end of 2024. The code has supported 3.6 since v2.4.0, but a build that follows the README, or a CMake build with both present, uses 2.28.
+-   The README names only Mbed TLS 2.28, whose support ended in March 2025, with release 2.28.10. The code has supported 3.6 since v2.3.3, but a build that follows the README, or a CMake build with both present, uses 2.28. The 3.6 LTS branch is itself maintained only until March 2027, and lib60870 does not integrate Mbed TLS 4.x.
 
 -   Application-layer authentication after IEC 60870-5-7 (IEC 62351-5) is a commercial add-on. Without it, IEC 104 outside TLS and IEC 101 have no cryptography.
 
-In the reference substation, the gateway embeds lib60870, and the control centre's front end accepts only the mandatory suite. The system record therefore shows RSA key transport on the one link that leaves the substation (8.3).
+In the reference substation, the gateway embeds lib60870, and the control centre's front end is assumed to accept only this suite. The system record therefore shows RSA key transport on the one link that leaves the substation (8.3).
 
 [`tools/build_lib60870_example.py`](../../tools/build_lib60870_example.py) in the repository writes both documents into [`examples/`](../../docs/methodology/examples/). Sources: the project's [README](https://github.com/mz-automation/lib60870) and the CHANGELOG, Makefile and TLS integration code at the v2.4.1 tag.
 
@@ -454,9 +462,9 @@ These positions are new. The working group takes them up through its question re
 
 -   Review `ot-system` v0.2-draft and the reference substation's system record against System Disclosure (8.3).
 
--   Ask MZ Automation to review the libIEC61850 and lib60870 records and supply the change-core facts.
+-   Ask MZ Automation to review the libIEC61850 and lib60870 records and supply the change-core facts, and ask whether the libraries will integrate Mbed TLS 4.x before 3.6 support ends in March 2027.
 
--   Build libIEC61850 and lib60870 with Mbed TLS 3.6, and confirm the named groups and TLS 1.3 support stated in both records.
+-   Build libIEC61850 and lib60870 with Mbed TLS 3.6, and confirm the named groups and TLS 1.3 support stated in both records. In the same build, confirm whether an ML-DSA-87 certificate and chain fit the 8,192-byte certificate limit and the handshake buffer (10.4).
 
 -   Ask a supplier for a real IED record to replace the illustrative one.
 

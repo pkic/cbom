@@ -809,6 +809,10 @@
               "value": "no"
             },
             {
+              "name": "pkic:profile:updateVerificationAlgorithm",
+              "value": "RSA-4096-SHA-384"
+            },
+            {
               "name": "pkic:profile:algorithmSelection",
               "value": "Fixed by the firmware"
             },
@@ -913,7 +917,7 @@
               "value": "unknown"
             }
           ],
-          "description": "The verifier of firmware updates. It decides whether the module can later accept firmware signed with a new algorithm (question register R2-30)."
+          "description": "The verifier of firmware updates. It decides whether the module can later accept firmware signed with a new algorithm (Publication 2, position 46). The security policy does not say how firmware reaches the module, so updateMechanism is not stated."
         },
         {
           "type": "service",

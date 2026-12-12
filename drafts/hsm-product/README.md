@@ -11,14 +11,15 @@ Run `python3 build.py` in this folder to regenerate the examples.
 
 | File | Extends | Adds |
 | --- | --- | --- |
-| `profile-hsm-product.rules.json` | PQC Migration Extended v0.3 | P1 `productCertificationScheme` (`pci-pts-hsm` or `none`), P2 `productCertificationRef` (SHOULD); on management interfaces that handle keys, I1 `keyBlockFormatsSupported` and I2 `keyBlockFormats` (SHOULD), from `x9-143`, `tr-31`, `iso-20038`, `proprietary`, `none`. Raises four inherited rules to MUST: `certificationImpact` and `impactedCertification` (pqc-migration I17, I18), `keyStoreFormatsSupported` and `keysStoredIn` (pqc-migration-extended I5, I8) |
+| `profile-hsm-product.rules.json` | PQC Migration Extended v0.3 | raises `productCertificationScheme` (pqc-migration-extended P2) to MUST, and P1 `productCertificationRef` (SHOULD), where a payment HSM gives its PCI PTS HSM approval while the scheme vocabulary has no value for it (question register, R2-35); on management interfaces that handle keys, I1 `keyBlockFormatsSupported` and I2 `keyBlockFormats` (both MUST, as Publication 2, 7.1, requires for a profile with the orientation `both`), from `x9-143`, `tr-31`, `iso-20038`, `proprietary`, `none`; on interfaces that deliver updates, I3 `updateVerificationAlgorithm` (MUST) and I4 `verifierReplaceable` (SHOULD), restated from change-core I19 and I20 because HSM Product does not extend the change core. Raises four inherited rules to MUST: `certificationImpact` and `impactedCertification` (pqc-migration I17, I18), `keyStoreFormatsSupported` and `keysStoredIn` (pqc-migration-extended I5, I8) |
 | `profile-hsm-key-hierarchy.rules.json` | HSM Product v0.1 | On every storage interface: I3 `protectedBy`, the store whose key protects this one, or `hardware-root`, or `software-root` for a vault without a hardware module; I4 `keyBlockFormats`, the format of the key blocks in the store |
 
 Two facts needed their own attributes rather than an inherited one:
 
-- **The payment HSM approval.** PCI PTS HSM is a device approval, not a module validation, so the
-  module validation vocabulary does not hold it. A derived profile may not widen an inherited
-  vocabulary (Publication 2, position 31), so the approval is a new product attribute.
+- **The payment HSM approval.** PCI PTS HSM is a security approval, but `productCertificationScheme` has no value
+  for it, and a derived profile may not widen an inherited vocabulary (Publication 2, position 31). Until
+  the value is added (question register, R2-35), a payment HSM states `none` and gives the approval in
+  `productCertificationRef`.
 - **Key block formats.** The key store formats of PQC Migration Extended describe files such as
   PKCS #12 and JKS. Payment key blocks bind each key to its permitted usage, and an HSM must agree a
   format with each counterparty, so they are a separate attribute.

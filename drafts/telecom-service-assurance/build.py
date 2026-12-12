@@ -7,13 +7,13 @@ Writes, in this folder:
   examples/sepp-5.1.0-sbom.cdx.json                        its companion SBOM
   examples/cbom-roaming-interconnect-system.cdx.json       the operator's roaming interconnect, 'configured'
   examples/cbom-roaming-interconnect-fail-service.cdx.json   N32-f in use, the services it carries not named
-  examples/cbom-roaming-interconnect-fail-proxy.cdx.json     N32-c crosses the operator operatorBoundary, proxy not named
+  examples/cbom-roaming-interconnect-fail-proxy.cdx.json     N32-c crosses the operator boundary, proxy not named
 
 Service assurance asks which services depend on which interfaces, so that a weakness or a
 migration at one interface can be traced to the services and commitments it affects (telecom
 CBOM document, 3.2.4). The overlay extends the generic system overlay, system-disclosure, which
 supplies the citations, the join to product interfaces, usage and the key provider. It adds the
-services the system delivers, the services each interface carries, and the operator operatorBoundary.
+services the system delivers, the services each interface carries, and the operator boundary.
 
 Draft only. Nothing in docs/methodology/ is changed. Values are illustrative; the SEPP is not a
 real product.
@@ -63,7 +63,7 @@ def profile():
         "$comment": "DRAFT. The telecom service-assurance overlay. Extends the generic system overlay "
                     "system-disclosure, which supplies the citations, the join to product interfaces, usage and "
                     "the key provider. Adds the component-to-service dependency mapping the telecom CBOM document "
-                    "asks for (3.2.4), and the operator operatorBoundary.",
+                    "asks for (3.2.4), and the operator boundary.",
         "profileId": "pkic.example.telecom-service-assurance",
         "profileTag": "telecom-service-assurance",
         "title": "Telecom Service Assurance Overlay (draft)",
@@ -78,7 +78,7 @@ def profile():
             "consumer": "An operator's service assurance team, or a customer of a critical communications service "
                         "acting through the operator.",
             "decision": "For each interface the system uses: which services depend on it and whether it crosses "
-                        "the operator operatorBoundary, so that a weakness or a migration at that interface can be traced "
+                        "the operator boundary, so that a weakness or a migration at that interface can be traced "
                         "to the services, and the partners, it affects.",
             "decisionOptions": ["record the dependencies and take no further action",
                                 "raise the priority of a migration that affects a critical service",
@@ -88,10 +88,12 @@ def profile():
             "subjectTypes": ["system"], "orientation": "inventory",
             "relationshipTypes": ["interface"], "lifecycleStages": ["configured"]},
         "appliesTo": {"cyclonedx": {"min": "1.6", "tested": "2.0"}},
-        "boundaryVocabulary": ["intra-operator", "inter-operator"],
-        "$commentBoundary": "'inter-operator': the connection leaves the operator's network, to a roaming partner, "
-                            "an interconnect provider (IPX) or another network, the operatorBoundary 3GPP TS 33.210 draws "
-                            "between security domains.",
+        "boundaryVocabulary": ["intra-plmn", "inter-plmn", "plmn-to-intermediary", "plmn-to-npn"],
+        "$commentBoundary": "'intra-plmn': the connection stays in the operator's network. 'inter-plmn': it goes "
+                            "directly to another operator's network, such as a roaming partner. "
+                            "'plmn-to-intermediary': it goes to an interconnect provider (IPX) that relays it. "
+                            "'plmn-to-npn': it goes to a non-public network. The value set follows question register "
+                            "R2-37 (12 December 2026); the attribute name follows Publication 3, 13.2.",
         "productRules": [
             {"id": "P1", "description": "System names the services it delivers", "level": "MUST",
              "constraint": {"productAttribute": "services"}, "withholdable": False,
@@ -106,15 +108,16 @@ def profile():
                      "list, because an interconnect usually carries several. 'none' for an interface no service "
                      "depends on directly, such as management. This is the component-to-service dependency "
                      "mapping. Withholdable, because a public record may not show which services depend on what."},
-            {"id": "I2", "attribute": "operatorBoundary", "level": "MUST",
+            {"id": "I2", "attribute": "boundary", "level": "MUST",
              "constraint": {"enumRef": "boundaryVocabulary"}, "withholdable": False,
              "requiredWhen": {"attribute": "designUse", "equals": "in-use"},
-             "note": "Whether the connection stays in the operator's network or crosses to another. A change on "
-                     "an inter-operator interface needs the other party to change too."},
+             "note": "Whether the connection stays in the operator's network or crosses to another network or an "
+                     "intermediary. A change on an interface that leaves the operator's network needs the other "
+                     "party to change too."},
             {"id": "I3", "attribute": "proxiedBy", "level": "MUST", "constraint": {"refersToLocal": {}},
              "withholdable": True,
-             "requiredWhen": {"attribute": "operatorBoundary", "equals": "inter-operator"},
-             "note": "The component that terminates the operatorBoundary, by its bom-ref: the SEPP for N32, a security "
+             "requiredWhen": {"attribute": "boundary", "in": ["inter-plmn", "plmn-to-intermediary", "plmn-to-npn"]},
+             "note": "The component that terminates the boundary, by its bom-ref: the SEPP for N32, a security "
                      "gateway for Za, or the interconnect provider where it relays the traffic."}],
         "exclusions": [
             {"item": "Service levels, availability targets and the customers of each service",
@@ -247,13 +250,13 @@ def sepp(sbom_hash):
 DROP = ["protocolVersionsSupported", "keyExchangeSupported", "authenticationSupported", "algorithmSelection",
         "integrationConstraints", "defaultState"]
 ALL = SERVICES
-# usage, carriesService, operatorBoundary, proxiedBy, keysProvidedBy
+# usage, carriesService, boundary, proxiedBy, keysProvidedBy
 DESIGN = {
-    "n32c": ("in-use", ALL, "inter-operator", "sys:sepp", "sys:operator-pki"),
-    "n32f": ("in-use", ALL, "inter-operator", "sys:ipx-provider", "product"),
-    "sbi": ("in-use", ALL, "intra-operator", None, "sys:operator-pki"),
-    "mgmt": ("in-use", "none", "intra-operator", None, "product"),
-    "sto-keys": ("in-use", "none", "intra-operator", None, "sys:operator-hsm"),
+    "n32c": ("in-use", ALL, "inter-plmn", "sys:sepp", "sys:operator-pki"),
+    "n32f": ("in-use", ALL, "plmn-to-intermediary", "sys:ipx-provider", "product"),
+    "sbi": ("in-use", ALL, "intra-plmn", None, "sys:operator-pki"),
+    "mgmt": ("in-use", "none", "intra-plmn", None, "product"),
+    "sto-keys": ("in-use", "none", "intra-plmn", None, "sys:operator-hsm"),
 }
 SYSTEM_COMPONENTS = [
     ("sys:sepp", "SEPP, both sites: the product cited, deployed in a redundant pair"),
@@ -270,7 +273,7 @@ def system(sepp_doc, sepp_bytes):
     for c in sepp_doc["inventories"][0]["components"]:
         if c.get("type") != "service":
             continue
-        usage, svc, operatorBoundary, proxy, keys = DESIGN[c["bom-ref"]]
+        usage, svc, boundary, proxy, keys = DESIGN[c["bom-ref"]]
         i = copy.deepcopy(c)
         i["bom-ref"] = "sepp:" + c["bom-ref"]
         i["name"] = "SEPP: " + c["name"]
@@ -280,7 +283,7 @@ def system(sepp_doc, sepp_bytes):
             if p["name"] == P + "keysStoredIn" and p["value"] in sepp_refs:
                 p["value"] = "sepp:" + p["value"]
         add = [("correspondsTo", "urn:cdx:%s/1#%s" % (serial, c["bom-ref"])), ("designUse", usage),
-               ("carriesService", svc), ("operatorBoundary", operatorBoundary), ("keysProvidedBy", keys)]
+               ("carriesService", svc), ("boundary", boundary), ("keysProvidedBy", keys)]
         if proxy:
             add.append(("proxiedBy", proxy))
         i["properties"] += props(add)
@@ -293,7 +296,7 @@ def system(sepp_doc, sepp_bytes):
         "$comment": "DRAFT EXAMPLE for telecom-service-assurance v0.1-draft. An operator's roaming interconnect as "
                     "its architects deliver it, stage 'configured'. Lists every interface of the SEPP, each joined "
                     "to the product interface it realises, with the services it carries, whether it crosses the "
-                    "operator operatorBoundary and the component that provides its keys. Illustrative values.",
+                    "operator boundary and the component that provides its keys. Illustrative values.",
         "serialNumber": "urn:uuid:" + SERIAL["system"], "version": 1,
         "metadata": {"timestamp": STAMP, "lifecycles": [{"phase": "operations"}],
                      "supplier": {"name": "Example Operator (illustrative)"}},
@@ -343,7 +346,7 @@ def main():
         "cbom-roaming-interconnect-fail-proxy.cdx.json": variant(
             rec, "sepp:n32c", "proxiedBy", "2",
             "DRAFT NON-CONFORMING EXAMPLE for telecom-service-assurance. The conforming record with proxiedBy "
-            "removed from N32-c, which crosses the operator operatorBoundary. Fails telecom-service-assurance#I3."),
+            "removed from N32-c, which crosses the operator boundary. Fails telecom-service-assurance#I3."),
     }
     for name, obj in files.items():
         with open(os.path.join(OUT, name), "wb") as fh:

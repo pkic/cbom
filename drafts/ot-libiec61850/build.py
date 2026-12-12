@@ -126,10 +126,12 @@ def interfaces():
             ("endpointRole:publisher", "endpoint:embedding-application"), ("endpointRole:subscriber", "endpoint:peer"),
             ("keyExchange", "none"), ("encryption", "deployment-defined"), ("authentication", "deployment-defined"),
             ("authenticationSupported", ["HMAC-SHA256-128", "HMAC-SHA256-256"]),
-            ("integrationConstraints", "Beta, off by default (CONFIG_IEC61850_R_GOOSE). Keys are provisioned by the "
+            ("integrationConstraints", "Beta, but built by default when Mbed TLS is present (CONFIG_IEC61850_R_GOOSE and "
+                                       "CONFIG_IEC61850_R_SMV default to on). A new session has no MAC and no "
+                                       "encryption until the application adds keys. Keys are provisioned by the "
                                        "application through RSession_addKey; the library has no group key "
                                        "distribution (IEC 62351-9). Encryption only in session protocol version 2."),
-            ("keysStoredIn", "out-of-band")], state="disabled",
+            ("keysStoredIn", "out-of-band")], state="enabled",
             refs=guidance("https://github.com/mz-automation/libiec61850/tree/v1.6/src/r_session",
                           "Where the application adds keys and chooses the signature and encryption algorithms.")),
     ]

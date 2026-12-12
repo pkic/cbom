@@ -3,6 +3,7 @@
 
 Writes, in this folder:
   profile-service-key-custody.rules.json        key-custody depth (SaaS document 8.4), v0.1-draft
+  profile-service-key-custody-restricted.rules.json  its restricted pair
   profile-service-change-planning.rules.json    service change planning (8.5), v0.1-draft
   profile-tenant-disclosure.rules.json          the tenant record (8.6), v0.1-draft
   examples/cbom-keycloak-service-key-custody.cdx.json             conforms to the depth
@@ -119,9 +120,9 @@ CUSTODY = ["provider-managed", "customer-managed", "external"]
 # --------------------------------------------------------------------------- #
 # Profiles                                                                    #
 # --------------------------------------------------------------------------- #
-def key_custody_profile():
-    return {
-        "$comment": "DRAFT. A depth on Service Disclosure, Restricted, for a customer whose main concern is stored "
+def key_custody_profile(restricted=False):
+    p = {
+        "$comment": "DRAFT. A depth on Service Disclosure (and, in its restricted pair, on Service Disclosure, Restricted) for a customer whose main concern is stored "
                     "data. On every storage interface it asks which key service holds the keys, whether backups and "
                     "replicas are protected as the live data is, and the key service's module validation. The "
                     "algorithms that wrap the data keys are already required by the baseline (keyWrapping).",
@@ -141,6 +142,7 @@ def key_custody_profile():
         "appliesTo": {"cyclonedx": {"min": "1.6", "tested": "2.0"}},
         "replicaProtectionVocabulary": ["same-as-primary", "differs-from-primary", "no-replicas"],
         "moduleValidationSchemeVocabulary": MODULE_VALIDATION,
+        "managesKeysVocabulary": ["yes", "no"],
         "productRules": [],
         "interfaceRules": [
             {"id": "I1", "attribute": "keysStoredIn", "level": "MUST",
@@ -158,8 +160,10 @@ def key_custody_profile():
                      "the live data."},
             {"id": "I3", "attribute": "moduleValidationScheme", "level": "SHOULD",
              "constraint": {"enumRef": "moduleValidationSchemeVocabulary"}, "withholdable": True,
-             "requiredWhen": {"attribute": "interfaceType", "equals": "storage"},
-             "note": "The validation of the module that holds the keys, with the vocabulary of PQC Migration."}],
+             "requiredWhen": {"attribute": "managesKeys", "equals": "yes"},
+             "note": "The validation of the module behind the key service's interface: the interface that a "
+                     "storage interface names with keysStoredIn (I1), which states managesKeys. Placed on the key "
+                     "service's interface, in line with the definition in Publication 2, C.1 and with 6.8."}],
         "referenceRules": [],
         "exclusions": [
             {"item": "How long the stored data must stay confidential",
@@ -167,7 +171,21 @@ def key_custody_profile():
         "artifacts": {"conformingExample": "examples/cbom-keycloak-service-key-custody.cdx.json",
                       "nonConformingExample": "examples/cbom-keycloak-service-key-custody-fail-replica.cdx.json"},
         "changelog": [{"version": "0.1-draft", "date": "2026-11-18",
-                       "summary": "First draft, built on Keycloak run as a managed service.", "changes": []}]}
+                       "summary": "First draft, built on Keycloak run as a managed service.", "changes": []},
+                      {"version": "0.1-draft", "date": "2026-12-12",
+                       "summary": "Split into a public profile on Service Disclosure and a restricted pair on Service "
+                                  "Disclosure, Restricted. moduleValidationScheme moved to the key service's "
+                                  "interface (managesKeys). Fact-check of the SaaS domain document, findings 11 and 18.",
+                       "changes": []}]}
+    if restricted:
+        p["profileId"] = "pkic.example.service-key-custody-restricted"
+        p["profileTag"] = "service-key-custody-restricted"
+        p["title"] = "Service Key Custody, Restricted (Example, draft)"
+        p["artifacts"] = {"conformingExample": "examples/cbom-keycloak-service-key-custody.cdx.json"}
+    else:
+        p["extends"] = {"profileId": "pkic.example.service-disclosure", "version": "0.1",
+                        "file": METH + "profile-service-disclosure.rules.json"}
+    return p
 
 
 def change_planning_profile():
@@ -231,7 +249,7 @@ def tenant_profile():
              "withholdable": False, "requiredWhen": {"attribute": "interfaceType", "equals": "storage"},
              "note": "The custody model the tenant chose for this store. It should be one the service record offers "
                      "(keyCustodySupported); the evaluator does not compare the two records."},
-            {"id": "I2", "attribute": "keysHeldBy", "level": "MUST",
+            {"id": "I2", "attribute": "keysStoredIn", "level": "MUST",
              "constraint": {"refersToCited": {}}, "withholdable": False,
              "requiredWhen": {"attribute": "keyCustody", "equals": "external"},
              "note": "The interface of the tenant's own key service, in a record the tenant record cites."}],
@@ -256,7 +274,9 @@ def key_custody_record(svc, serial, with_replica=True):
     setprop(st, "keysStoredIn", "service:mgmt-admin")
     if with_replica:
         setprop(st, "replicaProtection", "same-as-primary")
-    setprop(st, "moduleValidationScheme", "none")
+    adm = comp(d, "service:mgmt-admin")
+    setprop(adm, "managesKeys", "yes")
+    setprop(adm, "moduleValidationScheme", "none")
     setprop(st, "integrationConstraints",
             "Realm keys are held in the database without wrapping. The database is replicated between the two "
             "regions with the same storage encryption. No key service is in front of it.")
@@ -376,6 +396,7 @@ def tenant_record(svc, svc_hash, prod, serial, with_custody=True):
 
 def main():
     write("profile-service-key-custody.rules.json", key_custody_profile())
+    write("profile-service-key-custody-restricted.rules.json", key_custody_profile(restricted=True))
     write("profile-service-change-planning.rules.json", change_planning_profile())
     write("profile-tenant-disclosure.rules.json", tenant_profile())
     svc, svc_hash = load("cbom-keycloak-service-restricted.cdx.json")
