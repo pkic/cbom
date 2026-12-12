@@ -4,7 +4,7 @@ title: Tooling
 permalink: /tooling/
 eyebrow: CBOM Tooling Registry
 heading: Tooling
-lede: Software that generates, consumes, validates or analyses Cryptography Bills of Materials. Filter, search, or regroup the registry below.
+lede: Software that generates, consumes, validates or analyses Cryptography Bills of Materials, and public collections of CBOMs. Filter, search, or regroup the registry below.
 ---
 
 {% assign tools = site.data.tooling.tools | sort_natural: "name" %}
@@ -64,7 +64,7 @@ lede: Software that generates, consumes, validates or analyses Cryptography Bill
 <div id="results">
 {% for t in tools %}
   {%- capture haystack -%}
-    {{ t.name }} {{ t.maintainer }} {{ t.summary }} {{ t.license }} {{ t.formats | join: ' ' }} {{ t.functions | join: ' ' }} {{ t.methods | join: ' ' }} {{ t.tags | join: ' ' }}
+    {{ t.name }} {{ t.maintainer }} {{ t.summary }} {{ t.license }} {{ t.formats | join: ' ' }} {{ t.functions | join: ' ' }} {{ t.methods | join: ' ' }} {{ t.coverage }} {{ t.tags | join: ' ' }}
   {%- endcapture -%}
 
   <article class="ref tool"
@@ -90,6 +90,8 @@ lede: Software that generates, consumes, validates or analyses Cryptography Bill
       <div><dt>Does</dt><dd>{% for f in t.functions %}<span class="tag">{{ site.labels.tool_function[f] }}</span>{% endfor %}</dd></div>
       {% if t.methods %}<div><dt>Finds cryptography in</dt><dd>{% for m in t.methods %}<span class="tag">{{ site.labels.tool_method[m] }}</span>{% endfor %}</dd></div>{% endif %}
       {% if t.formats %}<div><dt>Formats</dt><dd>{% for f in t.formats %}<span class="tag">{{ f }}</span>{% endfor %}</dd></div>{% endif %}
+      {% if t.coverage %}<div><dt>Covers</dt><dd>{{ t.coverage }}</dd></div>{% endif %}
+      {% if t.dataLicense %}<div><dt>CBOM licence</dt><dd><span class="tag">{{ t.dataLicense }}</span></dd></div>{% endif %}
     </dl>
 
     <p class="tool-evidence"><a href="{{ t.evidence }}">Where CBOM support is stated &#8599;</a></p>
