@@ -371,7 +371,8 @@
         "refersToLocal": {
           "literals": [
             "workload",
-            "platform"
+            "platform",
+            "none"
           ]
         }
       },
@@ -380,7 +381,7 @@
         "attribute": "interfaceType",
         "notEquals": "storage"
       },
-      "note": "What terminates the interface's cryptography: 'workload' where the subject does it itself; the bom-ref of the component of the same record that does it for the subject, such as an ingress, a service mesh sidecar or a gateway; or 'platform' on that component's own interface. A product record seldom knows; Deployment Disclosure requires it. IoT Device Estate's terminationOptions states what a device model allows; this states what does terminate it."
+      "note": "What terminates the interface's cryptography: 'workload' where the subject does it itself; the bom-ref of the component of the same record that does it for the subject, such as an ingress, a service mesh sidecar or a gateway; or 'platform' on that component's own interface. 'none' states that no component terminated cryptography for this interface's traffic, because no cryptography was applied anywhere on its path, as on Modbus/TCP between a SCADA master and an RTU. A plaintext hop behind a terminator, such as HTTP from an ingress to the workload, names that terminator instead (issue #98). A product record seldom knows; Deployment Disclosure requires it. IoT Device Estate's terminationOptions states what a device model allows; this states what does terminate it."
     }
   ],
   "exclusions": [
@@ -760,6 +761,17 @@
         {
           "kind": "tightening",
           "summary": "Renamed: context design-intent → threat-model. A record that uses the previous name no longer conforms."
+        }
+      ]
+    },
+    {
+      "version": "0.10",
+      "date": "2026-12-12",
+      "summary": "I14 accepts 'none' (issue #98). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "relaxing",
+          "summary": "I14 'terminatedBy' accepts the literal 'none' for an interface on which no cryptography was applied anywhere on its path. Before, such an interface could not conform to Deployment Disclosure without stating something untrue. An absent value still fails. No published example changes its verdict."
         }
       ]
     }

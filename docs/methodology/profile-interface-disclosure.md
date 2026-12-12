@@ -599,6 +599,7 @@ now say so, instead of being told it does not conform because of a fact about it
 | Change | Kind | Effect on an existing document |
 |---|---|---|
 | Accepts the subject types `service` and `system`, each identified by a tag URI (P3). A service record describes a managed service as its provider runs it; a system record describes one system design as its integrator delivers it, joined to the product records it is built from | relaxing | None. No rule changes for product or deployment records |
+| 2026-12-12: I14 `terminatedBy` accepts `none` for an interface on which no cryptography was applied anywhere on its path (issue #98). The version is unchanged because no release has been published | relaxing | An interface with no cryptography, such as Modbus/TCP, can now conform to Deployment Disclosure without stating something untrue. An absent value still fails. No published example changes its verdict |
 
 ### v0.9 — 2026-10-25
 
