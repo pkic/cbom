@@ -134,6 +134,13 @@ title: Overview
          platforms and coalition links, where the buyer sets the suite and much is disclosed only in confidence.</p>
       <span class="card-cta">Download (Word) &#8595;</span>
     </a>
+    <a class="feature-card" href="{{ '/assets/publications/CBOM-Profiles-Application-domain-PKI-and-trust-services.docx' | relative_url }}" download>
+      <span class="card-kicker">Working Draft 0.1</span>
+      <h3>PKI and trust services</h3>
+      <p>How the methodology applies to certificate authorities, trust service providers, timestamping,
+         code signing and certificate lifecycle management, where the hierarchy sets the order of migration.</p>
+      <span class="card-cta">Download (Word) &#8595;</span>
+    </a>
   </div>
 </section>
 

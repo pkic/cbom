@@ -38,6 +38,7 @@ OTS = dr("ot-system/profile-ot-system.rules.json")
 R214 = dr("r2-14-system/profile-interface-disclosure.rules.json")
 SCP = dr("saas-services/profile-service-change-planning.rules.json")
 SKC = dr("saas-services/profile-service-key-custody.rules.json")
+SKCR = dr("saas-services/profile-service-key-custody-restricted.rules.json")
 TEN = dr("saas-services/profile-tenant-disclosure.rules.json")
 TNF = dr("telecom-network-function/profile-telecom-network-function.rules.json")
 TSA = dr("telecom-service-assurance/profile-telecom-service-assurance.rules.json")
@@ -56,7 +57,7 @@ CASES = [
     (dr("hsm-product/examples/cbom-example-payment-hsm-product-fail-I1.cdx.json"), HSM, [],
      ["service:mgmt-console/hsm-product#I1"]),
     # A real HSM written as a gap analysis from public documentation.
-    (dr("hsm-luna-t7/examples/cbom-thales-luna-t7-fw-7.15.1.cdx.json"), HSMK, [], ("count", 51)),
+    (dr("hsm-luna-t7/examples/cbom-thales-luna-t7-fw-7.15.1.cdx.json"), HSMK, [], ("count", 52)),
     # Financial services: a managed payment HSM service, also a gap analysis.
     (dr("fs-payment-cryptography-service/examples/cbom-aws-payment-cryptography-service.cdx.json"),
      m("service-disclosure"), [], ("count", 22)),
@@ -70,6 +71,7 @@ CASES = [
     # SaaS and cloud services
     (dr(SAAS + "cbom-keycloak-service-change-planning.cdx.json"), SCP, [], []),
     (dr(SAAS + "cbom-keycloak-service-key-custody.cdx.json"), SKC, [], []),
+    (dr(SAAS + "cbom-keycloak-service-key-custody.cdx.json"), SKCR, [], []),
     (dr(SAAS + "cbom-keycloak-service-key-custody-fail-replica.cdx.json"), SKC, [],
      ["service:sto-realm-keys/service-key-custody#I2"]),
     (dr(SAAS + "cbom-keycloak-tenant-configured.cdx.json"), TEN, [], []),

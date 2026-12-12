@@ -104,7 +104,7 @@ These records belong to application-domain documents that are still drafts. They
 | [`cbom-example-payment-hsm-product.cdx.json`](../../../drafts/hsm-product/examples/cbom-example-payment-hsm-product.cdx.json) | hsm-product (draft) | conforms |
 | [`cbom-example-payment-hsm-product.cdx.json`](../../../drafts/hsm-product/examples/cbom-example-payment-hsm-product.cdx.json) | hsm-key-hierarchy (draft) | conforms |
 | [`cbom-example-payment-hsm-product-fail-I1.cdx.json`](../../../drafts/hsm-product/examples/cbom-example-payment-hsm-product-fail-I1.cdx.json) | hsm-product (draft) | fails `hsm-product#I1` |
-| [`cbom-thales-luna-t7-fw-7.15.1.cdx.json`](../../../drafts/hsm-luna-t7/examples/cbom-thales-luna-t7-fw-7.15.1.cdx.json) | hsm-key-hierarchy (draft) | does not conform: gap analysis, 51 failing MUST checks |
+| [`cbom-thales-luna-t7-fw-7.15.1.cdx.json`](../../../drafts/hsm-luna-t7/examples/cbom-thales-luna-t7-fw-7.15.1.cdx.json) | hsm-key-hierarchy (draft) | does not conform: gap analysis, 52 failing MUST checks |
 | [`cbom-aws-payment-cryptography-service.cdx.json`](../../../drafts/fs-payment-cryptography-service/examples/cbom-aws-payment-cryptography-service.cdx.json) | service-disclosure | does not conform: gap analysis, 22 failing MUST checks |
 | [`cbom-libiec61850-1.6.2-product.cdx.json`](../../../drafts/ot-libiec61850/examples/cbom-libiec61850-1.6.2-product.cdx.json) | interface-enumeration | conforms |
 | [`cbom-libiec61850-1.6.2-product.cdx.json`](../../../drafts/ot-libiec61850/examples/cbom-libiec61850-1.6.2-product.cdx.json) | interface-disclosure | conforms |
@@ -113,6 +113,7 @@ These records belong to application-domain documents that are still drafts. They
 | [`cbom-sas-reference-system-configured.cdx.json`](../../../drafts/r2-14-system/examples/cbom-sas-reference-system-configured.cdx.json) | interface-disclosure (draft) | conforms |
 | [`cbom-keycloak-service-change-planning.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-change-planning.cdx.json) | service-change-planning (draft) | conforms |
 | [`cbom-keycloak-service-key-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody.cdx.json) | service-key-custody (draft) | conforms |
+| [`cbom-keycloak-service-key-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody.cdx.json) | service-key-custody-restricted (draft) | conforms |
 | [`cbom-keycloak-service-key-custody-fail-replica.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody-fail-replica.cdx.json) | service-key-custody (draft) | fails `service-key-custody#I2` |
 | [`cbom-keycloak-tenant-configured.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-tenant-configured.cdx.json) | tenant-disclosure (draft) | conforms |
 | [`cbom-keycloak-tenant-fail-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-tenant-fail-custody.cdx.json) | tenant-disclosure (draft) | fails `tenant-disclosure#I1` |

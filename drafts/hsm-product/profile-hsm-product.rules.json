@@ -50,7 +50,7 @@
     {
       "id": "pqc-migration-extended#P2",
       "level": "MUST",
-      "note": "Raised from SHOULD. A buyer of a payment HSM needs to know whether it holds a PCI PTS HSM approval ('pci-pts-hsm') or another product certification. Replaces the separate productCertificationScheme attribute of the earlier draft."
+      "note": "Raised from SHOULD. A buyer of an HSM needs to know which product certification it holds. The vocabulary has no value for the PCI PTS HSM approval and a derived profile may not widen it, so a payment HSM states 'none' and gives the approval in productCertificationRef (P1) until the value is added (question register, R2-35)."
     },
     {
       "id": "pqc-migration#I17",
@@ -111,7 +111,7 @@
     {
       "id": "I2",
       "attribute": "keyBlockFormats",
-      "level": "SHOULD",
+      "level": "MUST",
       "constraint": {
         "enumRef": "keyBlockFormatVocabulary"
       },
@@ -121,7 +121,46 @@
         "attribute": "managesKeys",
         "equals": "yes"
       },
-      "note": "Present-state counterpart of I1 (C12): the formats enabled as shipped."
+      "note": "Present-state counterpart of I1 (C12): the formats enabled as shipped. MUST, because Publication 2 (7.1) requires a profile with the orientation 'both' that asks for a capability attribute to require the present-state attribute as well."
+    },
+    {
+      "id": "I3",
+      "attribute": "updateVerificationAlgorithm",
+      "level": "MUST",
+      "constraint": {
+        "present": true,
+        "literals": [
+          "none"
+        ]
+      },
+      "withholdable": false,
+      "requiredWhen": {
+        "attribute": "updateMechanism",
+        "in": [
+          "physical-access",
+          "local-network",
+          "remote-managed"
+        ]
+      },
+      "note": "As change-core#I19 (Publication 2, position 46), with the same meaning. HSM Product extends PQC Migration Extended, not the change core, so it states the rule itself. For an HSM this is the algorithm that verifies new firmware before it is installed."
+    },
+    {
+      "id": "I4",
+      "attribute": "verifierReplaceable",
+      "level": "SHOULD",
+      "constraint": {
+        "enumRef": "verifierReplaceableVocabulary"
+      },
+      "withholdable": false,
+      "requiredWhen": {
+        "attribute": "updateMechanism",
+        "in": [
+          "physical-access",
+          "local-network",
+          "remote-managed"
+        ]
+      },
+      "note": "As change-core#I20 (Publication 2, position 46), with the same meaning: whether the firmware verifier and its trust anchor can change in the field, only through a bootloader update, or not at all."
     }
   ],
   "exclusions": [
@@ -145,5 +184,10 @@
       "kind": "initial",
       "summary": "First draft, from the financial services draft, 9.1."
     }
+  ],
+  "verifierReplaceableVocabulary": [
+    "in-field",
+    "bootloader-update",
+    "not-replaceable"
   ]
 }

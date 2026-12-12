@@ -321,3 +321,75 @@ document whose author is not the subject's supplier mark the status `unknown`, w
 same way as any other unknown MUST fact but is reported as `unknown` rather than as missing. The verdict
 does not change; the report tells the reader who could supply the fact. Not yet applied.
 Resolved in Release 1, 12 December 2026, as proposed. A group entry declared only by disclosure markers is evaluated, so a status declared `unknown` is reported as unknown, not as a missing entry. When the document's author and the subject's supplier are both named and differ, every unknown fact in the report names the supplier as the party who can state it. The Luna T7 record's twelve G1 failures now read this way. Publication 2, 6.6 and position 50.
+
+**R2-35 — A value for the PCI PTS HSM approval.**
+From: the HSM and financial services documents (December reviews). `productCertificationScheme` has the
+values `common-criteria`, `eucc`, `national-scheme` and `none`. The PCI PTS HSM approval is a security
+approval that a payment HSM buyer needs to see, and a derived profile may not widen an inherited vocabulary
+(Publication 2, position 31). Left: whether the vocabulary gains a value for it.
+Proposed. Add `pci-pts-hsm` to the vocabulary in the next release. Until then, a record states `none` for
+the scheme and gives the approval in `productCertificationRef`. A medical-device approval, such as an FDA
+clearance or a CE marking under the Medical Devices Regulation, is not a security certification and does not
+belong in this attribute; the device is identified instead (R2-39).
+
+**R2-36 — A blocker that lies with the other party.**
+From: the telecom document (10.1, the N32-c interface). The `blockedBy` vocabulary names the provider, the
+product, hardware, a standard or a certification. A post-quantum key exchange on an interconnect can also be
+held back because the peer at the other end does not support it. Left: whether `blockedBy` gains a value for
+the counterparty.
+Proposed. Add `counterparty`. Do not add a value for the operator's own configuration, which is deployment
+state recorded on a deployment record, not something that blocks the product.
+
+**R2-37 — Values for the boundary rule.**
+From: the telecom document (8.2) and Publication 3, 13.2. The telecom draft now uses the shared name
+`boundary`, with the values `intra-operator` and `inter-operator`. The hop through an IPX provider in 10.1
+fits neither value well. Left: the value set.
+Proposed. `intra-plmn`, `inter-plmn`, `plmn-to-intermediary` and `plmn-to-npn`, applied in the telecom
+draft on 12 December 2026.
+
+**R2-38 — A tenant interface and the service interface it realises.**
+From: the SaaS document (8.6). Publication 2, C.1 defines `correspondsTo` only for a deployment interface
+that realises a product interface. A tenant record realises interfaces of a service record. The SaaS document
+also needs the value `stores-no-customer-data`, which Annex C does not list, and a reading of `keyCustody`
+on a tenant record. Left: all three.
+Proposed. Extend `correspondsTo` to name an interface of a cited service record. Add
+`stores-no-customer-data` to the custody vocabulary. On a tenant record, `keyCustody` states the custody
+model in effect for that tenant; a note to C.1 says so. Capability facts follow the join only as product
+facts follow a deployment join in Release 1.
+
+**R2-39 — The device identifier of a medical device.**
+From: the healthcare document (7). A medical device carries a Unique Device Identifier, whose device part
+(UDI-DI) is assigned by the manufacturer through an issuing agency and identifies a model and version.
+Baseline P3 accepts a package URL or a manufacturer part number with the manufacturer's name (position 49).
+Left: whether P3 also accepts a UDI-DI.
+Proposed. Accept a UDI-DI together with the manufacturer's name, on the same reasoning as position 49. A
+derived profile cannot add this alternative itself, so it is a change to the baseline.
+
+**R2-40 — The archive period for long-term validation.**
+From: the PKI document (3 and 6). `credentialLifetime` does not say how long a signature or a timestamp
+must stay verifiable. Left: where that period is recorded.
+Proposed. In the data register, as a confidentiality or retention band in the same way as position 26, not
+as a CBOM attribute. The period is a property of the signed data, not of the interface that signs it.
+
+**R2-41 — A deployment record for one software configuration of a fleet.**
+From: the automotive document (7). A manufacturer can record one deployment for all vehicles on one software
+configuration, identified by its RXSWIN. That changes the unit of a deployment record and is close to the
+reserved subject type `estate-subset` (Publication 2, C.2). Left: whether to allow it now.
+Proposed. Allow it now, as a deployment record whose description names the configuration. Revisit when
+`estate-subset` is defined; the automotive records then move to it.
+
+**R2-42 — Two sequential key exchanges on one interface.**
+From: the defence document (4). A CNSA 2.0 IPsec tunnel runs an ECDH exchange in IKE_SA_INIT and then one
+ML-KEM-1024 exchange in IKE_INTERMEDIATE (RFC 9370, RFC 9242). `keyExchange` holds one value per interface,
+and the two exchanges are not one hybrid group. Left: how a record names them.
+Proposed. Name the combination as one value, in the order the exchanges run, the way hybrid TLS groups are
+named, for example `ECDH-P384+ML-KEM-1024`. The classification set treats such a name as one hybrid and adds
+the convention to its naming rules at its next version.
+
+**R2-43 — Whether an interface can use AES.**
+From: the financial services document (6.2 and 6.3). Release 1 has `Supported` forms for key exchange,
+authentication, protocol versions, key wrapping, key types and key store formats, but not for encryption. The
+move of payment estates from Triple DES to AES is a decision input, because it also forces key transport off
+RSA-2048 under the PCI PIN key-strength rule. Left: whether the baseline gains `encryptionSupported`.
+Proposed. Add `encryptionSupported`, the capability counterpart of `encryption`, at the same level as the
+other `Supported` attributes.

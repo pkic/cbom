@@ -92,6 +92,9 @@ MGMT = {"type": "service", "bom-ref": "service:mgmt-console",
             ("keyStoreLocation", "hsm"),
             ("keyBlockFormatsSupported", ["x9-143", "tr-31", "iso-20038"]),
             ("keyBlockFormats", ["x9-143", "tr-31"]),
+            ("updateMechanism", "local-network"),
+            ("updateVerificationAlgorithm", "RSA-4096-PKCS1-1.5-SHA-384"),
+            ("verifierReplaceable", "in-field"),
             *COMMON, *capability(PQC_PLAN))}
 
 RKL = {"type": "service", "bom-ref": "service:int-rkl-tr34",
@@ -145,7 +148,7 @@ def product(interfaces, serial):
                 "version": "4.2.0",
                 "description": "Illustrative payment HSM, firmware 4.2.0, as shipped.",
                 "properties": props(("subjectType", "product"), ("coverage", "all"),
-                                    ("productCertificationScheme", "pci-pts-hsm"),
+                                    ("productCertificationScheme", "none"),
                                     ("productCertificationRef", "illustrative: PCI PTS HSM approval 0-00000"),
                                     ("absent:support-lifecycle", "not-published")),
                 "identifiers": [{"party": "party:document-author", "identities": [

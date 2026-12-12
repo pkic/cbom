@@ -1,5 +1,5 @@
 {
-  "$comment": "DRAFT. A depth on Service Disclosure, Restricted, for a customer whose main concern is stored data. On every storage interface it asks which key service holds the keys, whether backups and replicas are protected as the live data is, and the key service's module validation. The algorithms that wrap the data keys are already required by the baseline (keyWrapping).",
+  "$comment": "DRAFT. A depth on Service Disclosure (and, in its restricted pair, on Service Disclosure, Restricted) for a customer whose main concern is stored data. On every storage interface it asks which key service holds the keys, whether backups and replicas are protected as the live data is, and the key service's module validation. The algorithms that wrap the data keys are already required by the baseline (keyWrapping).",
   "profileId": "pkic.example.service-key-custody",
   "profileTag": "service-key-custody",
   "title": "Service Key Custody (Example, draft)",
@@ -27,9 +27,9 @@
     ]
   },
   "extends": {
-    "profileId": "pkic.example.service-disclosure-restricted",
+    "profileId": "pkic.example.service-disclosure",
     "version": "0.1",
-    "file": "../../docs/methodology/profile-service-disclosure-restricted.rules.json"
+    "file": "../../docs/methodology/profile-service-disclosure.rules.json"
   },
   "appliesTo": {
     "cyclonedx": {
@@ -48,6 +48,10 @@
     "iso-19790",
     "national-crypto-approval",
     "none"
+  ],
+  "managesKeysVocabulary": [
+    "yes",
+    "no"
   ],
   "productRules": [],
   "interfaceRules": [
@@ -95,10 +99,10 @@
       },
       "withholdable": true,
       "requiredWhen": {
-        "attribute": "interfaceType",
-        "equals": "storage"
+        "attribute": "managesKeys",
+        "equals": "yes"
       },
-      "note": "The validation of the module that holds the keys, with the vocabulary of PQC Migration."
+      "note": "The validation of the module behind the key service's interface: the interface that a storage interface names with keysStoredIn (I1), which states managesKeys. Placed on the key service's interface, in line with the definition in Publication 2, C.1 and with 6.8."
     }
   ],
   "referenceRules": [],
@@ -117,6 +121,12 @@
       "version": "0.1-draft",
       "date": "2026-11-18",
       "summary": "First draft, built on Keycloak run as a managed service.",
+      "changes": []
+    },
+    {
+      "version": "0.1-draft",
+      "date": "2026-12-12",
+      "summary": "Split into a public profile on Service Disclosure and a restricted pair on Service Disclosure, Restricted. moduleValidationScheme moved to the key service's interface (managesKeys). Fact-check of the SaaS domain document, findings 11 and 18.",
       "changes": []
     }
   ]

@@ -77,8 +77,10 @@ def api(ref, name, itype, what):
          unknown("authentication"),
          unknown("implementingLibrary"),
          prop("integrationConstraints",
-              "Carried over service:api-tls. Every call must be signed (data protection page); the signing "
-              "algorithm is not stated on the pages read.")],
+              "Carried over service:api-tls. Every call must be signed (data protection page). AWS APIs are "
+              "signed with Signature Version 4, which uses HMAC-SHA256. That is a message authentication code, "
+              "not a signature algorithm, so it does not fill authentication (baseline I5), which stays unknown; "
+              "the financial services draft proposes a profile attribute for MAC algorithms.")],
         what)
 
 CONTROL = api("service:mgmt-control-plane", "Control plane API: create, import, export and delete keys",
@@ -146,11 +148,12 @@ STORE = iface(
      unknown("implementingLibrary"),
      prop("keyCustodySupported", "provider-managed"),
      prop("keyCustody", "provider-managed"),
-     prop("storageRegion", "the AWS Region in which each key was created"),
+     prop("storageRegion", "the AWS Region in which each key was created, and any Regions it is replicated to"),
      prop("integrationConstraints",
           "Keys are held in TR-31 key blocks protected by AES-256 main keys in the service's HSMs, which "
-          "meet the PCI PTS HSM requirements (foundations page). A key exists in a single AWS Region "
-          "(terminology page). A customer can import its own keys, but the service always holds them "
+          "meet the PCI PTS HSM requirements (foundations page). Each key is created in one AWS Region. Since "
+          "September 2025, exportable symmetric and asymmetric keys can be replicated to other Regions that "
+          "the customer chooses (multi-Region keys), where the replicas are held in the same way. A customer can import its own keys, but the service always holds them "
           "under its own main keys, so custody is provider-managed.")])
 
 INTERFACES = [API_TLS, CONTROL, DATA, KEK_TR34, KEK_ECDH, WORKING, STORE]

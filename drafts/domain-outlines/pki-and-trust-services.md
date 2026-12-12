@@ -1,5 +1,7 @@
 # CBOM Profiles — Application domain: PKI and trust services (Outline)
 
+> This outline has been drafted as Working Draft 0.1, in [`publications/src/domain-pki-and-trust-services.md`](../../publications/src/domain-pki-and-trust-services.md). The outline is kept as a record of the plan.
+
 Outline · 12 December 2026 · Mike
 
 ## Purpose and sources

@@ -154,6 +154,7 @@ FIRMWARE = iface(
      ("keyExchange", "none"), ("encryption", "none"), ("authentication", "RSA-4096-SHA-384"),
      ("keyExchangeSupported", "none"), ("authenticationSupported", "RSA-4096-SHA-384"),
      ("managesKeys", "no"),
+     ("updateVerificationAlgorithm", "RSA-4096-SHA-384"),
      ("algorithmSelection", "Fixed by the firmware"),
      ("integrationConstraints",
       "A firmware load test verifies an RSA 4096 signature with SHA2-384 before the new firmware is accepted "
@@ -162,7 +163,7 @@ FIRMWARE = iface(
       "can itself be replaced is not stated.")],
     [], ["protocolVersion"],
     "The verifier of firmware updates. It decides whether the module can later accept firmware signed with a "
-    "new algorithm (question register R2-30).")
+    "new algorithm (Publication 2, position 46). The security policy does not say how firmware reaches the module, so updateMechanism is not stated.")
 
 CLONING = iface(
     "service:int-cloning", "Cloning of keys between Luna modules", "interconnect",

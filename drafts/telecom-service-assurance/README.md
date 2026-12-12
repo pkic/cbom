@@ -27,7 +27,7 @@ This profile adds:
 | --- | --- | --- |
 | P1 | `services`: the services the system delivers, as the operator's service model names them | MUST |
 | I1 | `carriesService` on each interface in use: the services that depend on it, or `none` | MUST, withholdable |
-| I2 | `operatorBoundary` on each interface in use: `intra-operator` or `inter-operator` | MUST |
+| I2 | `boundary` on each interface in use: `intra-plmn`, `inter-plmn`, `plmn-to-intermediary` or `plmn-to-npn` | MUST |
 | I3 | `proxiedBy` where the connection crosses the operator boundary: the SEPP, a security gateway or the interconnect provider | MUST, withholdable |
 
 Service levels, availability targets, customers and a criticality rating stay in the operator's

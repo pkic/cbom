@@ -27,7 +27,7 @@ rule names the S-rule it implements.
 | S2 | system-disclosure I2 | `designUse`: `in-use`, `disabled` or `not-connected` | MUST |
 | S3 | ot-system P1, I1, I2, I3 | `zones` on the system; `zone` and `zonePath` on each interface; `crossesConduit` where the path crosses zones | MUST |
 | S4 | system-disclosure I3 | `keysProvidedBy` on each interface in use: a system component, or `product` or `none` | MUST |
-| S5 | ot-system P2 | `claimedSecurityLevel`: `sl-c-1` to `sl-c-4` | SHOULD |
+| S5 | ot-system P2 | `targetLevels`: one entry per zone or conduit, such as `station-bus=sl-t-2` | MAY |
 
 ## The record
 
