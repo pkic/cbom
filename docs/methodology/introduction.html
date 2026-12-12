@@ -22,8 +22,9 @@ nav: introduction
 {% include methodology-nav.html %}
 
 <main>
-  <div class="crumb">START HERE</div>
+  <div class="crumb">PUBLICATION 1 · FOUNDATIONS</div>
   <h1>Introduction</h1>
+  <div class="pubref"><span class="pubref-where">Chapter 1</span> This page explains chapter 1, <em>Introduction</em>, of <em>Foundations</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-1-Foundations.docx" download>Download Publication 1 (Word)</a></div><!-- /pubref -->
   <p class="lead">No prior knowledge of bills of materials is assumed. A buyer asks a question about one product. The product's CBOM cannot answer it. A profile changes that, by stating which facts the CBOM must contain. Every other section expands on a step in this example.</p>
 
   <h2>The problem, in one example</h2>
@@ -106,7 +107,7 @@ not declared  the Admin REST API and Admin Console
       <tr><td>I6</td><td><code>endpointRoles</code></td><td><span class="must">MUST</span></td><td>Who is at each end, so the interface can be located in a topology</td></tr>
       <tr><td>I7</td><td><code>interfaceType</code></td><td><span class="must">MUST</span></td><td>One of five values, among them service, management and interconnect. P2 is checked against this</td></tr>
       <tr><td>I8</td><td><code>lifecycleStage</code></td><td><span class="must">MUST</span></td><td>Whether the value was implemented, configured or observed, which is how much weight the reader should give it. It must agree with the stage the document declares under P6. The baseline does not accept <code>intended</code></td></tr>
-      <tr><td>I9</td><td><code>implementationPurl</code></td><td><span class="must">MUST</span></td><td>Which library implements it, so an advisory against that library can be matched. This is the only rule in the profile that a producer may answer by withholding the value</td></tr>
+      <tr><td>I9</td><td><code>implementingLibrary</code></td><td><span class="must">MUST</span></td><td>Which library implements it, so an advisory against that library can be matched. This is the only rule in the profile that a producer may answer by withholding the value</td></tr>
       <tr><td>I10</td><td><code>keyWrapping</code></td><td><span class="must">MUST</span></td><td>On a storage interface: how stored keys are protected. Keycloak stores its realm key material in the database in plaintext</td></tr>
       <tr><td>I11</td><td><code>defaultState</code></td><td><span class="should">SHOULD</span></td><td>At <code>implemented</code>: whether the interface is enabled or disabled as shipped. Keycloak's plaintext HTTP listener is disabled by default</td></tr>
     </tbody>
@@ -183,8 +184,8 @@ not declared  the Admin REST API and Admin Console
   <p style="font-size:13px;color:var(--muted)">The methodology works a single example all the way through: Keycloak 26.7.3, expressed in CycloneDX 2.0, with a CycloneDX 1.7 legacy form. The material is a draft for comment from the PKIC CBOM Profiles Working Group. Its positions are settled provisionally and can be reopened.</p>
 
   <div class="pagenav">
-    <span></span>
-    <a class="next" href="index.html">Next: Overview →</a>
+    <a href="index.html">← Overview</a>
+    <a class="next" href="terms.html">Next: 3 · Terms →</a>
   </div>
   <div class="foot">PKIC CBOM Profiles Working Group · draft for comment.</div>
 </main>

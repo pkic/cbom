@@ -22,8 +22,9 @@ nav: governance
 {% include methodology-nav.html %}
 
 <main>
-  <div class="crumb">GOVERNANCE</div>
+  <div class="crumb">PUBLICATION 3 · APPLYING THE METHODOLOGY</div>
   <h1>Governance</h1>
+  <div class="pubref"><span class="pubref-where">Chapter 15</span> This page explains chapter 15, <em>Governance</em>, of <em>Applying the methodology</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-3-Applying-the-methodology.docx" download>Download Publication 3 (Word)</a></div><!-- /pubref -->
   <p class="lead">Governance covers the processes and controls that apply to CBOMs and profiles over their lifetime: how they are produced, signed, distributed, changed and retired.</p>
 
   <h2>Revision states</h2>
@@ -159,7 +160,7 @@ nav: governance
 
   <h3>B · Standalone CBOM</h3>
   <p>The CBOM is a single document that describes cryptography without reference to any software inventory. This arrangement fits when the subject is not a piece of software. Examples are an operator describing the cryptography it observed on a service it did not build, or a survey of an estate built from network discovery.</p>
-  <p>It is simple to produce and to distribute, and it avoids publishing software composition that the producer may not wish to disclose. However, it cannot answer the question that usually follows. If an algorithm needs replacing, the next question is which library implements it and whether that library can be updated. A standalone CBOM does not carry that information. The profile asks for <code>implementationPurl</code> to reduce this problem. That attribute names the implementing package even when no SBOM is linked.</p>
+  <p>It is simple to produce and to distribute, and it avoids publishing software composition that the producer may not wish to disclose. However, it cannot answer the question that usually follows. If an algorithm needs replacing, the next question is which library implements it and whether that library can be updated. A standalone CBOM does not carry that information. The profile asks for <code>implementingLibrary</code> to reduce this problem. That attribute names the implementing package even when no SBOM is linked.</p>
 
   <h3>C · CBOM referencing an external SBOM</h3>
   <p>The CBOM is the entry point and carries a reference to the SBOM for the same subject. A consumer starts from the cryptography and resolves outward to component detail when it needs it.</p>
@@ -181,7 +182,7 @@ nav: governance
       <tr><td>Separate access control</td><td>no</td><td>not applicable</td><td>yes</td><td>yes</td></tr>
       <tr><td>Risk of version skew</td><td>none</td><td>none</td><td>present</td><td>present</td></tr>
       <tr><td>Risk of the CBOM being missed</td><td>none</td><td>none</td><td>low</td><td>higher</td></tr>
-      <tr><td>Answers "which library implements this"</td><td>directly</td><td>only via <code>implementationPurl</code></td><td>after resolution</td><td>directly, from the entry point</td></tr>
+      <tr><td>Answers "which library implements this"</td><td>directly</td><td>only via <code>implementingLibrary</code></td><td>after resolution</td><td>directly, from the entry point</td></tr>
       <tr><td>Available in SPDX today</td><td>no</td><td>no</td><td>no</td><td>yes</td></tr>
     </tbody>
   </table>
@@ -254,8 +255,8 @@ nav: governance
   <div class="banner">In summary: governance defines who may produce, sign, publish, and revise a CBOM; how integrity, authenticity, and provenance are established; how profiles evolve; and how conformance claims are recorded and audited. Versioning provides the mechanisms, and governance provides the process around them.</div>
 
   <div class="pagenav">
-    <a href="versioning.html">← Versioning</a>
-    <a class="next" href="regulation.html">Next: Regulation →</a>
+    <a href="versioning.html">← 14 · Older CBOM files</a>
+    <a class="next" href="regulation.html">Next: 16 · Regulation →</a>
   </div>
   <div class="foot">PKIC CBOM Profiles Working Group · draft for comment.</div>
 </main>
