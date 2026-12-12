@@ -5,8 +5,6 @@ title: Overview
 
 {% assign refs = site.data.references.references %}
 {% assign total = refs | size %}
-{% assign aspects = site.data.aspects.aspects %}
-{% assign naspects = aspects | size %}
 {% assign jset = refs | map: "jurisdiction" | uniq | size %}
 {% assign ntools = site.data.tooling.tools | size %}
 
@@ -22,19 +20,19 @@ title: Overview
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="{{ '/methodology/introduction.html' | relative_url }}">Read the methodology</a>
-      <a class="btn btn-ghost" href="{{ '/issues/' | relative_url }}">See what we're working on</a>
+      <a class="btn btn-ghost" href="#publications">Download the publications</a>
       <a class="btn btn-ghost" href="{{ site.wg.charter }}">Read the charter</a>
     </div>
     <dl class="hero-stats">
-      <div><dt>{{ naspects }}</dt><dd>methodology aspects</dd></div>
-      <div><dt>2</dt><dd>working deliverables</dd></div>
+      <div><dt>3</dt><dd>Release 1 publications</dd></div>
+      <div><dt>{{ ntools }}</dt><dd>tools listed</dd></div>
       <div><dt>{{ total }}</dt><dd>reference sources</dd></div>
       <div><dt>{{ jset }}</dt><dd>jurisdictions tracked</dd></div>
     </dl>
   </div>
 </section>
 
-<section class="wrap cards-section">
+<section class="wrap cards-section" id="publications">
   <div class="section-head">
     <h2>Release 1 publications</h2>
     <p>Working Draft 0.1, for comment. Each publication can be downloaded as a Word document.</p>
@@ -206,13 +204,6 @@ title: Overview
          knowledge check at the end. The Foundation, Concepts and Applying it tracks are ready.
          Electives on use cases and sector examples follow.</p>
       <span class="card-cta">Start the training &#8594;</span>
-    </a>
-    <a class="feature-card" href="{{ '/issues/' | relative_url }}">
-      <span class="card-kicker">{{ naspects }} aspects</span>
-      <h3>Issues</h3>
-      <p>The thirteen methodology aspects, each tracked as a discussion block. This is where
-         the work happens — read a topic, weigh in, or raise one.</p>
-      <span class="card-cta">Open the aspects &#8594;</span>
     </a>
     <a class="feature-card" href="{{ '/references/' | relative_url }}">
       <span class="card-kicker">{{ total }} sources</span>

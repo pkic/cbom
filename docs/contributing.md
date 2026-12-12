@@ -13,10 +13,10 @@ none of them requires editing files or using a command line.
 <div class="card-grid contrib-grid">
   <div class="feature-card">
     <span class="card-kicker">Most common</span>
-    <h3>Weigh in on an aspect</h3>
-    <p>Open the <a href="{{ '/issues/' | relative_url }}">Issues</a> page, pick a topic, read
-       from the top, and add your view in the comment box. A reaction emoji is a quick
-       temperature check.</p>
+    <h3>Comment on the drafts</h3>
+    <p>Release 1 is open for comment. To report an error or ask a question about a
+       publication, a profile, an example or a tool, open an issue on GitHub. Say which
+       document and section you mean.</p>
     <a class="card-cta" href="{{ site.repo.issues }}">Go to issues &#8599;</a>
   </div>
   <div class="feature-card">
@@ -45,12 +45,13 @@ none of them requires editing files or using a command line.
 
 ## Discuss the methodology
 
-The methodology is built one aspect at a time, in the open. To take part:
+The Release 1 publications record the decisions the working group has taken so far. New work
+starts from them. To take part:
 
-- **Catch up on a topic.** Open the [Issues]({{ '/issues/' | relative_url }}) page for the
-  thirteen aspects, or the [Discussions]({{ site.repo.discussions }}) tab for open-ended
-  threads. Click one and read from the top — the first post states the question, the comments
-  are the conversation so far.
+- **Catch up.** Read the [Release 1 publications]({{ '/' | relative_url }}#publications), and
+  look at the open [issues]({{ site.repo.issues }}) and [Discussions]({{ site.repo.discussions }})
+  to see what is being worked on now. Open one and read from the top: the first post states
+  the question, and the comments are the conversation so far.
 - **Weigh in.** Scroll to the bottom of any issue or discussion, type in the comment box, and
   click the green button. To signal quick agreement without writing, use a reaction emoji.
 - **Raise a new topic.** A *specific question to settle* → the [Issues]({{ site.repo.issues }})
