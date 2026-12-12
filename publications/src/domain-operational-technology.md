@@ -240,7 +240,7 @@ Two options were considered: a profile that accepts only `passive-sensor` and `i
 
 A passively observed TLS 1.3 interface therefore has `authentication` stated as `unknown`. Its record fails the baseline's I5 and conforms to the entry profile, like the Keycloak record that was observed through `pg_stat_ssl` alone. The asset owner pairs it with a configured record read by inspection, and the readiness-gap policy reads both.
 
-Where a protocol carries no version on the wire, an observed record states `protocolVersion` as `unknown`. The configured record states the edition of the standard that the device implements, for example IEC 60870-5-104:2006.
+Where a protocol carries no version on the wire, an observed record states `protocolVersion` as `unknown`. The configured record states the edition of the standard that the device implements, for example IEC 60870-5-104:2006. An interface that carries no cryptography anywhere on its path states `terminatedBy` as `none`.
 
 9. Policies in OT
 -----------------
