@@ -77,6 +77,8 @@ tables, images, emphasis and links.
 | Application domain: HSMs and key management | `src/domain-hsm-and-key-management.md` | Working Draft 0.1, written in Markdown (26 November 2026). No Word original |
 | Application domain: Healthcare | `src/domain-healthcare.md` | Working Draft 0.1, written in Markdown (26 November 2026). No Word original |
 | Application domain: Automotive | `src/domain-automotive.md` | Working Draft 0.1, written in Markdown (26 November 2026). No Word original |
+| Application domain: Identity | `src/domain-identity.md` | Working Draft 0.1, written in Markdown (12 December 2026). No Word original |
+| Application domain: Defence and national security | `src/domain-defence.md` | Working Draft 0.1, written in Markdown (12 December 2026). No Word original |
 
 "Checked" means that `compare.py` found the same paragraphs, paragraph styles,
 tables, table rows, images, bold and italic text, inline code and code blocks as
