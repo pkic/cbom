@@ -780,6 +780,11 @@ def subject_types(profile):
 # --------------------------------------------------------------------------- #
 # Carrier format / version handling                                           #
 # --------------------------------------------------------------------------- #
+# The claim format names one refused band. The two refusal reasons stay distinct in
+# the report, where the detail says which applies.
+CLAIM_BAND = {"unsupported-format": "unsupported", "unsupported-version": "unsupported"}
+
+
 def check_format(bom, profile):
     fmt = bom.get("bomFormat") or bom.get("specFormat")
     spec = bom.get("specVersion")
@@ -1236,6 +1241,13 @@ def extract_interfaces(bom, registry=None):
     return interfaces
 
 
+def _bom_ref(iface):
+    """The bom-ref of an interface's element. A BOM-Link fragment names a bom-ref
+    (urn:cdx:<serial>/<version>#<bom-ref>), never the interfaceId label, which has no
+    meaning outside its document."""
+    return iface["_element"].get("bom-ref")
+
+
 def follow_correspondence(link, attr, registry, seen):
     """Resolve an implementation fact along a chain of correspondsTo BOM-Links."""
     doc, ref = split_bomlink(link)
@@ -1247,7 +1259,7 @@ def follow_correspondence(link, attr, registry, seen):
         return None, []
     here = os.path.basename(entry["path"]) + "#" + ref
     for i in extract_interfaces(entry["bom"]):
-        if i["interfaceId"] == ref:
+        if _bom_ref(i) == ref:
             if present(i.get(attr)):
                 return i[attr], [here]
             value, path = follow_correspondence(i.get("correspondsTo"), attr, registry, seen)
@@ -1403,7 +1415,7 @@ def _refers_to_cited(value, spec, iface):
     entry = registry.get(doc) if registry else None
     if not entry:
         return True, "-> %s (cited document not supplied, so not resolved)" % value
-    if ref not in [i["interfaceId"] for i in extract_interfaces(entry["bom"])]:
+    if ref not in [_bom_ref(i) for i in extract_interfaces(entry["bom"])]:
         return False, "-> %s, which is not an interface in %s" % (ref, os.path.basename(entry["path"]))
     return True, "-> %s#%s" % (os.path.basename(entry["path"]), ref)
 
@@ -1685,8 +1697,8 @@ def check_product(product, interfaces, constraint, profile):
                 continue
             checked += 1
             for ci in extract_interfaces(entry["bom"]):
-                if (doc, ci["interfaceId"]) not in targets:
-                    missing.append("%s#%s" % (os.path.basename(entry["path"]), ci["interfaceId"]))
+                if (doc, _bom_ref(ci)) not in targets:
+                    missing.append("%s#%s" % (os.path.basename(entry["path"]), _bom_ref(ci)))
         if missing:
             return (False, "not listed: %s" % ", ".join(missing))
         if not checked:
@@ -2024,7 +2036,7 @@ def build_claim(bom_path, bom, evaluations, issued=None):
             "chain": chain_of(profile),
             "evaluated": verdict != "refused",
             "verdict": verdict,
-            "carrierBand": report["format"]["status"],
+            "carrierBand": CLAIM_BAND.get(report["format"]["status"], report["format"]["status"]),
         }
         # A refused evaluation carries no rule results to summarise, and saying
         # "0 failed" about a document nobody evaluated is the merge of refusal
