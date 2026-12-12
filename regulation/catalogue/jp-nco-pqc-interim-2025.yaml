@@ -1,0 +1,103 @@
+instrument:
+  id: jp-nco-pqc-interim-2025
+  title: "Interim Report on the Migration of Government Bodies to Post-Quantum Cryptography, Liaison Conference of Ministries and Agencies on the Use of Post-Quantum Cryptography in Government Bodies (secretariat: National Cybersecurity Office, Cabinet Secretariat)"
+  jurisdiction: JP
+  kind: recommendation
+  published: 2025-11
+  appliesTo: "Japanese government bodies (ministries, agencies and related bodies)"
+  source: https://www.cas.go.jp/jp/seisaku/pqc/pdf/report_202511.pdf
+  summary: >
+    Government bodies aim to complete the migration to post-quantum cryptography, in
+    principle, by 2035, and a migration roadmap is to be drawn up in fiscal year 2026
+    (section 4(1)). The annex makes public-key cryptography the main target, asks for
+    longer keys to be considered for symmetric cryptography and hash functions (annex
+    3(1)), and asks for earlier migration where information is particularly sensitive
+    or must stay protected for a very long time (annex 4(1)). Section 5 names a
+    cryptographic inventory, crypto-agility, combined use of post-quantum and current
+    cryptography, and QKD. The Cybersecurity Strategy of 23 December 2025 states the
+    same 2035 aim. The roadmap had not been published by 2026-12-12.
+
+questions:
+  - id: JP-PQC-4.1-migration
+    clause: "Section 4(1) and annex 4(1): migration to post-quantum cryptography, in principle by 2035"
+    checked: primary
+    question: >
+      Which public-key algorithms does each interface use for key establishment,
+      authentication and key wrapping, and which of them are not post-quantum?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I5, I10]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
+    rationale: >
+      The baseline requires the key-exchange and authentication algorithms of every
+      interface, and the key-wrapping algorithm of every storage interface, with their
+      parameter sets. A policy can hold the 2035 target in the same form as the NIST IR
+      8547 schedule.
+
+  - id: JP-PQC-annex-3.1-symmetric
+    clause: "Annex 3(1): consider longer keys for symmetric cryptography and hash functions"
+    checked: primary
+    question: >
+      Which symmetric ciphers, with which key lengths, does each interface use?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I4]
+    levels: {expressible: "yes", required: "yes", evaluable: "partly"}
+    verdict: judgement
+    rationale: >
+      The baseline requires the encryption algorithm of every interface, with its key
+      length. The annex asks only that longer keys be considered, so whether a key is
+      long enough is a judgement that belongs in a versioned policy.
+
+  - id: JP-PQC-annex-4.1-priority
+    clause: "Annex 4(1): earlier migration for particularly sensitive information, or information that must stay protected for a very long time"
+    checked: primary
+    question: >
+      Which interfaces carry information that is particularly sensitive, or that must
+      stay protected for a very long time, so that they should move before 2035?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I12, I13]
+      - profile: pkic.example.deployment-disclosure
+        rules: [R3]
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The CBOM supplies the algorithm and, optionally, the kind of data an interface
+      carries. How sensitive the information is, and how long it must stay protected,
+      is known only to the operator.
+    gap: >
+      Confidentiality lifetime is open as Q36 and Q37 of the question register
+      (cluster J), as for the NIS Cooperation Group roadmap.
+
+  - id: JP-PQC-5-inventory
+    clause: "Section 5: build a cryptographic inventory to grasp the migration targets in detail"
+    checked: primary
+    question: >
+      Which cryptographic assets does each system use, and which components do they
+      depend on?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [P1, I3, I4, I5, I9, R1]
+      - profile: pkic.example.system-disclosure
+        rules: [P1, P2, I1, I3]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
+    rationale: >
+      The baseline requires the assets of every interface, the implementing library of
+      each (which a producer may withhold), and a link to the SBOM. A system record
+      joins the product records a system is built from.
+
+  - id: JP-PQC-roadmap
+    clause: "Section 4(1) and annex 5: the migration roadmap, to be drawn up in fiscal year 2026, and each body's migration plan"
+    checked: primary
+    question: >
+      What does the roadmap require each government body's migration plan to contain?
+    evidence: []
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: open
+    rationale: >
+      The roadmap had not been published by 2026-12-12. The question is answered when
+      it is, by mapping each item it requires to a profile rule.
+    gap: "Revisit when the roadmap is published."

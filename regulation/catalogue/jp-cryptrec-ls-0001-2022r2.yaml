@@ -1,0 +1,66 @@
+instrument:
+  id: jp-cryptrec-ls-0001-2022r2
+  title: "CRYPTREC Ciphers List (LS-0001-2022R2), the list of ciphers to be referred to for e-Government procurement"
+  jurisdiction: JP
+  kind: national guideline
+  published: 2026-03-30
+  appliesTo: "Procurement for Japanese e-Government systems, and government bodies, whose common security standards set the cryptography of their systems from the list"
+  source: https://www.cryptrec.go.jp/list/cryptrec-ls-0001-2022r2.pdf
+  summary: >
+    Published by the Digital Agency, the Ministry of Internal Affairs and
+    Communications and the Ministry of Economy, Trade and Industry (first issued
+    2023-03-30, last updated 2026-03-30). Table 2, added in the last update, lists
+    cryptography confirmed to resist a cryptographically relevant quantum computer:
+    key establishment ML-KEM-768 and ML-KEM-1024, symmetric AES-192 and AES-256, and
+    hash functions SHA-384, SHA-512, SHA3-384 and SHA3-512. It lists no signature
+    algorithm yet, and additions are under consideration (footnote 4). For the time
+    being, the key-length criteria do not apply to the public-key cryptography of
+    Table 2 (footnote 3).
+
+questions:
+  - id: CRYPTREC-T2-key-establishment
+    clause: "Table 2: public-key cryptography, key establishment"
+    checked: primary
+    question: >
+      Does each interface establish or wrap keys with an algorithm that Table 2 lists?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I10]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
+    rationale: >
+      The baseline requires the key-exchange algorithm of every interface and the
+      key-wrapping algorithm of every storage interface, with their parameter sets. A
+      policy can hold Table 2 as a list of allowed parameter sets.
+
+  - id: CRYPTREC-T2-symmetric
+    clause: "Table 2: symmetric-key cryptography and hash functions"
+    checked: primary
+    question: >
+      Are the symmetric ciphers and hash functions each interface uses among those that
+      Table 2 lists?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I4, I5]
+    levels: {expressible: "yes", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The baseline requires the encryption algorithm of every interface, and a hash
+      function appears where it is part of the authentication algorithm. A hash function
+      an interface uses elsewhere, for example in its key derivation, is not required.
+    gap: "A hash function used outside the authentication algorithm is a candidate attribute."
+
+  - id: CRYPTREC-T2-signature
+    clause: "Table 2: public-key cryptography, signatures (no algorithm listed yet)"
+    checked: primary
+    question: >
+      Does each interface authenticate with a signature algorithm that Table 2 lists?
+    evidence: []
+    levels: {expressible: "yes", required: "yes", evaluable: "no"}
+    verdict: open
+    rationale: >
+      The signature row of Table 2 is empty, and footnote 4 says additions are under
+      consideration. Until an algorithm is listed, no policy can require a post-quantum
+      signature on the basis of this list. The authentication algorithm of each
+      interface (rule I5 of the baseline) will answer the question then.
+    gap: "Revisit when CRYPTREC adds a signature algorithm to Table 2."
