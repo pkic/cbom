@@ -12,6 +12,10 @@ will need revisiting when 2.0 is released.
                                               (a service becomes type 'service')
   purl                                        identifiers[] asserted by a party
   supplier / manufacturer on a component      parties[] with a role
+  authors, author, publisher on a component   parties[] with role author (a person) or
+                                              publisher
+  evidence.identity field                     evidence.identity scheme, as an array; group,
+                                              name, version and hash dropped (no 2.0 scheme)
   protocolProperties.cryptoRefArray           protocolProperties.relatedCryptographicAssets
   protocolProperties.type 'other', 'unknown'  dropped; 2.0 has no such value and the type
                                               is optional
@@ -46,6 +50,12 @@ CURVES = {"x25519": "other/Curve25519", "x448": "other/Curve448", "ed25519": "ot
           "p-521": "nist/P-521"}
 VALIDATION_SCHEMES = {"fips-140-3": "FIPS 140-3", "fips-140-2": "FIPS 140-2",
                       "iso-19790": "ISO/IEC 19790", "cavp": "CAVP"}
+
+
+# 1.x evidence.identity 'field' to the 2.0 identity scheme. group, name, version and
+# hash are not identifier schemes in 2.0, so identity evidence for them is dropped.
+IDENTITY_SCHEMES = {"purl": "purl", "cpe": "cpe", "swid": "swid", "swhid": "swhid",
+                    "omniborId": "omniborid"}
 
 
 def org(entity):
@@ -87,6 +97,34 @@ def convert_component(c, comps, asserter, is_service=False):
         ent = c.pop(role, None)
         if ent:
             parties.append(party("party:%s:%s" % (c.get("bom-ref", "c"), role), role, ent))
+    # Authors are contacts (people); the publisher and the deprecated 'author' are names.
+    people = c.pop("authors", None) or []
+    if c.get("author"):
+        people.append({"name": c["author"]})
+    c.pop("author", None)
+    for i, who in enumerate(people):
+        person = {k: who[k] for k in ("name", "email", "phone") if who.get(k)}
+        if person:
+            parties.append({"bom-ref": "party:%s:author:%d" % (c.get("bom-ref", "c"), i),
+                            "roles": [{"role": "author"}], "person": person})
+    publisher = c.pop("publisher", None)
+    if publisher:
+        parties.append(party("party:%s:publisher" % c.get("bom-ref", "c"), "publisher",
+                             {"name": publisher}))
+    ev = c.get("evidence")
+    if ev and "identity" in ev:
+        ident = ev.pop("identity")
+        ident = [ident] if isinstance(ident, dict) else ident or []
+        kept = []
+        for e in ident:
+            scheme = IDENTITY_SCHEMES.get(e.get("field"))
+            if scheme:
+                e = {k: v for k, v in e.items() if k != "field"}
+                kept.append(dict(e, scheme=scheme))
+        if kept:
+            ev["identity"] = kept
+        if not ev:
+            c.pop("evidence")
     props = c.get("properties", [])
     idents = []
     purl = c.pop("purl", None)

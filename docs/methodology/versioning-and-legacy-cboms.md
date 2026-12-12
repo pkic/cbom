@@ -142,6 +142,8 @@ Its docstring lists every conversion. The main ones are:
 | `supplier`, `manufacturer` on a component | `parties[]` with a role |
 | `cryptoRefArray`, `algorithmRef`, `signatureAlgorithmRef`, `subjectPublicKeyRef` | `relatedCryptographicAssets` |
 | `securedBy.algorithmRef` (string) | `securedBy.algorithmRef` (array) |
+| `author`, `authors`, `publisher` on a component | `parties[]` with role `author` (a person) or `publisher` |
+| `evidence.identity` by `field` | `evidence.identity[]` by `scheme`; `group`, `name`, `version`, `hash` dropped (no 2.0 scheme) |
 | protocol `type` `other` or `unknown` | no `type` (2.0 lists named protocol families only; the type is optional) |
 | `curve` | `ellipticCurve` |
 | `certificationLevel`; `moduleValidationScheme` with a `certification-report` | `certifications[]` |
