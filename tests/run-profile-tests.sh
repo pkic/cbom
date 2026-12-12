@@ -960,6 +960,12 @@ printf '%s\n' "$OUT" | sed 's/^/  /'
 if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else failed=$((failed + 1)); fi
 
 echo
+echo "Defects reported on GitHub"
+OUT="$("$PY" "$ROOT/tests/check-reported-issues.py" 2>&1)"; RC=$?
+printf '%s\n' "$OUT" | sed 's/^/  /'
+if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else failed=$((failed + 1)); fi
+
+echo
 echo "Context documents the product record points to"
 OUT="$("$PY" "$ROOT/tests/check-context.py" 2>&1)"; RC=$?
 printf '%s\n' "$OUT" | sed 's/^/  /'

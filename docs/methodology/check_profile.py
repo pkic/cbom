@@ -24,7 +24,7 @@ C13 MUST    group rules are keyed to a real vocabulary and cover it
 C14 MUST    identifier schemes are declared and match what the rules reference
 C15 MUST    carries a profile tag, unique along its inheritance chain
 C16 MUST    rule ids are local and carry the kind letter of the section they sit in
-C17 MUST    every rule can actually pass and fail a document
+C17 MUST    every rule can actually pass and fail a document, and every guard is one the evaluator reads
 C18 MUST    every reference rule names a defined context kind carried by real reference types
 
 Rules are checked as DECLARED in the file under test. A derived profile is not
@@ -767,6 +767,13 @@ def c16_rule_ids(prof, f):
           "%d declared rule id(s) well-formed and local" % counted)
 
 
+# The keys a 'requiredWhen' guard may use: what condition_holds() and
+# reference_applies() in validate_cbom.py read. See issue #100.
+GUARD_OPERATORS = ("equals", "notEquals", "in")
+GUARD_KEYS = ("attribute",) + GUARD_OPERATORS
+REFERENCE_GUARD_KEYS = ("subjectType", "documentStage", "anyAttributeEquals")
+
+
 def c17_evaluable(prof, resolved_prof, f):
     """Every rule declared here can pass a document and can fail one.
 
@@ -801,15 +808,44 @@ def c17_evaluable(prof, resolved_prof, f):
                     "%s references the vocabulary %r, which is declared nowhere, so the rule "
                     "fails every value without saying why" % (rid, ref))
 
+    def guard(rule, section, rid):
+        # A guard key the evaluator does not read is ignored, and the guard then
+        # holds everywhere: a conditional rule silently becomes unconditional.
+        cond = rule.get("requiredWhen")
+        if cond is None:
+            return
+        if not isinstance(cond, dict):
+            problems.append("%s requiredWhen is not an object" % rid)
+            return
+        allowed = REFERENCE_GUARD_KEYS if section == "referenceRules" else GUARD_KEYS
+        for key in cond:
+            if key not in allowed:
+                problems.append(
+                    "%s requiredWhen uses %s, which the evaluator does not implement, so the "
+                    "rule applies everywhere" % (rid, key))
+        if section != "referenceRules" and not [k for k in GUARD_OPERATORS if k in cond]:
+            problems.append(
+                "%s requiredWhen names no operator (%s), so the rule applies everywhere"
+                % (rid, ", ".join(GUARD_OPERATORS)))
+
     counted = 0
     for section in ("productRules", "interfaceRules"):
         for rule in prof.get(section, []):
             one(rule, section, rule.get("id", "?"))
+            guard(rule, section, rule.get("id", "?"))
             counted += 1
     for group in prof.get("groupRules", []):
         for member in group.get("members", []):
             one(member, "groupRules", member.get("id", "?"))
+            guard(member, "groupRules", member.get("id", "?"))
             counted += 1
+    for rule in prof.get("referenceRules", []):
+        guard(rule, "referenceRules", rule.get("id", "?"))
+    for ov in prof.get("overrides", []):
+        rid = "override on %s" % ov.get("id", "?")
+        guard(ov, "interfaceRules", rid)
+        for member in ov.get("addMembers", []):
+            guard(member, "groupRules", member.get("id", rid))
 
     if problems:
         f.add("C17", "MUST", False, "; ".join(problems))

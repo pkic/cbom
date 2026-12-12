@@ -387,7 +387,9 @@
         "in": {
           "type": "array"
         }
-      }
+      },
+      "additionalProperties": false,
+      "minProperties": 2
     },
     "constraint": {
       "type": "object",
@@ -809,7 +811,9 @@
                 }
               }
             }
-          }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
         },
         "note": {
           "type": "string"
