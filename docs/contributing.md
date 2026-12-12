@@ -54,10 +54,11 @@ starts from them. To take part:
   the question, and the comments are the conversation so far.
 - **Weigh in.** Scroll to the bottom of any issue or discussion, type in the comment box, and
   click the green button. To signal quick agreement without writing, use a reaction emoji.
-- **Raise a new topic.** A *specific question to settle* → the [Issues]({{ site.repo.issues }})
-  tab → **New issue** → the *Aspect topic* template. An *open-ended conversation* →
-  [Discussions]({{ site.repo.discussions }}) → **New discussion**. If unsure, start a
-  Discussion — it can become an Issue later.
+- **Raise a new point.** For a comment on a publication or a defect in a profile, example or
+  tool, open the [Issues]({{ site.repo.issues }}) tab, click **New issue** and choose the
+  *Comment on the drafts* or *Defect* template. For an idea that is not yet a concrete
+  proposal, open [Discussions]({{ site.repo.discussions }}) and click **New discussion**. If you
+  are unsure, start a Discussion: it can become an issue later.
 
 We keep **deliberation** (issues and discussions), **decisions** (records in `/decisions`), and
 the **artifact** (the spec text, changed by pull request) deliberately separate, and we work by
