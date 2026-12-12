@@ -236,6 +236,22 @@ A CBOM does not replace an assurance scheme or a regulator's assessment. It supp
 | EU 5G toolbox                                               | Supplier risk measures                                                                                                                                                                                     | Comparable records across vendors                                                        | Supplier risk profiles                |
 | Cyber Resilience Act                                        | Security of products with digital elements, with an SBOM                                                                                                                                                   | The CBOM beside the SBOM the act already asks for                                        | Conformity assessment                 |
 
+#### 11.1 The ATIS 3GPP-5G CBOM Profile
+
+ATIS, the Alliance for Telecommunications Industry Solutions, publishes the [3GPP-5G CBOM Profile, version 1.0.0](https://github.com/atisorg/Telecom-CBOM-Profiles/tree/main/profiles/3gpp-5g/1.0.0), through its Quantum-Safe Communications and Infrastructure Initiative (QSCII). The profile is written for CycloneDX 1.7. It defines a property taxonomy, `atis:telecom5g`, and uses 3GPP TR 33.938 V19.2.0 as its cryptographic inventory baseline.
+
+The ATIS profile sets out how to write a 5G CBOM. It names network functions and reference points, places them in CycloneDX, and states how each protocol or function in TR 33.938 is represented. It does not require any cryptographic fact to be present. In the terms of Publication 2, it is a modelling convention, not a disclosure profile. It agrees with Release 1 that a judgement stays out of the CBOM: version 1.0.0 removed its earlier PQC risk level because no assessment method stood behind it.
+
+The two pieces of work fit together. An ATIS binding is a CycloneDX service that represents one reference point, and the dependency graph records the protocols beneath it. Publication 3 (14.3) places an interface in the same way. One record can therefore carry the ATIS binding properties and the baseline attributes on the same service, and a tool can evaluate it against both. Annex B maps the ATIS terms to the methodology terms.
+
+Three differences need to be agreed before such a record is easy to write:
+
+-   **Reference point names.** ATIS writes `N32-c` and names each service-based interface by its service, such as `Nausf_UEAuthentication`. The network function profile (8.1) writes `n32-c` and uses `sbi`, qualified by a service name such as `nudm`. One shared list of names would serve both.
+
+-   **Lifecycle stages.** ATIS has two scopes, vendor and deployed. A deployed ATIS CBOM can hold configured values and observed values in one document. Release 1 keeps each stage in its own record and joins the records.
+
+-   **The implementing library.** The baseline requires the library that implements each interface (`interface-disclosure#I9`). The ATIS profile has no property for it.
+
 ### 12. Positions and open work
 
 #### 12.1 Release 1 positions this document starts from
@@ -295,6 +311,8 @@ A first set of rows. Post-quantum status as of December 2026.
 
 ### B. Telecom terms and methodology terms
 
+Rows that start with ATIS give the nearest methodology term for a term in the ATIS 3GPP-5G CBOM Profile (11.1).
+
 | Telecom term                         | Methodology term                                    | Note                                                                                                              |
 |-----------------------|-----------------------------|-----------------------------------------------|
 | Network function                     | Subject of a product record                         | One record per release                                                                                            |
@@ -304,6 +322,10 @@ A first set of rows. Post-quantum status as of December 2026.
 | Service                              | An entry in `services`    | Named as the operator's service model names it                                                                    |
 | Network slice                        | None yet                                            | To decide: a service, or a coverage statement                                                                     |
 | Telco cloud, NFVI                    | Subject of a deployment record of a platform product, or of a provider's service record for a managed telco cloud | Cited by the deployment record                                                                                    |
+| ATIS binding                         | Interface                                           | A CycloneDX service that names one reference point in `atis:telecom5g:binding`. The network function profile names the reference point in `referencePoint` (8.1) |
+| ATIS vendor CBOM                     | Product record, stage `implemented`                 | `atis:telecom5g:cbom.scope` is `vendor`. The ATIS `crypto.supported*` values correspond to the attributes with the `Supported` suffix |
+| ATIS deployed CBOM                   | Deployment record, stage `configured` or `observed` | `atis:telecom5g:cbom.scope` is `deployed`. ATIS can combine both stages in one document; Release 1 keeps them in separate records |
+| ATIS effective value                 | A value at the `observed` stage                     | The nearest match. ATIS also counts a value as effective when it is enforced, without an observation |
 
 ### C. Mapping from the telecom paper
 
