@@ -232,8 +232,15 @@ Two options were considered: a profile that accepts only `passive-sensor` and `i
 | GOOSE and SV with IEC 62351-6   | That the messages carry a MAC, and the key identifier                                  | The key, and where it came from                        |
 | GOOSE and SV without protection | That they carry no cryptography                                                        | —                                                      |
 | GDOI key distribution           | The IKE exchange and the proposals offered                                             | The group keys                                         |
+| Modbus/TCP                      | That it carries no cryptography; function codes and unit identifiers. The MBAP protocol identifier is 0 for every Modbus message | A protocol version, because none is on the wire |
+| DNP3 without Secure Authentication | That it carries no cryptography; the data link, transport and application headers | A protocol version, because none is on the wire |
+| IEC 60870-5-104 without IEC 62351-3 | That it carries no cryptography; APCI frame types and ASDUs                        | A protocol version, because none is on the wire |
+| OPC UA, security policy None    | That the session is unprotected; the UACP `ProtocolVersion` in Hello and Acknowledge (0 in current releases) | —                                  |
+| OPC UA, Basic256Sha256 (SignAndEncrypt) | The UACP `ProtocolVersion`; in OpenSecureChannel, the `SecurityPolicyUri`, the sender's certificate and the thumbprint of the receiver's certificate | The `MessageSecurityMode` and everything after OpenSecureChannel, which are encrypted |
 
 A passively observed TLS 1.3 interface therefore has `authentication` stated as `unknown`. Its record fails the baseline's I5 and conforms to the entry profile, like the Keycloak record that was observed through `pg_stat_ssl` alone. The asset owner pairs it with a configured record read by inspection, and the readiness-gap policy reads both.
+
+Where a protocol carries no version on the wire, an observed record states `protocolVersion` as `unknown`. The configured record states the edition of the standard that the device implements, for example IEC 60870-5-104:2006.
 
 9. Policies in OT
 -----------------

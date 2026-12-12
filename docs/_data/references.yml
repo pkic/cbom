@@ -584,6 +584,30 @@ references:
       presumption of conformity. Part 2 [E5] covers SBOMs and Part 3 covers vulnerability
       reports and notifications.
 
+  - id: E15
+    doc: ECCG ACM v3.0
+    title: Agreed Cryptographic Mechanisms, version 3.0
+    org: European Cybersecurity Certification Group (ECCG), Sub-group on Cryptography; published by ENISA
+    date: 2026-12-03
+    category: policy
+    jurisdiction: eu
+    status: current
+    url: https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography_en
+    tags: [eucc, certification, algorithms, pqc]
+    notes: >-
+      The list of cryptographic mechanisms agreed for certification under the EUCC scheme
+      (Implementing Regulation (EU) 2024/482). It replaces ACM version 2 (May 2025), and a list
+      of deprecated mechanisms was published with it. Every mechanism is R (recommended), A
+      (admissible) or A[YYYY] (agreed until 31 December of that year). Classical asymmetric
+      primitives, AES-128 and SHA-256 are now A, and by Note 1 any construction built on them is
+      A too. ML-KEM is R but must be combined with a classical mechanism (Note 62). ML-DSA is R
+      and should be hybridised (Note 52). LMS/HSS and XMSS are R, and hybridisation is optional
+      for them. The protocol tables cover TLS only. The verdicts depend on facts a CBOM carries:
+      the algorithm with its parameter set, the hybrid combination and the protocol suite. Its
+      hybrid requirement and its acceptance of HSS differ from CNSA 2.0 [U13], so the same CBOM
+      can receive different verdicts under the two. It is not an inventory mandate and names no
+      CBOM format.
+
   # ------------------------------------------------------------ policy — US
   - id: U1
     doc: EO 14306
@@ -811,6 +835,27 @@ references:
       Updated and replaced by the 2026 minimum elements [X1]. Retained because procurement
       language and existing tooling still cite it by name.
 
+  - id: U18
+    doc: NSA CSA PP-26-4956 (Ver 1.0)
+    title: Immediate Actions to Push Toward Post-Quantum
+    org: NSA
+    date: 2026-12
+    category: policy
+    jurisdiction: us
+    status: current
+    url: https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF
+    tags: [inventory, pqc, nss]
+    notes: >-
+      Cybersecurity Advisory for the owners, operators and vendors of national security systems.
+      It sets six interim actions in line with Executive Order 14412 [U14]. Action 1 is an
+      inventory: enumerate the systems that use TLS, IPsec, SSH, PKI and certificates, code
+      signing, Wi-Fi and identity credentials, record the algorithms each uses for key
+      establishment, signatures and certificates, and produce a simple list of products
+      (make, model and patch level), owners, and where the algorithms are used. It names no CBOM
+      and no format. Action 6 adds live detection of remaining weak cryptography in traffic, to
+      verify remediation. The appendix restates the CNSA 2.0 and CNSA 1.0 tables [U13] and cites
+      the CNSA 2.0 FAQ of October 2026 (version 2.2).
+
   # -------------------------------------------------- policy — Asia-Pacific
   - id: A1
     doc: CERT-In Technical Guidelines v2.0
@@ -952,6 +997,30 @@ references:
       means supporting all widely used formats rather than mandating one — both positions
       the profile methodology depends on. Updates and replaces the 2021 NTIA minimum
       elements [U17].
+
+  - id: X2
+    doc: ASD/CISA/NSA vendor questions (2026)
+    title: >-
+      Post-quantum questions to ask your vendors: Evaluating third-party readiness for
+      post-quantum cryptography
+    org: ASD's ACSC, with CISA and NSA
+    date: 2026-11
+    category: policy
+    jurisdiction: global
+    status: current
+    url: https://media.defense.gov/2026/Nov/04/2004022835/-1/-1/0/POST_QUANTUM_QUESTIONS_TO_ASK_YOUR_VENDORS.PDF
+    tags: [inventory, cbom, procurement, pqc]
+    notes: >-
+      31 questions for procurement, contract renewal and vendor assurance, grouped by the phases
+      of ASD's LATICE framework [A5]. The first asks whether the vendor maintains a current
+      inventory of cryptographic dependencies, such as a CBOM or an equivalent artefact, listing
+      algorithms, protocols, libraries, parameters and configurations, including third-party and
+      embedded components. A footnote describes a CBOM as an extension of an SBOM beyond CISA's
+      2026 minimum elements [X1]. It names no CBOM format. It lists operational technology among
+      the environments that constrain transition, and asks about firmware authenticity, PQ/T
+      hybrid modes with a plan to move to PQC-only, and readiness before the end of 2030. ASD
+      published an earlier edition in July 2026; this edition is joint with CISA and NSA, and a
+      quick-reference list was published with it. Licensed CC BY 4.0.
 
   # --------------------------------------------------------- policy — other
   - id: N1
