@@ -322,8 +322,13 @@ for t in tools:
     in_vocab(label, t, "licensing", "tool_licensing", False)
     in_vocab(label, t, "status", "tool_status", False)
 
-    if t.get("methods") and "generate" not in (t.get("functions") or []):
-        bad(label, "has methods: but its functions do not include generate")
+    if t.get("methods") and not {"generate", "publish"} & set(t.get("functions") or []):
+        bad(label, "has methods: but its functions include neither generate nor publish")
+    for field in ("dataLicense", "coverage"):
+        if t.get(field) and "publish" not in (t.get("functions") or []):
+            bad(label, "has %s: but its functions do not include publish" % field)
+    if t.get("dataLicense") and not re.match(r"^[A-Za-z0-9.+-]+$", str(t["dataLicense"])):
+        bad(label, "dataLicense %r is not an SPDX licence id" % t["dataLicense"])
 
     for link in ("url", "evidence"):
         if t.get(link) and not re.match(r"^https?://", str(t[link])):

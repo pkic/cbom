@@ -17,12 +17,17 @@
 #   licensing    (required) open-source | commercial | freemium (labels in _config.yml)
 #   license      (optional) SPDX licence id, expected when licensing is open-source
 #   functions    (required) list, from: generate | consume | validate | convert | analyse |
-#                visualise | store
+#                visualise | store | publish. publish means the entry is a public collection
+#                of CBOMs for other people's software, such as one CBOM per package release.
 #   methods      (optional) how a generator finds cryptography, from: source-code | binary |
 #                container | filesystem | network | runtime | configuration | cloud | keystore.
-#                Only on a tool whose functions include generate.
+#                Only on an entry whose functions include generate or publish; for publish it
+#                says how the published CBOMs were made.
 #   formats      (optional) list of BOM formats and versions the source states, e.g.
 #                "CycloneDX 1.6". Leave out rather than guess.
+#   dataLicense  (optional) SPDX licence id of the published CBOMs. Only with publish.
+#   coverage     (optional) what the published CBOMs cover, e.g. package ecosystems. Only with
+#                publish.
 #   status       (required) active | archived | unknown
 #   summary      (optional) one or two neutral sentences on what it does with a CBOM
 #   evidence     (required) URL where the maintainer states CBOM support
@@ -31,7 +36,7 @@
 #   tags         (optional) list of free-text tags
 
 meta:
-  updated: 2026-11-13
+  updated: 2026-12-12
 
 tools:
 
@@ -439,6 +444,64 @@ tools:
       README does not name the CBOM format.
     evidence: https://github.com/quantakrypto/pqc-tools
     checked: 2026-09-13
+
+  - id: trivy
+    name: Trivy
+    maintainer: Aqua Security
+    url: https://github.com/aquasecurity/trivy
+    licensing: open-source
+    license: Apache-2.0
+    functions: [generate]
+    methods: [container, keystore]
+    status: active
+    summary: >-
+      A security scanner that, with `--scanners crypto`, reports the certificates, keys and
+      algorithms it finds in a container image as a CBOM inside its CycloneDX report. The
+      maintainer marks the feature as experimental, and it works for `trivy image` only.
+    evidence: https://trivy.dev/docs/latest/guide/scanner/crypto/
+    checked: 2026-12-12
+    tags: [experimental]
+
+  - id: opencbom
+    name: opencbom
+    maintainer: opencbom (independent open-source project)
+    url: https://github.com/opencbom/opencbom
+    licensing: open-source
+    license: Apache-2.0
+    functions: [publish, generate, store]
+    methods: [source-code]
+    formats: [CycloneDX 1.6]
+    dataLicense: CC-BY-4.0
+    coverage: npm, PyPI, Maven, Go, crates.io and NuGet packages
+    status: active
+    summary: >-
+      Scans the source of each release of widely used open-source packages once and publishes a
+      CBOM per package version, with the scanner, its version and the scan date. A command-line
+      tool (`npx opencbom`) looks up a project's dependencies in the collection. The maintainer
+      states that a finding means the code is in the package, not that an application calls it.
+    evidence: https://github.com/opencbom/opencbom#readme
+    checked: 2026-12-12
+
+  - id: open-crypto-index
+    name: Open Crypto Index
+    maintainer: Cogniveo
+    url: https://github.com/cogniveo/open-crypto-index
+    licensing: open-source
+    license: Apache-2.0
+    functions: [publish]
+    methods: [source-code]
+    formats: [CycloneDX 1.7]
+    dataLicense: CC-BY-4.0
+    coverage: widely used open-source packages, each pinned at one release
+    status: active
+    summary: >-
+      Publishes a CBOM for each package at a pinned commit, with every finding linked to the
+      source lines it rests on. Language models read the source and write the entries, and a
+      published checker confirms that every quoted line exists. The program that writes the
+      entries is run by Cogniveo and is not published. The licence above covers the published
+      utilities; the CBOMs are under the CBOM licence.
+    evidence: https://github.com/cogniveo/open-crypto-index#readme
+    checked: 2026-12-12
 
   # ------------------------------------------------------ commercial, freemium
   - id: aqtive-guard
