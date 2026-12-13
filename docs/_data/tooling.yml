@@ -503,6 +503,30 @@ tools:
     evidence: https://github.com/cogniveo/open-crypto-index#readme
     checked: 2026-12-12
 
+  - id: pqc-tls-benchmark-dataset
+    name: PQC TLS key-exchange regression dataset
+    maintainer: securagen.ai
+    url: https://github.com/securagenai/pqc-tls-benchmark-dataset
+    licensing: open-source
+    license: Apache-2.0
+    functions: [publish, analyse]
+    methods: [network]
+    formats: [CycloneDX 1.6, CycloneDX 1.7]
+    dataLicense: CC-BY-4.0
+    coverage: >-
+      16 laboratory TLS endpoints using the three hybrid ML-KEM groups and pure ML-KEM-768
+      and ML-KEM-1024
+    status: active
+    summary: >-
+      Publishes reference CBOMs for laboratory TLS endpoints, not for products: the ground truth
+      that a TLS scanner's output can be compared with. The CBOMs are built from recorded
+      handshakes, and the published make targets reproduce them. An offline self-check compares
+      the TLS observations in a supplied CBOM with that ground truth. The maintainer also develops
+      a commercial product that imports CBOMs; this entry covers only the public dataset and its
+      tooling.
+    evidence: https://github.com/securagenai/pqc-tls-benchmark-dataset/blob/main/docs/v2_selfcheck.md
+    checked: 2026-12-13
+
   # ------------------------------------------------------ commercial, freemium
   - id: aqtive-guard
     name: AQtive Guard
