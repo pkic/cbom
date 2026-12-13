@@ -81,9 +81,9 @@ nav: versioning
     <thead><tr><th>CycloneDX 1.7</th><th>CycloneDX 2.0</th></tr></thead>
     <tbody>
       <tr><td><code>bomFormat</code></td><td><code>specFormat</code></td></tr>
-      <tr><td><code>metadata.component</code></td><td><code>inventories[0].subject</code></td></tr>
-      <tr><td><code>components[]</code>, <code>services[]</code></td><td><code>inventories[0].components[]</code>, a service having <code>type: "service"</code></td></tr>
-      <tr><td><code>purl</code> on a component</td><td><code>identifiers[]</code>, each asserted by a declared party</td></tr>
+      <tr><td><code>metadata.component</code></td><td><code>inventories[0].subject</code>; a document without one is refused (2.0 requires the subject)</td></tr>
+      <tr><td><code>components[]</code>, <code>services[]</code></td><td><code>inventories[0].components[]</code>, a service having <code>type: "service"</code>; nested ones become nested components</td></tr>
+      <tr><td><code>purl</code>, <code>cpe</code>, <code>swid</code>, <code>swhid</code>, <code>omniborId</code> on a component</td><td><code>identifiers[]</code>, each asserted by a declared party</td></tr>
       <tr><td><code>supplier</code>, <code>manufacturer</code> on a component</td><td><code>parties[]</code>, each with a role</td></tr>
       <tr><td><code>cryptoRefArray</code>, <code>algorithmRef</code> and the certificate references</td><td><code>relatedCryptographicAssets[]</code></td></tr>
       <tr><td><code>author</code>, <code>authors</code>, <code>publisher</code> on a component</td><td><code>parties[]</code> with role <code>author</code> (a person) or <code>publisher</code></td></tr>

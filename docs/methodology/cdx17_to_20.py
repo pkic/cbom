@@ -7,10 +7,12 @@ will need revisiting when 2.0 is released.
 
   1.x                                         2.0
   bomFormat                                   specFormat
-  metadata.component                          inventories[0].subject
+  metadata.component                          inventories[0].subject (a document
+                                              without one is refused: 2.0 requires it)
   components[], services[]                    inventories[0].components[]
-                                              (a service becomes type 'service')
-  purl                                        identifiers[] asserted by a party
+                                              (a service becomes type 'service'); nested
+                                              components and services, nested components
+  purl, cpe, swid, swhid, omniborId           identifiers[] asserted by a party
   supplier / manufacturer on a component      parties[] with a role
   authors, author, publisher on a component   parties[] with role author (a person) or
                                               publisher
@@ -76,6 +78,14 @@ def party(ref, role, entity):
     return p
 
 
+def every(items):
+    """Every component and service of a 1.x list, nested ones included."""
+    for c in items or []:
+        yield c
+        yield from every(c.get("components"))
+        yield from every(c.get("services"))
+
+
 def related(refs, comps, default="algorithm"):
     out = []
     for r in refs:
@@ -90,8 +100,12 @@ def convert_component(c, comps, asserter, is_service=False):
     c = copy.deepcopy(c)
     if is_service:
         c["type"] = "service"
-        for k in ("data", "authenticated", "x-trust-boundary", "trustZone", "provider", "services"):
+        for k in ("data", "authenticated", "x-trust-boundary", "trustZone", "provider"):
             c.pop(k, None)
+    nested = [convert_component(x, comps, asserter) for x in c.pop("components", None) or []]
+    nested += [convert_component(s, comps, asserter, is_service=True) for s in c.pop("services", None) or []]
+    if nested:
+        c["components"] = nested
     parties = []
     for role in ("supplier", "manufacturer"):
         ent = c.pop(role, None)
@@ -127,9 +141,13 @@ def convert_component(c, comps, asserter, is_service=False):
             c.pop("evidence")
     props = c.get("properties", [])
     idents = []
-    purl = c.pop("purl", None)
-    if purl:
-        idents.append({"scheme": "purl", "value": purl})
+    for key, scheme in (("purl", "purl"), ("cpe", "cpe"), ("swhid", "swhid"), ("omniborId", "omniborid")):
+        values = c.pop(key, None) or []
+        for v in values if isinstance(values, list) else [values]:
+            idents.append({"scheme": scheme, "value": v})
+    swid = c.pop("swid", None)
+    if swid and swid.get("tagId"):
+        idents.append({"scheme": "swid", "value": swid["tagId"]})
     tag = [p for p in props if p["name"] == P + "subjectIdentifier"]
     if tag:
         idents.append({"scheme": {"name": "tag-uri", "description": "A tag URI (RFC 4151)."},
@@ -199,8 +217,9 @@ def convert(bom):
         return copy.deepcopy(bom)
     src = copy.deepcopy(bom)
     md = src.get("metadata", {})
-    comps = {c.get("bom-ref"): c for c in src.get("components", [])}
-    subject = md.pop("component", {"type": "application", "name": "unnamed"})
+    comps = {c.get("bom-ref"): c for c in every(src.get("components", []) + src.get("services", []))}
+    # A document without metadata.component gets a subject without type and name.
+    subject = md.pop("component", None) or {}
     asserter = ASSERTER_REF
 
     out = {"specFormat": "CycloneDX", "specVersion": "2.0"}
@@ -247,8 +266,14 @@ def main(argv):
         print(__doc__)
         return 2
     bom = json.load(open(argv[1], encoding="utf-8"))
+    out = convert(bom)
+    subject = out.get("inventories", [{}])[0].get("subject", {})
+    if not (subject.get("type") and subject.get("name")):
+        print("%s names no subject (metadata.component); CycloneDX 2.0 requires the subject's type and "
+              "name. Add metadata.component and convert again." % argv[1], file=sys.stderr)
+        return 1
     with open(argv[2], "w", encoding="utf-8") as fh:
-        json.dump(convert(bom), fh, indent=2, ensure_ascii=False)
+        json.dump(out, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     return 0
 

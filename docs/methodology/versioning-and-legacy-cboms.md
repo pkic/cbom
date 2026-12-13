@@ -136,9 +136,9 @@ Its docstring lists every conversion. The main ones are:
 | CycloneDX 1.x | CycloneDX 2.0 |
 |---|---|
 | `bomFormat` | `specFormat` |
-| `metadata.component` | `inventories[0].subject` |
-| `components[]`, `services[]` | `inventories[0].components[]` (a service becomes type `service`) |
-| `purl` | `identifiers[]` asserted by a party |
+| `metadata.component` | `inventories[0].subject`; a document without one is refused (2.0 requires the subject) |
+| `components[]`, `services[]` | `inventories[0].components[]` (a service becomes type `service`); nested ones become nested components |
+| `purl`, `cpe`, `swid`, `swhid`, `omniborId` | `identifiers[]` asserted by a party |
 | `supplier`, `manufacturer` on a component | `parties[]` with a role |
 | `cryptoRefArray`, `algorithmRef`, `signatureAlgorithmRef`, `subjectPublicKeyRef` | `relatedCryptographicAssets` |
 | `securedBy.algorithmRef` (string) | `securedBy.algorithmRef` (array) |

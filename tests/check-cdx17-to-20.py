@@ -8,14 +8,26 @@ carry 1.x constructs the profile examples do not use, as a scanner writes them:
 
   legacy/cbom-keycloak-scanner-output   protocolProperties.type 'other', which
                                         2.0 does not list (the type is optional)
-  cdx17/cdxgen-ssh2-1.7                 authors and publisher on a component, and
-                                        evidence.identity keyed by 'field'
+  cdx17/cdxgen-ssh2-1.7                 authors and publisher on a component,
+                                        evidence.identity keyed by 'field', and no
+                                        metadata.component
 
-Skips, as check-cyclonedx.py does, when jsonschema 4.18 or later is not installed.
+A document without metadata.component must be refused (2.0 requires the subject);
+it is converted again with a subject added. Small documents built here check the
+mappings one by one:
+
+  no-subject              no placeholder subject; the command line refuses
+  identifiers             cpe, swid, swhid and omniborId become identifiers
+  nested                  nested components and services are converted
+
+Skips the schema step, as check-cyclonedx.py does, when jsonschema 4.18 or later
+is not installed.
 
 Usage:  python3 tests/check-cdx17-to-20.py
-Exit:   0 every output valid (or skipped), 1 otherwise
+Exit:   0 every check passed (schema step possibly skipped), 1 otherwise
 """
+import copy
+import json
 import os
 import subprocess
 import sys
@@ -24,20 +36,106 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 M = os.path.join(ROOT, "docs", "methodology")
 DIRS = [os.path.join(M, "examples", "legacy"), os.path.join(ROOT, "tests", "fixtures", "cdx17")]
+sys.path.insert(0, M)
+import cdx17_to_20  # noqa: E402
+
+bad = 0
+
+
+def check(name, ok, detail=""):
+    global bad
+    print("  %s  %s%s" % ("ok  " if ok else "FAIL", name, "" if ok else ": " + detail))
+    bad += not ok
+
+
+def run(path, out):
+    return subprocess.run([sys.executable, os.path.join(M, "cdx17_to_20.py"), path, out],
+                          capture_output=True, text=True)
+
+
+def doc(metadata, components=(), services=()):
+    d = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1, "metadata": metadata,
+         "components": list(components)}
+    if services:
+        d["services"] = list(services)
+    return d
+
+
+def subject_of(out):
+    return out["inventories"][0]["subject"]
+
+
+SUBJECT = {"type": "application", "bom-ref": "app", "name": "app", "version": "1"}
+TOOL = {"type": "application", "bom-ref": "tool:scan", "name": "scanner", "version": "2.1"}
 
 inputs = sorted(os.path.join(d, f) for d in DIRS for f in os.listdir(d) if f.endswith(".json"))
-bad = 0
 with tempfile.TemporaryDirectory() as tmp:
     outs = []
     for path in inputs:
         out = os.path.join(tmp, os.path.basename(path))
-        r = subprocess.run([sys.executable, os.path.join(M, "cdx17_to_20.py"), path, out],
-                           capture_output=True, text=True)
+        src = json.load(open(path, encoding="utf-8"))
+        if not src.get("metadata", {}).get("component"):
+            r = run(path, out)
+            check("%s has no metadata.component and is refused" % os.path.basename(path),
+                  r.returncode == 1 and "metadata.component" in r.stderr and not os.path.exists(out),
+                  "exit %d, %s" % (r.returncode, r.stderr.strip()[-200:]))
+            src["metadata"]["component"] = copy.deepcopy(SUBJECT)
+            path = os.path.join(tmp, "with-subject-" + os.path.basename(path))
+            json.dump(src, open(path, "w"))
+            out = os.path.join(tmp, "out-" + os.path.basename(path))
+        r = run(path, out)
         if r.returncode != 0:
-            print("  FAIL  %s does not convert: %s" % (os.path.relpath(path, ROOT), r.stderr.strip()[-300:]))
-            bad += 1
+            check("%s converts" % os.path.basename(path), False, r.stderr.strip()[-300:])
         else:
             outs.append(out)
+
+    built = {}
+    # no-subject
+    o = cdx17_to_20.convert(doc({"tools": {"components": [TOOL]}}))
+    check("no-subject: convert() writes no type or name for a subject the document does not give",
+          "type" not in subject_of(o) and "name" not in subject_of(o), json.dumps(subject_of(o)))
+
+    # identifiers
+    comp = {"type": "library", "bom-ref": "lib", "name": "lib", "purl": "pkg:generic/lib@1",
+            "cpe": "cpe:2.3:a:x:lib:1:*:*:*:*:*:*:*", "swid": {"tagId": "x.lib.1", "name": "lib"},
+            "swhid": ["swh:1:cnt:94a9ed024d3859793618152ea559a168bbcbb5e2"],
+            "omniborId": ["gitoid:blob:sha1:261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"]}
+    o = cdx17_to_20.convert(doc({"component": dict(SUBJECT, cpe="cpe:2.3:a:x:app:1:*:*:*:*:*:*:*")}, [comp]))
+    lib = o["inventories"][0]["components"][0]
+    schemes = [i["scheme"] for i in (lib.get("identifiers") or [{}])[0].get("identities", [])]
+    check("identifiers: purl, cpe, swhid, omniborId and swid become identifiers",
+          sorted(schemes) == ["cpe", "omniborid", "purl", "swhid", "swid"], json.dumps(lib.get("identifiers")))
+    check("identifiers: no 1.x identity key is left on any element",
+          not any(k in el for el in (lib, subject_of(o)) for k in ("cpe", "swid", "swhid", "omniborId", "purl")))
+    sid = (subject_of(o).get("identifiers") or [{}])[0]
+    check("identifiers: the subject's cpe is asserted by the author party",
+          sid.get("party") == cdx17_to_20.ASSERTER_REF
+          and sid.get("identities") == [{"scheme": "cpe", "value": "cpe:2.3:a:x:app:1:*:*:*:*:*:*:*"}],
+          json.dumps(sid))
+    built["identifiers"] = o
+
+    # nested
+    inner = {"type": "library", "bom-ref": "inner", "name": "inner", "purl": "pkg:generic/inner@1",
+             "supplier": {"name": "Inner Ltd"}}
+    outer = {"type": "library", "bom-ref": "outer", "name": "outer", "components": [inner]}
+    svc = {"bom-ref": "svc", "name": "api", "trustZone": "dmz",
+           "services": [{"bom-ref": "svc-inner", "name": "inner api", "authenticated": True}]}
+    o = cdx17_to_20.convert(doc({"component": SUBJECT}, [outer], [svc]))
+    entries = o["inventories"][0]["components"]
+    nested = (entries[0].get("components") or [{}])[0]
+    check("nested: a nested component is converted (identifiers, parties)",
+          "purl" not in nested and "supplier" not in nested and bool(nested.get("identifiers"))
+          and bool(nested.get("parties")), json.dumps(nested))
+    nsvc = (entries[1].get("components") or [{}])[0]
+    check("nested: a nested service is kept, as a nested component of type service",
+          nsvc.get("bom-ref") == "svc-inner" and nsvc.get("type") == "service" and "authenticated" not in nsvc
+          and "services" not in entries[1], json.dumps(entries[1]))
+    built["nested"] = o
+
+    for name, o in built.items():
+        path = os.path.join(tmp, "built-%s.json" % name)
+        json.dump(o, open(path, "w"), indent=2)
+        outs.append(path)
     if outs:
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tests", "check-cyclonedx.py")] + outs,
                            capture_output=True, text=True)
