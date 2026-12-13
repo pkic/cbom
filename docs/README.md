@@ -147,6 +147,7 @@ twenty files and was done with a script each time. That is why the include exist
 | `model.html` | The cryptographic relationship model |
 | `objects.html` | The objects the methodology defines, who creates each one and how it is identified |
 | `profile.html` | The profile: rules, dual use, conformance |
+| `randomness.html` | Randomness and entropy: a run-time dependency, not a cryptographic purpose |
 | `conformance.html` | What conformance means, and what a verdict does not assert |
 | `maturity.html` | Profile maturity: a family of profiles ordered by depth, and the entry profile |
 | `confidentiality.html` | Public and restricted variants of a CBOM, and how withholding is marked |

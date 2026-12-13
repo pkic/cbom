@@ -13,8 +13,9 @@ Usage: python3 tests/check-publication-links.py [--online]
 """
 import glob, os, re, sys, urllib.error, urllib.parse, urllib.request
 
-# Hosts that answer every automated request with 403 Forbidden, although the
-# page exists and opens in a browser. A 403 from one of these hosts is reported
+# Hosts that refuse automated requests, although the page exists and opens in
+# a browser. They answer 403 Forbidden or, as nato.int has done since December
+# 2026, 406 Not Acceptable. Either status from one of these hosts is reported
 # as a note to check by hand, not as a failure. Any other error from them, and
 # any error from any other host, still fails. Add a host only after opening
 # the link in a browser.
@@ -22,6 +23,15 @@ BOT_BLOCKING_HOSTS = {
     "media.defense.gov",      # NSA and DoD publications
     "dodcio.defense.gov",     # US Department of War CIO library
     "dowcio.war.gov",         # US Department of War CIO library
+    "nato.int",               # NATO official texts
+    "www.nato.int",
+}
+BOT_BLOCKING_STATUSES = {403, 406}
+
+# Sent with every request. Without an Accept header some servers answer 406.
+HEADERS = {
+    "User-Agent": "pkic-cbom-link-check",
+    "Accept": "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8",
 }
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -56,13 +66,13 @@ for path in sorted(glob.glob(os.path.join(SRC, "*.md"))):
 if "--online" in sys.argv:
     for url in sorted(external):
         try:
-            req = urllib.request.Request(url, method="GET", headers={"User-Agent": "pkic-cbom-link-check"})
+            req = urllib.request.Request(url, method="GET", headers=HEADERS)
             with urllib.request.urlopen(req, timeout=30) as r:
                 if r.status >= 400:
                     failures.append(f"{url}: HTTP {r.status}")
         except urllib.error.HTTPError as e:
-            if e.code == 403 and urllib.parse.urlparse(url).hostname in BOT_BLOCKING_HOSTS:
-                notes.append(f"{url}: HTTP 403 from a host that refuses automated requests; check by hand")
+            if e.code in BOT_BLOCKING_STATUSES and urllib.parse.urlparse(url).hostname in BOT_BLOCKING_HOSTS:
+                notes.append(f"{url}: HTTP {e.code} from a host that refuses automated requests; check by hand")
             else:
                 failures.append(f"{url}: {e}")
         except Exception as e:
