@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Integrity checks for the site data files: meetings, presentations, polls and tooling.
+"""Integrity checks for the site data files: meetings, presentations, polls, tooling and FAQ.
 
 Jekyll will happily build a page with a download link to a file that is not
 there, a presentation attached to a meeting that does not exist, or a deck with
@@ -64,7 +64,7 @@ except ImportError:
     sys.exit(0)
 
 
-print("Site data: meetings, presentations, polls and tooling")
+print("Site data: meetings, presentations, polls, tooling and FAQ")
 
 meetings_doc = load("meetings.yml")
 decks_doc = load("presentations.yml")
@@ -349,6 +349,76 @@ for t in tools:
         note("%s is flagged verify: true" % label)
 
 ok("%d tool entr%s checked" % (len(tools), "y" if len(tools) == 1 else "ies"))
+
+# -------------------------------------------------------------------- faq ----
+#
+# docs/_data/faq.yml feeds docs/faq.md. A question with an unknown area never
+# appears on the page; a duplicate id breaks the jump links; a site link to a
+# page that does not exist is a dead link a visitor will find first.
+
+print("\n  FAQ")
+DOCS = os.path.join(ROOT, "docs")
+faq = load("faq.yml") or {}
+faq_areas = [a.get("id") for a in faq.get("areas") or []]
+faq_readers = set((faq.get("readers") or {}).keys())
+faq_qs = faq.get("questions") or []
+
+# An unquoted comma in a flow mapping ({ id: x, label: A, B }) silently
+# turns the rest of the label into a stray key, so the chip shows only "A".
+for ar in faq.get("areas") or []:
+    if set(ar) != {"id", "label"} or not isinstance(ar.get("label"), str):
+        bad("FAQ area %s" % ar.get("id"), "expected exactly id and label, got %s; quote a label that contains a comma" % sorted(ar))
+
+faq_ids = [x.get("id") for x in faq_qs]
+dupes = sorted({i for i in faq_ids if faq_ids.count(i) > 1})
+if dupes or not all(isinstance(i, str) and SLUG.match(i) for i in faq_ids):
+    bad("FAQ ids", "duplicate or malformed ids: %s" % (dupes or [i for i in faq_ids if not (isinstance(i, str) and SLUG.match(i))]))
+else:
+    ok("%d FAQ ids are unique slugs" % len(faq_ids))
+
+
+def site_page_exists(url):
+    path = url.split("#")[0].split("?")[0].lstrip("/")
+    if path == "":
+        return os.path.exists(os.path.join(DOCS, "index.md"))
+    full = os.path.join(DOCS, path)
+    if os.path.isfile(full):
+        return True
+    if path.endswith("/"):
+        if os.path.exists(os.path.join(full, "index.html")) or os.path.exists(os.path.join(full, "index.md")):
+            return True
+    # A Markdown page served at a permalink such as /references/.
+    for name in os.listdir(DOCS):
+        if name.endswith(".md"):
+            with open(os.path.join(DOCS, name), encoding="utf-8") as fh:
+                head = fh.read(600)
+            if re.search(r"^permalink:\s*/%s\s*$" % re.escape(path), head, re.M):
+                return True
+    return False
+
+
+faq_problems = 0
+for x in faq_qs:
+    label = "FAQ %s" % x.get("id")
+    for field in ("q", "a", "area"):
+        if not x.get(field):
+            bad(label, "has no %s:" % field); faq_problems += 1
+    if x.get("area") not in faq_areas:
+        bad(label, "area %r is not one of %s" % (x.get("area"), faq_areas)); faq_problems += 1
+    for w in x.get("who") or []:
+        if w not in faq_readers:
+            bad(label, "reader %r is not one of %s" % (w, sorted(faq_readers))); faq_problems += 1
+    for l in x.get("links") or []:
+        url = str(l.get("url", ""))
+        if not l.get("label"):
+            bad(label, "a link has no label"); faq_problems += 1
+        if url.startswith("/"):
+            if not site_page_exists(url):
+                bad(label, "site link %s points to no page under docs/" % url); faq_problems += 1
+        elif not re.match(r"^https?://", url):
+            bad(label, "link %r is neither a site path nor an http(s) URL" % url); faq_problems += 1
+if not faq_problems:
+    ok("%d FAQ questions have a known area, known readers and working site links" % len(faq_qs))
 
 # ----------------------------------------------------------------- report ----
 
