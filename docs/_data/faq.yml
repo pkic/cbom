@@ -1,0 +1,592 @@
+# Frequently asked questions, rendered by docs/faq.md.
+#
+# Each question belongs to exactly one area. The order of `areas` is the order
+# of the filter chips and of the groups on the page; the order of `questions`
+# is the order within each group.
+#
+# Question fields:
+#   id      short slug, unique; it becomes the anchor, so links such as
+#           /faq/#what-is-profile keep working. Do not change an id once
+#           it has been published.
+#   area    one of the area ids below
+#   who     the readers the question is most useful to: author, producer,
+#           consumer (the three readers named in Publication 1). Omit `who`
+#           for a question that every reader may ask.
+#   q       the question, as a reader would ask it
+#   a       the answer, in Markdown. Answer in full sentences, start with the
+#           answer itself, and point to the publication section that holds
+#           the normative text.
+#   links   optional list of { label, url }. A url that starts with "/" is a
+#           page on this site; any other url must start with http(s).
+#
+# tests/check-site-data.py checks ids, areas, readers and site links.
+
+areas:
+  - { id: basics,          label: CBOM basics }
+  - { id: profiles,        label: Profiles and rules }
+  - { id: conformance,     label: Conformance and tools }
+  - { id: formats,         label: Formats and versions }
+  - { id: confidentiality, label: Confidentiality }
+  - { id: pqc,             label: "PQC, policy and vulnerabilities" }
+  - { id: regulation,      label: Regulation and related work }
+  - { id: domains,         label: Use cases and domains }
+  - { id: participation,   label: Release 1 and taking part }
+
+readers:
+  author:   Profile authors
+  producer: CBOM producers
+  consumer: CBOM consumers
+
+questions:
+
+# ------------------------------------------------------------------ basics --
+
+  - id: what-is-cbom
+    area: basics
+    q: What is a CBOM?
+    a: |
+      A Cryptography Bill of Materials (CBOM) is a machine-readable record of the cryptography that one subject uses. The subject can be a product, a deployment, a managed service or an integrated system. A CBOM records which interfaces apply cryptography, which protocols and algorithms each interface uses, which library implements them, and how keys are protected.
+
+      A CBOM is a supply-chain document. The party that knows the facts, such as a vendor or an operator, writes it for a reader who did not build the subject and cannot inspect it.
+    links:
+      - { label: "1 · Introduction", url: /methodology/introduction.html }
+      - { label: "3 · Terms", url: /methodology/terms.html }
+
+  - id: cbom-vs-sbom
+    area: basics
+    who: [producer, consumer]
+    q: How does a CBOM relate to an SBOM?
+    a: |
+      An SBOM lists the software components of a product. A CBOM records the cryptography that those components apply, and where they apply it. The reader needs both, because a CBOM is of limited use if the reader cannot find the software that implements the cryptography.
+
+      The two can be one document or two documents that point to each other. Publication 3, section 15.5, compares four arrangements. For a CBOM generated at build time, it recommends one unified document. For other product CBOMs and for every deployment record, it recommends a CBOM that points to its SBOM, because a cryptographic configuration can change when no software changes.
+    links:
+      - { label: "15 · Governance", url: /methodology/governance.html }
+
+  - id: cbom-vs-inventory
+    area: basics
+    who: [consumer]
+    q: Is a CBOM the same as a cryptographic inventory?
+    a: |
+      No. An organisation's cryptographic inventory covers its whole estate, and the organisation maintains it continuously. A CBOM describes one product, deployment, service or system at one point in time. CBOMs are inputs to the inventory: each one comes from the party that knows the facts about one part of the estate.
+    links:
+      - { label: "4 · Inventory", url: /methodology/inventory.html }
+
+  - id: not-in-cbom
+    area: basics
+    q: What does a CBOM never contain?
+    a: |
+      A CBOM never contains:
+
+      - **Secrets.** Private keys, key material and seeds are outside every profile. A CBOM describes how keys are used and protected, but never the keys themselves.
+      - **Judgements.** Labels such as "quantum-safe", "PQC-ready" or a maturity score are not facts about the product. A separate, versioned policy reaches them.
+      - **Vulnerability status.** Whether a published weakness affects the product is stated in the producer's VEX statements. The CBOM points to where they are published.
+      - **Roadmap dates.** Future capability is recorded as a status and a blocker, not as a promised date.
+    links:
+      - { label: "2 · Scope (Introduction)", url: /methodology/introduction.html }
+      - { label: "10 · Policy evaluation", url: /methodology/policy-evaluation.html }
+
+  - id: why-interfaces
+    area: basics
+    who: [author, producer]
+    q: Why is the methodology organised around interfaces?
+    a: |
+      A reader acts on interfaces. When a weakness is published, the reader needs to know which listeners, connections, management consoles and key stores are affected, so that it can reconfigure, upgrade or isolate them.
+
+      A large product performs thousands of cryptographic operations. A document that lists all of them hides the few facts that a decision depends on. An interface is the point where the product's cryptography meets the outside world, so it is the right unit for a decision.
+    links:
+      - { label: "5 · Model", url: /methodology/model.html }
+
+  - id: lifecycle-stages
+    area: basics
+    q: What are the lifecycle stages, and why do they matter?
+    a: |
+      Every CBOM declares one lifecycle stage, which says where its facts come from:
+
+      - **intended:** the cryptography specified at design time;
+      - **implemented:** the cryptography in the product as built, with defaults as shipped;
+      - **configured:** what a deployed configuration permits;
+      - **observed:** what was seen in use during a stated period.
+
+      The same attribute means something different at each stage. A vendor's record at `implemented` cannot tell an operator what its own configuration permits, and an observed record is only a snapshot.
+    links:
+      - { label: "4 · Lifecycle data", url: /methodology/lifecycle.html }
+
+  - id: record-types
+    area: basics
+    who: [producer, consumer]
+    q: What is the difference between a product, deployment, service and system record?
+    a: |
+      Each kind of record is written by a different party:
+
+      - A **vendor** writes a product record at the `implemented` stage. The product is identified by a Package URL.
+      - An **operator** writes a deployment record for one installation, at `configured` or `observed`.
+      - A **provider** writes a service record for a managed service as it runs it for customers.
+      - An **integrator** writes a system record for one system design, such as a substation automation system built at many sites.
+
+      Deployment, service and system records are identified by a tag URI. They cite the product records they build on by reference and SHA-256 hash, and a reader joins the records without merging them.
+    links:
+      - { label: "5 · Objects", url: /methodology/objects.html }
+
+# ---------------------------------------------------------------- profiles --
+
+  - id: what-is-profile
+    area: profiles
+    q: What is a CBOM profile?
+    a: |
+      A profile is a short list of rules that states which attributes a CBOM must contain to support one stated decision by one stated reader. It is a minimum reporting requirement. It is not a new format and not a schema.
+
+      A profile names its reader, the decision the reader makes, and the actions the reader chooses between. Anyone can then justify or challenge a rule by asking whether it helps the reader choose between those actions.
+    links:
+      - { label: "6 · Profiles and rules", url: /methodology/profile.html }
+
+  - id: why-not-everything
+    area: profiles
+    who: [consumer]
+    q: Why not simply ask suppliers for everything?
+    a: |
+      Asking for everything makes the problem worse. A complete list of a large product's cryptography would contain thousands of entries, and the two or three facts that matter would be lost among them. In practice, no supplier would produce such a document.
+
+      There is also no absolute standard of completeness. You cannot answer "does this document contain everything?". You can answer "does this document contain what this decision needs?", but only once the decision has been written down in a form that a tool can check. A profile is that written form.
+    links:
+      - { label: "1 · Introduction", url: /methodology/introduction.html }
+
+  - id: profile-vs-cdx-profiles
+    area: profiles
+    who: [author, producer]
+    q: Is a PKIC CBOM profile the same as a CycloneDX profile?
+    a: |
+      No. CycloneDX 2.0 has a `profiles` element, which holds reusable data and threat characterisations. A PKIC CBOM profile is a set of rules that a CBOM document is evaluated against. Where the two could be confused, write "PKIC CBOM profile".
+    links:
+      - { label: "3 · Terms", url: /methodology/terms.html }
+
+  - id: which-profile
+    area: profiles
+    who: [consumer]
+    q: Which profile should I ask a supplier for?
+    a: |
+      Start from the decision you need to make:
+
+      - **A first list of what a product exposes:** Interface Enumeration, the entry profile.
+      - **Responding to a published weakness:** Interface Disclosure Baseline.
+      - **Planning a post-quantum migration:** PQC Migration, or PQC Migration Extended if you also need key management and storage.
+      - **Evaluating a product in a tender:** Procurement.
+      - **Describing your own installation:** Deployment Disclosure.
+      - **A managed service:** Service Disclosure, or its restricted variant under an agreement.
+      - **An integrated system design:** System Disclosure, which sector overlays extend.
+      - **A fleet of constrained devices:** IoT Device Estate.
+
+      One CBOM can satisfy several profiles at once, so a supplier can publish one document for several readers.
+    links:
+      - { label: "8 · Depth families", url: /methodology/maturity.html }
+      - { label: "Use cases", url: /use-cases/ }
+
+  - id: depth-branch
+    area: profiles
+    who: [author, consumer]
+    q: What is the difference between a depth and a branch?
+    a: |
+      A **deeper** profile asks for more information about the same decision. For example, the Interface Disclosure Baseline is one depth below Interface Enumeration. A **branch** serves a different decision, which you can recognise by its different objective or orientation. PQC Migration and Procurement are branches of the baseline.
+
+      Only a step in depth means "more of the same". Suppliers on different branches answer different questions, so you cannot rank them against each other.
+    links:
+      - { label: "8 · Depth families", url: /methodology/maturity.html }
+
+  - id: extension
+    area: profiles
+    who: [author]
+    q: Can I build my own profile on top of an existing one?
+    a: |
+      Yes. A profile can declare that it extends a base profile. It then inherits every rule of the base and states only what it adds or tightens.
+
+      Extension is monotonic: a derived profile may add rules and tighten them, but it may never relax them. The evaluator refuses a relaxation. As a result, a document that conforms to your profile also conforms to its base, and producers who already meet the base only have to supply the difference.
+    links:
+      - { label: "6 · Profiles and rules", url: /methodology/profile.html }
+
+  - id: write-profile
+    area: profiles
+    who: [author]
+    q: How do I write a profile for my sector?
+    a: |
+      Follow the five stages in Publication 3, chapter 13, in order:
+
+      1. **Scope:** name the reader and the decision, the subject and its boundary, and whether you extend an existing profile.
+      2. **Content:** list the questions, the attributes that answer them, and which of them are judgements that belong in a policy instead.
+      3. **Rules:** set the levels and the disclosure treatment, add structural rules, and record exclusions.
+      4. **Realisation:** map to the format, state the accepted format versions, and record decisions.
+      5. **Proof:** write examples that pass and fail, and run them through the evaluator.
+
+      The most common mistake is to choose attributes before the scope is set.
+    links:
+      - { label: "13 · Writing a profile", url: /methodology/method.html }
+      - { label: "Use case template", url: /use-cases/template.html }
+
+  - id: disclosure-states
+    area: profiles
+    q: What happens when a producer does not know a value, or will not publish it?
+    a: |
+      Every attribute is in one of four disclosure states, and each has a different effect on a MUST rule:
+
+      - **value:** the producer publishes the value. The rule passes if the value is valid.
+      - **withheld:** the producer has the information but declines to publish it. The rule passes only if the profile makes it withholdable.
+      - **unknown:** the producer does not have the information. The rule fails, and the report lists it separately.
+      - **undeclared:** nothing was supplied. The rule fails.
+
+      The distinction matters because the reader acts differently in each case. For example, a buyer can negotiate access to a withheld value, but it can only guess at the reason for an undeclared one.
+    links:
+      - { label: "6 · Profiles and rules", url: /methodology/profile.html }
+      - { label: "3 · Terms", url: /methodology/terms.html }
+
+  - id: literal-values
+    area: profiles
+    who: [producer]
+    q: What do the values none, deployment-defined and peer-defined mean?
+    a: |
+      These are literal values that a producer can give in place of an algorithm:
+
+      - `none` means that no algorithm performs this function.
+      - `deployment-defined` means that the operator chooses the algorithm.
+      - `peer-defined` means that the other endpoint decides.
+
+      The last two are accepted only in a product record at the `implemented` stage. In a deployment record, the operator knows the value and must state it.
+    links:
+      - { label: "6 · Profiles and rules", url: /methodology/profile.html }
+
+# ------------------------------------------------------------- conformance --
+
+  - id: what-conforms
+    area: conformance
+    q: When does a CBOM conform to a profile?
+    a: |
+      A CBOM conforms if, and only if, all four conditions hold:
+
+      1. its format version is within the profile's acceptance range;
+      2. every product-level MUST rule holds;
+      3. every applicable MUST reference rule holds;
+      4. every declared interface satisfies every applicable per-interface and group MUST rule.
+
+      SHOULD and MAY rules are evaluated and reported, but they do not change the verdict.
+    links:
+      - { label: "9 · Conformance", url: /methodology/conformance.html }
+
+  - id: verdict-meaning
+    area: conformance
+    who: [consumer]
+    q: Does "conforms" mean that the cryptography is good?
+    a: |
+      No. A verdict says that the document discloses what the decision needs. It does not say that the values are accurate or current, that the cryptography is adequate, that the product is free of known vulnerabilities, or that the product suits your purpose.
+
+      Adequacy is decided by a separate, versioned policy. Accuracy depends on the process that produced the document, which a signature and the lifecycle stage help you judge.
+    links:
+      - { label: "9 · Conformance", url: /methodology/conformance.html }
+
+  - id: refused
+    area: conformance
+    who: [consumer, producer]
+    q: What does a "refused" result mean?
+    a: |
+      A document is refused when its format version is below the minimum that the profile accepts. The evaluator does not evaluate it at all, so a refusal says nothing about its content.
+
+      Keep refusals apart from failures. The evaluator returns exit code 4 for a refusal and 1 for a document that does not conform. A pipeline that treats every non-zero exit code as a rejection would penalise a supplier for the age of its format, not for what it disclosed.
+    links:
+      - { label: "9 · Conformance", url: /methodology/conformance.html }
+      - { label: "14 · Older CBOM files", url: /methodology/versioning.html }
+
+  - id: check-tool
+    area: conformance
+    who: [producer, consumer]
+    q: How do I check a CBOM against a profile?
+    a: |
+      Run `validate_cbom.py`, the working group's reference evaluator. It reads CycloneDX 2.0 and 1.x, resolves profile extension, follows joins to cited documents that you supply with `--with`, and reports the result rule by rule with the reason for each failure.
+
+      Its exit codes are: 0 conforms, 1 does not conform, 2 usage error, 3 profile error, 4 refused, 5 claim mismatch. The demo page shows reports for the published examples.
+    links:
+      - { label: "D · Files", url: /methodology/files.html }
+      - { label: "D · Demo", url: /methodology/demo.html }
+
+  - id: claims
+    area: conformance
+    who: [producer, consumer]
+    q: What is a conformance claim?
+    a: |
+      A conformance claim is a statement by a named party that one revision of a document was evaluated against one version of a profile, together with the verdict. A claim is **self-declared** when the producer makes it, and **attested** when another party makes it. The claim is bound to the document by its digest, so it cannot be reused for a different revision.
+    links:
+      - { label: "9 · Conformance", url: /methodology/conformance.html }
+
+  - id: certification
+    area: conformance
+    q: Does the working group certify CBOMs, profiles or tools?
+    a: |
+      No. The working group does not certify profiles written by others or CBOMs produced against them, and it does not operate a validation service. The tooling registry lists tools whose maintainers say they work with CBOMs, but a listing is not an endorsement and nothing in it has been tested by the working group.
+    links:
+      - { label: "Tooling registry", url: /tooling/ }
+
+# ----------------------------------------------------------------- formats --
+
+  - id: which-format
+    area: formats
+    who: [producer]
+    q: Which format should I write a CBOM in?
+    a: |
+      Write it in CycloneDX. CycloneDX 2.0 is the target format, and every published example is a CycloneDX 2.0 document. The evaluator also reads CycloneDX 1.6 and 1.7, because most tools that produce CBOMs today write 1.x. The converter `cdx17_to_20.py` turns a 1.6 or 1.7 CBOM into CycloneDX 2.0.
+    links:
+      - { label: "14 · Formats", url: /methodology/formats.html }
+
+  - id: spdx
+    area: formats
+    who: [producer, consumer]
+    q: Can I use SPDX instead?
+    a: |
+      SPDX 3.0.1 has no object model for cryptography, so the CBOM itself is written in CycloneDX. If your customer requires SPDX, deliver an SPDX SBOM that points to the CycloneDX CBOM. The methodology's mapping covers SPDX, but only the CycloneDX part has been tested against real documents so far.
+    links:
+      - { label: "14 · Formats", url: /methodology/formats.html }
+
+  - id: cdx2-not-ratified
+    area: formats
+    who: [producer, author]
+    q: CycloneDX 2.0 is not ratified yet. What happens when it is released?
+    a: |
+      Until Ecma International ratifies CycloneDX 2.0, the field names follow the `2.0-dev` branch of the specification at a pinned commit, and the tests validate every example against that schema.
+
+      When the release is published, the working group will compare the two schemas, update the converter, the evaluator and the mapping where a field has moved, regenerate the examples, and publish any changes as an editorial revision. The acceptance rule in the profiles does not change. If your document uses a field that has moved, you should regenerate it.
+    links:
+      - { label: "14 · Formats", url: /methodology/formats.html }
+
+  - id: older-cboms
+    area: formats
+    who: [producer, consumer]
+    q: What about CBOMs that we already have in CycloneDX 1.x?
+    a: |
+      Each profile states an acceptance range: a minimum format version and a tested version. A document falls into one of four bands. Below the minimum it is refused. Between the minimum and the tested version it is legacy, and is evaluated. At the tested version it is on target, and above it it is newer. You can also convert a 1.6 or 1.7 document with `cdx17_to_20.py`; the conversion is recorded in the document's provenance.
+    links:
+      - { label: "14 · Older CBOM files", url: /methodology/versioning.html }
+
+# --------------------------------------------------------- confidentiality --
+
+  - id: exposure
+    area: confidentiality
+    who: [producer]
+    q: Will publishing a CBOM help attackers?
+    a: |
+      The risk rarely comes from one document. It comes from combining many documents into a list of targets across an estate, and from comparing consecutive releases to see what has changed. Those are questions of distribution and retention, which governance addresses.
+
+      Within a document, you control what you release. A profile can make sensitive rules withholdable, and you can give a fuller, restricted variant to named recipients under an agreement.
+    links:
+      - { label: "11 · Confidentiality", url: /methodology/confidentiality.html }
+
+  - id: public-restricted
+    area: confidentiality
+    who: [producer, consumer]
+    q: What are public and restricted variants?
+    a: |
+      A producer extracts two variants of the same document from its inventory, with two redaction settings. Anyone can receive the **public** variant. A named recipient, such as a customer under a non-disclosure agreement, an auditor or a regulator, receives the **restricted** variant.
+
+      The public variant has the same structure, but some values are replaced by `withheld` markers. Every remaining value must match the restricted variant exactly, and both variants should be signed. The restricted profile derives from the public profile, so a document that meets the restricted profile also meets the public one.
+    links:
+      - { label: "11 · Confidentiality", url: /methodology/confidentiality.html }
+
+  - id: withheld-not-deleted
+    area: confidentiality
+    who: [producer]
+    q: Why should I mark a value as withheld instead of deleting it?
+    a: |
+      If you delete a value, the attribute is read as undeclared. It fails the rule, and the reader cannot tell whether you made a policy decision or your tooling has a gap. If you replace it with a `withheld` marker, the reader learns that the fact exists and that you are not releasing it on these terms. Where the rule is withholdable, the document still conforms, and the buyer knows there is a subject to discuss with you.
+    links:
+      - { label: "11 · Confidentiality", url: /methodology/confidentiality.html }
+
+  - id: profile-maximum
+    area: confidentiality
+    who: [author, producer]
+    q: Can a profile limit what a producer is allowed to disclose?
+    a: |
+      No. A profile sets a floor, never a maximum. No rule fails a document because it contains more than the rule requires. What a producer must not disclose is a matter for its own policy and its contracts, and it controls this when it selects, filters and redacts the document. The only way a profile affects confidentiality is by stating which rules are withholdable.
+    links:
+      - { label: "11 · Confidentiality", url: /methodology/confidentiality.html }
+
+# --------------------------------------------------------------------- pqc --
+
+  - id: no-pqc-ready
+    area: pqc
+    q: Why is there no "PQC-ready" attribute in a CBOM?
+    a: |
+      Whether a product is ready for post-quantum cryptography is a judgement made against criteria that change over time. If it were stored in the CBOM, it would go stale when an algorithm is reclassified, producers would judge it inconsistently, and the CBOM would stop being a durable record. The working group removed a `pqcPosture` attribute from an early draft for these reasons.
+
+      The CBOM records the facts. A separate, versioned policy reaches the verdict and records the date, so a supplier never has to reissue a CBOM because the criteria changed.
+    links:
+      - { label: "10 · Policy evaluation", url: /methodology/policy-evaluation.html }
+
+  - id: policy-verdict
+    area: pqc
+    who: [consumer]
+    q: How do I get a post-quantum readiness verdict, then?
+    a: |
+      Evaluate the CBOM against a policy. A policy is a file that holds versioned criteria and names an evaluation method. It pins a shared classification of algorithms by SHA-256 digest, so a corrected classification cannot change a result without a new policy version. `evaluate_policy.py` applies a policy at a stated date and writes a dated policy result.
+
+      The working group publishes three example policies: algorithm transition, readiness gap and edge posture. They show the mechanism and are not advice.
+    links:
+      - { label: "10 · Policy evaluation", url: /methodology/policy-evaluation.html }
+
+  - id: readiness-gap
+    area: pqc
+    who: [consumer]
+    q: What is the readiness gap?
+    a: |
+      The readiness gap is the difference between what a product can do and what a deployment permits and negotiates. A product may support ML-KEM while the deployment still negotiates a classical key exchange. A policy computes the gap from the product record and the deployment record joined together. No record stores it.
+    links:
+      - { label: "10 · Policy evaluation", url: /methodology/policy-evaluation.html }
+      - { label: "PQC Migration use case", url: /use-cases/pqc-migration.html }
+
+  - id: hndl
+    area: pqc
+    who: [consumer]
+    q: Can a CBOM show harvest-now-decrypt-later exposure?
+    a: |
+      Not from the algorithms alone. Two interfaces with identical TLS settings can have very different exposure: one may serve a public status page, while the other carries clinical records that must stay confidential for decades. An assessment compares three periods: how long the data must stay confidential, how long it will take to migrate the interface, and how long until a cryptographically relevant quantum computer exists. If the first two together are longer than the third, data sent today becomes readable before it stops being sensitive.
+
+      Each party states what it knows. The vendor states the intrinsic data that an interface carries for the product's own operation, such as credentials, keys and tokens. The operator records the payload its users send in its own data register, which sits outside the CBOM and which a deployment record points to. The time to quantum capability is an estimate that nobody knows for certain.
+    links:
+      - { label: "11 · Data exposure", url: /methodology/data-exposure.html }
+
+  - id: vulnerabilities
+    area: pqc
+    who: [consumer, producer]
+    q: How do CBOMs work with vulnerability advisories and VEX?
+    a: |
+      Three parties make three different statements. An advisory says that a weakness exists. The producer's VEX statement says whether its product is affected. The CBOM supplies the facts, such as algorithm, protocol version and implementing library, that let a reader match the product to the advisory. The baseline profile requires a pointer to where the producer publishes its VEX statements, but it never stores vulnerability status in the CBOM.
+    links:
+      - { label: "10 · Vulnerabilities", url: /methodology/vulnerabilities.html }
+
+# -------------------------------------------------------------- regulation --
+
+  - id: regulators
+    area: regulation
+    q: Which regulations and government plans ask for a CBOM?
+    a: |
+      Several now do, but most do not say what the CBOM must contain. The NIS Cooperation Group's coordinated roadmap for post-quantum cryptography (June 2025) recommends a standardised format for cryptographic inventories. US memorandum OMB M-26-15 (June 2026) states that inventory data should populate a central CBOM, but it does not name a format. The References page tracks these instruments and others by jurisdiction.
+    links:
+      - { label: "16 · Regulation", url: /methodology/regulation.html }
+      - { label: "References", url: /references/ }
+
+  - id: regulation-coverage
+    area: regulation
+    who: [consumer, author]
+    q: How can I tell whether a profile gives me what a regulation needs?
+    a: |
+      The working group keeps a regulation register outside the release, because instruments change more often than the methodology. It breaks each clause into evidence questions, maps each question to profile rules, and tests it at three levels:
+
+      - **Expressible:** can the model express the facts at all?
+      - **Required:** does a named profile require them?
+      - **Evaluable:** can a policy compute the answer without a person's judgement?
+
+      A coverage matrix generated from the register shows the result for each instrument.
+    links:
+      - { label: "16 · Regulation", url: /methodology/regulation.html }
+
+  - id: pqcmm
+    area: regulation
+    q: How does this work relate to the PQC Maturity Model?
+    a: |
+      The PQC Maturity Model of the PKI Consortium grades how ready a product is, on a scale from 0 to 5. Level 4 requires CBOM support and lists what each CBOM entry should record, but not in a form that a tool can check. A CBOM profile can provide that form. The model answers "how ready is this product?", and a profile answers "does this document disclose what the purpose requires?".
+    links:
+      - { label: "17 · Related work", url: /methodology/related-work.html }
+
+# ----------------------------------------------------------------- domains --
+
+  - id: groups-vs-domains
+    area: domains
+    who: [author]
+    q: What is the difference between a use-case group and an application-domain document?
+    a: |
+      A **use-case group** collects profiles that work in the same way. There are four: Disclosure, Change planning, Operation and Assurance. The groups keep the methodology consistent across similar use cases.
+
+      An **application-domain document** applies the methodology to one sector. It covers the sector's protocols, devices, regulations and worked examples, and it reuses the group profiles instead of defining new ones from scratch. Most sector-specific content belongs in the domain documents.
+    links:
+      - { label: "Use cases", url: /use-cases/ }
+      - { label: "13 · Starting from a use case", url: /methodology/use-cases.html }
+
+  - id: which-domains
+    area: domains
+    q: Which application domains have a document?
+    a: |
+      Draft application-domain documents exist for operational technology, telecommunications, SaaS and cloud services, financial services, HSMs and key management, healthcare, automotive, identity, defence and national security, and PKI and trust services. They are drafts for review and are outside Release 1. You can download them from the Overview page.
+    links:
+      - { label: "Overview", url: / }
+
+  - id: propose-use-case
+    area: domains
+    who: [author]
+    q: How do I propose a new use case or application domain?
+    a: |
+      A use case is worth proposing when you can name a reader and a decision, and when the facts that decision needs are not already required by the Interface Disclosure Baseline. A sector or a product on its own is not a use case.
+
+      Open a topic in the repository that names the reader, the actions it chooses between, and the questions the decision raises. Then copy the use case template and open a pull request, even if the page is only half filled in. The working group may find that an existing profile, or a deeper profile in an existing family, already serves the case. That is a better outcome than a new profile.
+    links:
+      - { label: "Proposing a use case", url: /use-cases/proposing.html }
+      - { label: "Template", url: /use-cases/template.html }
+
+  - id: examples
+    area: domains
+    who: [producer, author]
+    q: Where can I find worked examples?
+    a: |
+      The methodology works through two main examples. The first is Keycloak 26.7.3, from the vendor's build record to an operator's observed deployment. The second is a protection IED for substation automation, with the library lib60870 and a reference substation's system record. Each example comes in passing and failing variants, and the test suite checks every expected verdict.
+    links:
+      - { label: "D · Examples", url: /methodology/examples.html }
+      - { label: "Substation use case", url: /use-cases/substation.html }
+
+# ----------------------------------------------------------- participation --
+
+  - id: release-1
+    area: participation
+    q: What is Release 1?
+    a: |
+      Release 1 is three publications that record the methodology as the working group has applied it so far:
+
+      1. **Foundations:** the problem, the scope, the terms, and why CBOM data is hard to use today.
+      2. **Profiles and conformance:** the model, profiles and rules, attributes, depth families, conformance, facts and judgements, and confidentiality.
+      3. **Applying the methodology:** writing a profile, encoding it in a format, governance, use cases and related work.
+
+      When the publications are issued, they move to a separate part of the PKI Consortium platform, where they are governed. Later work starts from them.
+    links:
+      - { label: "Methodology overview", url: /methodology/ }
+
+  - id: where-to-start
+    area: participation
+    q: Where should I start reading?
+    a: |
+      It depends on your role:
+
+      - **Profile authors:** Publication 1, chapters 1 to 3, then Publication 3, chapter 13.
+      - **CBOM producers:** Publication 1, chapters 1 and 2, then the profile your customer asked for in Publication 2, section 8.2.
+      - **CBOM consumers:** Publication 1, chapter 1, then Publication 2, section 6.7 and chapters 9 and 11.
+
+      The Training section offers short modules if you prefer a guided introduction.
+    links:
+      - { label: "Methodology overview", url: /methodology/ }
+      - { label: "Training", url: /training/ }
+
+  - id: ratification
+    area: participation
+    q: How does the working group decide and ratify positions?
+    a: |
+      The working group works by lazy consensus. Each publication lists the positions it puts forward for ratification. A position is ratified unless a member objects before comments close, which is four weeks after the draft is circulated to members. An objection names the position, says what is wrong with it, and proposes an alternative.
+    links:
+      - { label: "15 · Governance", url: /methodology/governance.html }
+
+  - id: comment
+    area: participation
+    q: How do I comment on the drafts or take part?
+    a: |
+      Open an issue in the repository to report an error or ask about a specific publication, profile, example or tool. Open a discussion for a topic that has not yet narrowed to one decision. You can also write to the mailing list, cbom@lists.pkic.org. In every case, cite the document, chapter and paragraph. You do not need to be a developer or install anything.
+    links:
+      - { label: "Contributing", url: /contributing/ }
+      - { label: "Meetings", url: /meetings/ }
+
+  - id: licence
+    area: participation
+    who: [producer, author]
+    q: Under what licence can I reuse the profiles, examples and tools?
+    a: |
+      The deliverables are published openly in the PKI Consortium organisation on GitHub, under CC BY 4.0 or MIT. You can build your own profiles, tools and examples on them.
+    links:
+      - { label: "Repository", url: "https://github.com/pkic/cbom" }
