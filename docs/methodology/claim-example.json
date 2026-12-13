@@ -1,7 +1,7 @@
 {
   "claimFormat": "pkic.cbom.conformance-claim",
   "claimFormatVersion": "0.2",
-  "issued": "2026-11-19T09:00:00+00:00",
+  "issued": "2026-12-13T09:00:00+00:00",
   "subject": {
     "identifier": "pkg:oci/keycloak?repository_url=quay.io/keycloak/keycloak&tag=26.7.3",
     "identifierFallback": "Keycloak@26.7.3"
@@ -62,11 +62,12 @@
           "service:mgmt-admin/interface-disclosure#I14",
           "service:svc-broker-tokens/interface-disclosure#I12",
           "service:svc-broker-tokens/interface-disclosure#I14",
-          "service:sto-realm-keys/interface-disclosure#I12"
+          "service:sto-realm-keys/interface-disclosure#I12",
+          "service:sto-realm-keys/interface-disclosure#I15"
         ],
         "unresolved": [],
         "grace": [],
-        "evaluated": 206
+        "evaluated": 219
       }
     },
     {
@@ -155,6 +156,7 @@
           "service:svc-broker-tokens/pqc-migration#G1.3[encryption]",
           "service:svc-broker-tokens/pqc-migration#G1.3[key-establishment]",
           "service:sto-realm-keys/interface-disclosure#I12",
+          "service:sto-realm-keys/interface-disclosure#I15",
           "service:sto-realm-keys/pqc-migration#I17",
           "service:sto-realm-keys/pqc-migration#G1.3[encryption]",
           "service:sto-realm-keys/pqc-migration#G1.3[entity-authentication]",
@@ -162,7 +164,7 @@
         ],
         "unresolved": [],
         "grace": [],
-        "evaluated": 703
+        "evaluated": 716
       }
     },
     {
@@ -307,6 +309,7 @@
           "service:svc-broker-tokens/pqc-migration-extended#G1.6[entity-authentication]",
           "service:svc-broker-tokens/pqc-migration-extended#G1.6[non-repudiation]",
           "service:sto-realm-keys/interface-disclosure#I12",
+          "service:sto-realm-keys/interface-disclosure#I15",
           "service:sto-realm-keys/pqc-migration#I17",
           "service:sto-realm-keys/pqc-migration#G1.3[encryption]",
           "service:sto-realm-keys/pqc-migration#G1.3[entity-authentication]",
@@ -319,7 +322,7 @@
         ],
         "unresolved": [],
         "grace": [],
-        "evaluated": 900
+        "evaluated": 913
       }
     }
   ],
