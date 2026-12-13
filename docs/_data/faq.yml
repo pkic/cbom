@@ -456,6 +456,31 @@ questions:
     links:
       - { label: "10 · Vulnerabilities", url: /methodology/vulnerabilities.html }
 
+  - id: entropy-in-cbom
+    area: pqc
+    who: [producer, author]
+    q: Does a CBOM record the random number generator or entropy source?
+    a: |
+      Only as a dependency, not as a cryptographic purpose. Randomness is not a function performed at one interface, and it does not migrate on a timetable of its own, so the purpose vocabulary has no `randomness` entry. The working group settled this in November 2026.
+
+      When an interface's cryptography draws on a random bit generator outside the product, such as the operating system's entropy source, a generator in the CPU or an HSM, the producer names it as the run-time dependency `random-bit-generator`. Rule `pqc-migration-extended#I9` asks for these dependencies.
+    links:
+      - { label: "7 · Randomness", url: /methodology/randomness.html }
+      - { label: "4 · Failure modes", url: "/methodology/lifecycle.html#failure-modes" }
+
+  - id: entropy-quality
+    area: pqc
+    who: [consumer]
+    q: Can a CBOM tell me whether a product's randomness is good enough?
+    a: |
+      No. Poor entropy is a failure mode in which correct code receives weak randomness from the platform it runs on. It belongs to the running platform, not to the product's design, so no attribute in a CBOM can show it. A CBOM can name the generator an interface depends on, but not whether that generator is sound.
+
+      Judging that needs a platform assessment. A CBOM can point to one as `platform-assessment` context, a context kind proposed for future profiles. Without an assessment, the first sign of a weak generator is often the outcome itself, such as duplicate key fingerprints across a fleet, which appear only after the keys exist.
+    links:
+      - { label: "7 · Randomness", url: "/methodology/randomness.html#soundness" }
+      - { label: "4 · Failure modes", url: "/methodology/lifecycle.html#failure-modes" }
+      - { label: "12 · Context", url: /methodology/context.html }
+
 # -------------------------------------------------------------- regulation --
 
   - id: regulators

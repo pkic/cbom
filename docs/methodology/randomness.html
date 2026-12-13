@@ -1,0 +1,106 @@
+---
+nav: randomness
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBOM Profiles — Randomness and Entropy</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <div class="hbar">
+    <a class="brand" href="../"><span class="brand-mark">CBOM</span><span class="brand-text">Profiles</span></a>
+    <span class="hsep">/</span><span class="hsection">Methodology</span>
+    <a class="hback" href="../">&#8592; Working group site</a>
+  </div>
+</header>
+
+<div class="shell">
+{% include methodology-nav.html %}
+
+<main>
+  <div class="crumb">PUBLICATION 2 · PROFILES AND CONFORMANCE</div>
+  <h1>Randomness and entropy</h1>
+  <div class="pubref"><span class="pubref-where">Section 7.3 of chapter 7</span> This page explains section 7.3 of chapter 7, <em>Attributes and vocabularies</em>, of <em>Profiles and conformance</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
+  <p class="lead">Every key, nonce and signature depends on random numbers. If the generator behind them is weak, correct code with a strong algorithm still produces keys an attacker can guess. Yet a CBOM records randomness differently from everything else it describes. It is not a cryptographic purpose with its own entry on each interface. It is a run-time dependency that an interface draws on. This page explains why, what a CBOM records, and what it cannot tell you.</p>
+  <div class="banner">Settled. The working group closed this question on 16 November 2026 (decision 0010, Q27). Randomness is not a cryptographic purpose, and the purpose vocabulary keeps its seven entries. A random bit generator outside the product is recorded as the run-time dependency <code>random-bit-generator</code> under rule <code>pqc-migration-extended#I9</code>, from PQC Migration Extended v0.2.</div>
+
+  <h2>Why randomness matters</h2>
+  <p>Failure mode 9 in the <a href="lifecycle.html#failure-modes">failure-mode table</a> is <em>entropy and environment</em>: correct code receives poor randomness from the platform it runs on. The algorithm is sound, the implementation is sound, and the keys are still weak.</p>
+  <p>This failure starts on the running platform, not in the product's design. A product record at the <code>implemented</code> stage describes the code as built. It cannot describe the entropy available to that code on one virtual machine, in one container image or on one device that has just booted. The same product can be sound on one platform and weak on another.</p>
+  <p>A post-quantum migration does not remove the dependency. ML-KEM and ML-DSA draw on the generator just as the algorithms they replace do, so a weak generator weakens the new keys as much as the old ones.</p>
+
+  <h2>Why randomness is not a cryptographic purpose</h2>
+  <p>The purpose vocabulary keys a group rule: every interface owes one entry for each purpose, with a capability status and a blocker. A value enters the vocabulary only if it passes four tests. Randomness passes three of them.</p>
+  <table>
+    <thead><tr><th>Test</th><th>Randomness</th></tr></thead>
+    <tbody>
+      <tr><td>1. A producer can declare it at the interface boundary.</td><td>Passes. A producer can state which generator and entropy source its cryptography uses.</td></tr>
+      <tr><td>2. It can be migrated independently of the other purposes.</td><td><strong>Fails.</strong> Randomness does not migrate on a timetable of its own.</td></tr>
+      <tr><td>3. A consumer can act on it.</td><td>Passes. An auditor or an operator acts on which generator is used.</td></tr>
+      <tr><td>4. It is not a component of another purpose.</td><td>Passes.</td></tr>
+    </tbody>
+  </table>
+  <p>The second test decided it, together with a practical point. If randomness were a purpose, every interface would owe a randomness entry with a capability status and a blocker. Randomness is not a job done at one interface, so that entry would carry no information. The working group kept the vocabulary migration-shaped and recorded the fact that regulators and auditors actually ask for, which generator the cryptography draws on, in a different place.</p>
+
+  <h2>What a CBOM records instead</h2>
+  <p>PQC Migration Extended asks each interface for <code>trustServiceDependencies</code> (rule I9, MUST, not withholdable): the services outside the product that the interface's cryptography depends on at run time. These are sequencing facts for the operator, not blockers for the supplier. A certificate authority, a revocation responder or a time source belongs here, and so does a random bit generator.</p>
+  <table>
+    <thead><tr><th>Value</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>random-bit-generator</code></td><td>The interface's cryptography draws on a random bit generator outside the product, such as the operating system's entropy source, a generator in the CPU, or an HSM.</td></tr>
+      <tr><td><code>none</code></td><td>The interface depends on no outside service. This is a complete answer, and it passes the rule.</td></tr>
+    </tbody>
+  </table>
+  <p>The value records that the dependency exists and that the operator must be able to rely on it. It does not name a make or model of generator, and it says nothing about its quality.</p>
+
+  <h3 id="keycloak">The Keycloak product record</h3>
+  <p>The <a href="examples.html">Keycloak 26.7.3 product record</a> names the generator on each interface whose cryptography draws on it.</p>
+  <div style="overflow:auto">
+  <table>
+    <thead><tr><th>Interface</th><th><code>trustServiceDependencies</code></th></tr></thead>
+    <tbody>
+      <tr><td>TLS on the main listener (port 8443)</td><td><code>certificate-authority</code>, <code>random-bit-generator</code></td></tr>
+      <tr><td>TLS on the management listener (port 9000)</td><td><code>certificate-authority</code>, <code>random-bit-generator</code></td></tr>
+      <tr><td>TLS to the database, the mail server</td><td><code>certificate-authority</code>, <code>random-bit-generator</code></td></tr>
+      <tr><td>TLS to the directory</td><td><code>directory</code>, <code>certificate-authority</code>, <code>random-bit-generator</code></td></tr>
+      <tr><td>TLS to external identity providers</td><td><code>identity-provider</code>, <code>certificate-authority</code>, <code>random-bit-generator</code></td></tr>
+      <tr><td>OIDC and OAuth 2.0 token issuance (JOSE)</td><td><code>random-bit-generator</code></td></tr>
+      <tr><td>Realm and cluster key persistence</td><td><code>none</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>In CycloneDX 2.0 each value is a property on the interface, <code>pkic:profile:trustServiceDependencies</code>, repeated once per value.</p>
+
+  <h2 id="soundness">What a CBOM cannot show</h2>
+  <p>A CBOM can say that an interface depends on a generator. It cannot say whether that generator is sound. Soundness is a property of the running platform, so the evidence comes from the platform, not from the product's record.</p>
+  <table>
+    <thead><tr><th>Question</th><th>Where the answer comes from</th></tr></thead>
+    <tbody>
+      <tr><td>Does this interface depend on a generator outside the product?</td><td>The CBOM: <code>random-bit-generator</code> under I9.</td></tr>
+      <tr><td>Is the generator on this platform sound?</td><td>A platform assessment by the operator or an assessor. A CBOM can point to it as <code>platform-assessment</code> <a href="context.html">context</a>, a kind named for future assurance profiles. No profile requires it yet.</td></tr>
+      <tr><td>Has weak randomness already caused harm?</td><td>The outcome, after keys exist: for example duplicate key fingerprints across a fleet. Key and certificate metadata in a CBOM can surface this, but only after the fact.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What each reader should take from this</h2>
+  <ul>
+    <li><strong>Producers:</strong> on every interface in a PQC Migration Extended record, state <code>random-bit-generator</code> when the cryptography draws on a generator outside the product. Do not invent a randomness purpose entry; the evaluator will not expect one.</li>
+    <li><strong>Consumers:</strong> read <code>random-bit-generator</code> as a dependency to cover in your own platform assurance, not as a statement of quality. A conforming CBOM does not tell you the generator is sound.</li>
+    <li><strong>Profile authors:</strong> a sector profile may add a purpose to the vocabulary, but randomness has already been considered and refused against the four tests. If your sector needs evidence of generator quality, ask for a <code>platform-assessment</code> pointer in an assurance profile instead.</li>
+  </ul>
+
+  <div class="banner">Randomness is recorded where it fits the model: as a dependency of each interface, stated by the producer, and relied on by the operator. Whether the generator is good enough is a question for the running platform, which a CBOM can point to but never answer.</div>
+
+  <div class="pagenav">
+    <a href="profile.html">← 6 · Profiles and rules</a>
+    <a class="next" href="maturity.html">Next: 8 · Depth families →</a>
+  </div>
+  <div class="foot">PKIC CBOM Profiles Working Group · draft for comment.</div>
+</main>
+</div>
+</body>
+</html>
