@@ -234,7 +234,7 @@ title: Overview
       <span class="card-cta">Browse the register &#8594;</span>
     </a>
     <a class="feature-card" href="{{ '/methodology/regulation.html' | relative_url }}">
-      <span class="card-kicker">11 instruments</span>
+      <span class="card-kicker">12 instruments</span>
       <h3>Regulation</h3>
       <p>For each regulation and policy, whether a CBOM that conforms to a profile gives a
          reader the facts needed to show the instrument is met, clause by clause, with the gaps.</p>
