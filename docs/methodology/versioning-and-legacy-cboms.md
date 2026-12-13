@@ -136,12 +136,15 @@ Its docstring lists every conversion. The main ones are:
 | CycloneDX 1.x | CycloneDX 2.0 |
 |---|---|
 | `bomFormat` | `specFormat` |
-| `metadata.component` | `inventories[0].subject` |
-| `components[]`, `services[]` | `inventories[0].components[]` (a service becomes type `service`) |
-| `purl` | `identifiers[]` asserted by a party |
+| `metadata.component` | `inventories[0].subject`; the command line refuses a document without one (2.0 requires the subject) |
+| `components[]`, `services[]` | `inventories[0].components[]` (a service becomes type `service`); nested ones become nested components |
+| `purl`, `cpe`, `swid`, `swhid`, `omniborId` | `identifiers[]` asserted by a party; `swid` keeps the `tagId` only (`swid.url` becomes a `swid-tag` external reference), other SWID fields dropped |
 | `supplier`, `manufacturer` on a component | `parties[]` with a role |
 | `cryptoRefArray`, `algorithmRef`, `signatureAlgorithmRef`, `subjectPublicKeyRef` | `relatedCryptographicAssets` |
 | `securedBy.algorithmRef` (string) | `securedBy.algorithmRef` (array) |
+| `author`, `authors`, `publisher` on a component | `parties[]` with role `author` (a person) or `publisher` |
+| `evidence.identity` by `field` | `evidence.identity[]` by `scheme`; `group`, `name`, `version`, `hash` dropped (no 2.0 scheme) |
+| protocol `type` `other` or `unknown` | no `type` (2.0 lists named protocol families only; the type is optional) |
 | `curve` | `ellipticCurve` |
 | `certificationLevel`; `moduleValidationScheme` with a `certification-report` | `certifications[]` |
 | `service.data`, `trustZone` and the other service-only fields | dropped |
@@ -258,7 +261,9 @@ Version handling should be explicit and machine-checkable on all three axes:
 3. Algorithm identity is normalized at the adapter (registry identifiers in 2.0 and 1.7; a
    versioned name map for 1.6).
 4. Legacy CBOMs are upgraded mechanically with `cdx17_to_20.py` rather than rejected, and the
-   upgrade adds no facts.
+   upgrade adds no facts. A 1.x document without `metadata.component` is refused by the
+   command line, because 2.0 requires the subject's type and name and the converter does not
+   invent them.
 5. The profiles stay pinned to CycloneDX 2.0 commit `76f185c` until the release, and are then
    re-pinned by replacing the schema and regenerating the examples.
 6. The profile version is pinned in every conformance claim, and rules are tightened behind

@@ -81,11 +81,14 @@ nav: versioning
     <thead><tr><th>CycloneDX 1.7</th><th>CycloneDX 2.0</th></tr></thead>
     <tbody>
       <tr><td><code>bomFormat</code></td><td><code>specFormat</code></td></tr>
-      <tr><td><code>metadata.component</code></td><td><code>inventories[0].subject</code></td></tr>
-      <tr><td><code>components[]</code>, <code>services[]</code></td><td><code>inventories[0].components[]</code>, a service having <code>type: "service"</code></td></tr>
-      <tr><td><code>purl</code> on a component</td><td><code>identifiers[]</code>, each asserted by a declared party</td></tr>
+      <tr><td><code>metadata.component</code></td><td><code>inventories[0].subject</code>; the command line refuses a document without one (2.0 requires the subject)</td></tr>
+      <tr><td><code>components[]</code>, <code>services[]</code></td><td><code>inventories[0].components[]</code>, a service having <code>type: "service"</code>; nested ones become nested components</td></tr>
+      <tr><td><code>purl</code>, <code>cpe</code>, <code>swid</code>, <code>swhid</code>, <code>omniborId</code> on a component</td><td><code>identifiers[]</code>, each asserted by a declared party; <code>swid</code> becomes the identifier <code>tagId</code> only (<code>swid.url</code> becomes a <code>swid-tag</code> external reference) and the other SWID fields are dropped</td></tr>
       <tr><td><code>supplier</code>, <code>manufacturer</code> on a component</td><td><code>parties[]</code>, each with a role</td></tr>
       <tr><td><code>cryptoRefArray</code>, <code>algorithmRef</code> and the certificate references</td><td><code>relatedCryptographicAssets[]</code></td></tr>
+      <tr><td><code>author</code>, <code>authors</code>, <code>publisher</code> on a component</td><td><code>parties[]</code> with role <code>author</code> (a person) or <code>publisher</code></td></tr>
+      <tr><td><code>evidence.identity</code> by <code>field</code></td><td><code>evidence.identity[]</code> by <code>scheme</code>; <code>group</code>, <code>name</code>, <code>version</code> and <code>hash</code> have no 2.0 scheme and are dropped</td></tr>
+      <tr><td>protocol <code>type</code> <code>other</code> or <code>unknown</code></td><td>no <code>type</code>: 2.0 lists named protocol families only and makes the type optional</td></tr>
       <tr><td><code>curve</code> (deprecated in 1.7)</td><td><code>ellipticCurve</code>, enumerated</td></tr>
       <tr><td><code>certificationLevel</code>; module validation as a property</td><td><code>certifications[]</code></td></tr>
       <tr><td><code>compositions[].assemblies</code></td><td><code>compositions[].targets</code>, kind <code>components</code></td></tr>
@@ -117,7 +120,7 @@ nav: versioning
   <h2>Supporting recommendations</h2>
   <ul>
     <li><strong>Normalize at the adapter.</strong> Prefer Cryptography Registry identifiers where they are present, and the enumerated <code>ellipticCurve</code> in 2.0. CycloneDX 1.6 CBOMs use free-text algorithm names. For those, apply a versioned name map before the rules are evaluated.</li>
-    <li><strong>Upgrade rather than reject.</strong> Convert a legacy but supported CBOM mechanically rather than rejecting it. <code>cdx17_to_20.py</code> converts 1.6 and 1.7 to 2.0. The conversion re-encodes existing facts and adds no new ones. This is consistent with the expectation in the minimum elements guidance that organizations accommodate updates to bill-of-materials data, including corrections.</li>
+    <li><strong>Upgrade rather than reject.</strong> Convert a legacy but supported CBOM mechanically rather than rejecting it. <code>cdx17_to_20.py</code> converts 1.6 and 1.7 to 2.0. The conversion re-encodes existing facts and adds no new ones. A 1.x document without <code>metadata.component</code> is refused by the command line, because 2.0 requires the subject's type and name and the converter does not invent them. This is consistent with the expectation in the minimum elements guidance that organizations accommodate updates to bill-of-materials data, including corrections.</li>
     <li><strong>Pin the profile version</strong> in every conformance claim. When a rule is tightened, enforce the tightening only after a dated grace window. During that window the validator emits a warning, so that the warning comes before the result changes to a failure.</li>
     <li><strong>Deprecate, rather than delete, vocabulary.</strong> If <code>interfaceType</code> values change, retain recognition of the former values (mapped to their replacements) for at least one profile major version.</li>
     <li><strong>Treat freshness as a policy question.</strong> A claim stays true about the revision it names, even after a newer revision replaces it. A consumer's policy decides how old a revision may be, so that an older revision is not treated as wrong without cause.</li>

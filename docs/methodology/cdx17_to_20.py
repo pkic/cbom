@@ -7,19 +7,29 @@ will need revisiting when 2.0 is released.
 
   1.x                                         2.0
   bomFormat                                   specFormat
-  metadata.component                          inventories[0].subject
+  metadata.component                          inventories[0].subject (the command line
+                                              refuses a document without one: 2.0 requires it)
   components[], services[]                    inventories[0].components[]
-                                              (a service becomes type 'service')
-  purl                                        identifiers[] asserted by a party
+                                              (a service becomes type 'service'); nested
+                                              components and services become nested components
+  purl, cpe, swid, swhid, omniborId           identifiers[] asserted by a party (swid: the
+                                              tagId only; swid.url becomes a 'swid-tag'
+                                              external reference; other SWID fields dropped)
   supplier / manufacturer on a component      parties[] with a role
+  authors, author, publisher on a component   parties[] with role author (a person) or
+                                              publisher
+  evidence.identity field                     evidence.identity scheme, as an array; group,
+                                              name, version and hash dropped (no 2.0 scheme)
   protocolProperties.cryptoRefArray           protocolProperties.relatedCryptographicAssets
+  protocolProperties.type 'other', 'unknown'  dropped; 2.0 has no such value and the type
+                                              is optional
   relatedCryptoMaterialProperties.algorithmRef  relatedCryptographicAssets
   certificateProperties.signatureAlgorithmRef   relatedCryptographicAssets
   securedBy.algorithmRef (string)             securedBy.algorithmRef (array)
   algorithmProperties.curve                   algorithmProperties.ellipticCurve
   algorithmProperties.certificationLevel      dropped; use certifications[]
   algorithmProperties.implementationPlatform  array
-  service.data, authenticated, x-trust-boundary, trustZone   dropped
+  service.data, authenticated, x-trust-boundary, trustZone, provider   dropped
   compositions[].assemblies                   compositions[].targets, kind 'components'
   metadata.properties pkic:example:comment    $comment
 
@@ -30,6 +40,8 @@ library, with a 'certification-report' external reference, becomes a
 certifications[] entry.
 
 Usage: python3 cdx17_to_20.py <in-1.x.json> <out-2.0.json>
+Exit code: 0 converted; 1 a 1.x input has no metadata.component (nothing is written);
+2 wrong arguments. A 2.x input is copied unchanged.
 """
 import copy
 import json
@@ -44,6 +56,12 @@ CURVES = {"x25519": "other/Curve25519", "x448": "other/Curve448", "ed25519": "ot
           "p-521": "nist/P-521"}
 VALIDATION_SCHEMES = {"fips-140-3": "FIPS 140-3", "fips-140-2": "FIPS 140-2",
                       "iso-19790": "ISO/IEC 19790", "cavp": "CAVP"}
+
+
+# 1.x evidence.identity 'field' to the 2.0 identity scheme. group, name, version and
+# hash are not identifier schemes in 2.0, so identity evidence for them is dropped.
+IDENTITY_SCHEMES = {"purl": "purl", "cpe": "cpe", "swid": "swid", "swhid": "swhid",
+                    "omniborId": "omniborid"}
 
 
 def org(entity):
@@ -64,6 +82,14 @@ def party(ref, role, entity):
     return p
 
 
+def every(items):
+    """Every component and service of a 1.x list, nested ones included."""
+    for c in items or []:
+        yield c
+        yield from every(c.get("components"))
+        yield from every(c.get("services"))
+
+
 def related(refs, comps, default="algorithm"):
     out = []
     for r in refs:
@@ -78,18 +104,58 @@ def convert_component(c, comps, asserter, is_service=False):
     c = copy.deepcopy(c)
     if is_service:
         c["type"] = "service"
-        for k in ("data", "authenticated", "x-trust-boundary", "trustZone", "provider", "services"):
+        for k in ("data", "authenticated", "x-trust-boundary", "trustZone", "provider"):
             c.pop(k, None)
+    nested = [convert_component(x, comps, asserter) for x in c.pop("components", None) or []]
+    nested += [convert_component(s, comps, asserter, is_service=True) for s in c.pop("services", None) or []]
+    if nested:
+        c["components"] = nested
     parties = []
     for role in ("supplier", "manufacturer"):
         ent = c.pop(role, None)
         if ent:
             parties.append(party("party:%s:%s" % (c.get("bom-ref", "c"), role), role, ent))
+    # Authors are contacts (people); the publisher and the deprecated 'author' are names.
+    people = c.pop("authors", None) or []
+    if c.get("author"):
+        people.append({"name": c["author"]})
+    c.pop("author", None)
+    for i, who in enumerate(people):
+        person = {k: who[k] for k in ("name", "email", "phone") if who.get(k)}
+        if person:
+            parties.append({"bom-ref": "party:%s:author:%d" % (c.get("bom-ref", "c"), i),
+                            "roles": [{"role": "author"}], "person": person})
+    publisher = c.pop("publisher", None)
+    if publisher:
+        parties.append(party("party:%s:publisher" % c.get("bom-ref", "c"), "publisher",
+                             {"name": publisher}))
+    ev = c.get("evidence")
+    if ev and "identity" in ev:
+        ident = ev.pop("identity")
+        ident = [ident] if isinstance(ident, dict) else ident or []
+        kept = []
+        for e in ident:
+            scheme = IDENTITY_SCHEMES.get(e.get("field"))
+            if scheme:
+                e = {k: v for k, v in e.items() if k != "field"}
+                kept.append(dict(e, scheme=scheme))
+        if kept:
+            ev["identity"] = kept
+        if not ev:
+            c.pop("evidence")
     props = c.get("properties", [])
     idents = []
-    purl = c.pop("purl", None)
-    if purl:
-        idents.append({"scheme": "purl", "value": purl})
+    for key, scheme in (("purl", "purl"), ("cpe", "cpe"), ("swhid", "swhid"), ("omniborId", "omniborid")):
+        values = c.pop(key, None) or []
+        for v in values if isinstance(values, list) else [values]:
+            idents.append({"scheme": scheme, "value": v})
+    swid = c.pop("swid", None)
+    if swid and swid.get("tagId"):
+        idents.append({"scheme": "swid", "value": swid["tagId"]})
+    if swid and swid.get("url"):
+        # 2.0 has a reference type for a SWID tag; name, version, tagVersion, patch and
+        # the embedded tag text have no 2.0 place and are dropped.
+        c.setdefault("externalReferences", []).append({"type": "swid-tag", "url": swid["url"]})
     tag = [p for p in props if p["name"] == P + "subjectIdentifier"]
     if tag:
         idents.append({"scheme": {"name": "tag-uri", "description": "A tag URI (RFC 4151)."},
@@ -126,6 +192,9 @@ def convert_component(c, comps, asserter, is_service=False):
             if plat and not isinstance(plat, list):
                 ap["implementationPlatform"] = [plat]
         pp = cp.get("protocolProperties")
+        if pp and pp.get("type") in ("other", "unknown"):
+            # 2.0 lists only named protocol families and makes the type optional.
+            pp.pop("type")
         if pp and "cryptoRefArray" in pp:
             rel = related(pp.pop("cryptoRefArray"), comps)
             pp["relatedCryptographicAssets"] = rel + pp.get("relatedCryptographicAssets", [])
@@ -156,8 +225,9 @@ def convert(bom):
         return copy.deepcopy(bom)
     src = copy.deepcopy(bom)
     md = src.get("metadata", {})
-    comps = {c.get("bom-ref"): c for c in src.get("components", [])}
-    subject = md.pop("component", {"type": "application", "name": "unnamed"})
+    comps = {c.get("bom-ref"): c for c in every(src.get("components", []) + src.get("services", []))}
+    # A document without metadata.component gets a subject without type and name.
+    subject = md.pop("component", None) or {}
     asserter = ASSERTER_REF
 
     out = {"specFormat": "CycloneDX", "specVersion": "2.0"}
@@ -204,8 +274,15 @@ def main(argv):
         print(__doc__)
         return 2
     bom = json.load(open(argv[1], encoding="utf-8"))
+    out = convert(bom)
+    legacy = not str(bom.get("specVersion", "")).startswith("2.")
+    subject = out["inventories"][0]["subject"] if legacy else {}
+    if legacy and not (subject.get("type") and subject.get("name")):
+        print("%s names no subject (metadata.component); CycloneDX 2.0 requires the subject's type and "
+              "name. Add metadata.component and convert again." % argv[1], file=sys.stderr)
+        return 1
     with open(argv[2], "w", encoding="utf-8") as fh:
-        json.dump(convert(bom), fh, indent=2, ensure_ascii=False)
+        json.dump(out, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     return 0
 
