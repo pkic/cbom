@@ -7,12 +7,14 @@ will need revisiting when 2.0 is released.
 
   1.x                                         2.0
   bomFormat                                   specFormat
-  metadata.component                          inventories[0].subject (a document
-                                              without one is refused: 2.0 requires it)
+  metadata.component                          inventories[0].subject (the command line
+                                              refuses a document without one: 2.0 requires it)
   components[], services[]                    inventories[0].components[]
                                               (a service becomes type 'service'); nested
-                                              components and services, nested components
-  purl, cpe, swid, swhid, omniborId           identifiers[] asserted by a party
+                                              components and services become nested components
+  purl, cpe, swid, swhid, omniborId           identifiers[] asserted by a party (swid: the
+                                              tagId only; swid.url becomes a 'swid-tag'
+                                              external reference; other SWID fields dropped)
   supplier / manufacturer on a component      parties[] with a role
   authors, author, publisher on a component   parties[] with role author (a person) or
                                               publisher
@@ -27,7 +29,7 @@ will need revisiting when 2.0 is released.
   algorithmProperties.curve                   algorithmProperties.ellipticCurve
   algorithmProperties.certificationLevel      dropped; use certifications[]
   algorithmProperties.implementationPlatform  array
-  service.data, authenticated, x-trust-boundary, trustZone   dropped
+  service.data, authenticated, x-trust-boundary, trustZone, provider   dropped
   compositions[].assemblies                   compositions[].targets, kind 'components'
   metadata.properties pkic:example:comment    $comment
 
@@ -38,6 +40,8 @@ library, with a 'certification-report' external reference, becomes a
 certifications[] entry.
 
 Usage: python3 cdx17_to_20.py <in-1.x.json> <out-2.0.json>
+Exit code: 0 converted; 1 a 1.x input has no metadata.component (nothing is written);
+2 wrong arguments. A 2.x input is copied unchanged.
 """
 import copy
 import json
@@ -148,6 +152,10 @@ def convert_component(c, comps, asserter, is_service=False):
     swid = c.pop("swid", None)
     if swid and swid.get("tagId"):
         idents.append({"scheme": "swid", "value": swid["tagId"]})
+    if swid and swid.get("url"):
+        # 2.0 has a reference type for a SWID tag; name, version, tagVersion, patch and
+        # the embedded tag text have no 2.0 place and are dropped.
+        c.setdefault("externalReferences", []).append({"type": "swid-tag", "url": swid["url"]})
     tag = [p for p in props if p["name"] == P + "subjectIdentifier"]
     if tag:
         idents.append({"scheme": {"name": "tag-uri", "description": "A tag URI (RFC 4151)."},
@@ -267,8 +275,9 @@ def main(argv):
         return 2
     bom = json.load(open(argv[1], encoding="utf-8"))
     out = convert(bom)
-    subject = out.get("inventories", [{}])[0].get("subject", {})
-    if not (subject.get("type") and subject.get("name")):
+    legacy = not str(bom.get("specVersion", "")).startswith("2.")
+    subject = out["inventories"][0]["subject"] if legacy else {}
+    if legacy and not (subject.get("type") and subject.get("name")):
         print("%s names no subject (metadata.component); CycloneDX 2.0 requires the subject's type and "
               "name. Add metadata.component and convert again." % argv[1], file=sys.stderr)
         return 1

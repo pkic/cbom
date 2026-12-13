@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory() as tmp:
             check("%s has no metadata.component and is refused" % os.path.basename(path),
                   r.returncode == 1 and "metadata.component" in r.stderr and not os.path.exists(out),
                   "exit %d, %s" % (r.returncode, r.stderr.strip()[-200:]))
-            src["metadata"]["component"] = copy.deepcopy(SUBJECT)
+            src.setdefault("metadata", {})["component"] = copy.deepcopy(SUBJECT)
             path = os.path.join(tmp, "with-subject-" + os.path.basename(path))
             json.dump(src, open(path, "w"))
             out = os.path.join(tmp, "out-" + os.path.basename(path))
@@ -95,9 +95,25 @@ with tempfile.TemporaryDirectory() as tmp:
     check("no-subject: convert() writes no type or name for a subject the document does not give",
           "type" not in subject_of(o) and "name" not in subject_of(o), json.dumps(subject_of(o)))
 
+    # 2.x input passes through the command line unchanged, whatever its subject looks like
+    for label, inv in (("a componentReference subject", [{"bom-ref": "i", "subject": {"ref": "x"}}]),
+                       ("no inventories", []),
+                       ("a string subject", [{"bom-ref": "i", "subject": "x"}])):
+        twenty = {"specFormat": "CycloneDX", "specVersion": "2.0", "inventories": inv}
+        p20 = os.path.join(tmp, "in20.json")
+        o20 = os.path.join(tmp, "out20.json")
+        json.dump(twenty, open(p20, "w"))
+        if os.path.exists(o20):
+            os.remove(o20)
+        r = run(p20, o20)
+        same = os.path.exists(o20) and json.load(open(o20)) == twenty
+        check("2.x input with %s passes the command line unchanged" % label,
+              r.returncode == 0 and same, "exit %d, %s" % (r.returncode, r.stderr.strip()[-200:]))
+
     # identifiers
     comp = {"type": "library", "bom-ref": "lib", "name": "lib", "purl": "pkg:generic/lib@1",
-            "cpe": "cpe:2.3:a:x:lib:1:*:*:*:*:*:*:*", "swid": {"tagId": "x.lib.1", "name": "lib"},
+            "cpe": "cpe:2.3:a:x:lib:1:*:*:*:*:*:*:*", "swid": {"tagId": "x.lib.1", "name": "lib", "tagVersion": 1,
+                                                  "url": "https://example.org/x.lib.1.swidtag"},
             "swhid": ["swh:1:cnt:94a9ed024d3859793618152ea559a168bbcbb5e2"],
             "omniborId": ["gitoid:blob:sha1:261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"]}
     o = cdx17_to_20.convert(doc({"component": dict(SUBJECT, cpe="cpe:2.3:a:x:app:1:*:*:*:*:*:*:*")}, [comp]))
@@ -106,7 +122,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check("identifiers: purl, cpe, swhid, omniborId and swid become identifiers",
           sorted(schemes) == ["cpe", "omniborid", "purl", "swhid", "swid"], json.dumps(lib.get("identifiers")))
     check("identifiers: no 1.x identity key is left on any element",
-          not any(k in el for el in (lib, subject_of(o)) for k in ("cpe", "swid", "swhid", "omniborId", "purl")))
+          not any(k in el for el in (lib, subject_of(o)) for k in ("cpe", "swid", "swhid", "omniborId", "purl")),
+          json.dumps([k for el in (lib, subject_of(o)) for k in el]))
+    check("identifiers: swid.url is kept as a swid-tag external reference; other swid fields are dropped",
+          lib.get("externalReferences") == [{"type": "swid-tag", "url": "https://example.org/x.lib.1.swidtag"}]
+          and "swid" not in json.dumps(lib.get("identifiers")).replace('"swid"', ""), json.dumps(lib))
     sid = (subject_of(o).get("identifiers") or [{}])[0]
     check("identifiers: the subject's cpe is asserted by the author party",
           sid.get("party") == cdx17_to_20.ASSERTER_REF
