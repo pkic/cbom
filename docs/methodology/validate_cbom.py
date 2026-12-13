@@ -1047,12 +1047,27 @@ def _asset_type(el):
     return (el or {}).get("cryptoProperties", {}).get("assetType")
 
 
-def _algorithms(refs, comps, prims):
+def _primitive(c):
+    if _asset_type(c) != "algorithm":
+        return None
+    return c["cryptoProperties"].get("algorithmProperties", {}).get("primitive")
+
+
+def _algorithms(refs, comps, prims, parts=None):
+    """Names of the linked algorithms whose primitive is in prims.
+
+    With parts (bom-ref -> dependsOn), a linked algorithm with primitive
+    combiner also counts when one of the algorithms it depends on has a
+    primitive in prims. The combination is named, not its parts: a hybrid
+    group written as a combiner of ML-KEM-768 and x25519 reads as
+    X25519MLKEM768, the same fact a single kem entry states. One level only."""
     names = []
     for r in refs:
         c = comps.get(r)
-        if _asset_type(c) == "algorithm" and \
-                c["cryptoProperties"].get("algorithmProperties", {}).get("primitive") in prims:
+        prim = _primitive(c)
+        if prim in prims or (parts is not None and prim == "combiner" and
+                             any(isinstance(d, str) and _primitive(comps.get(d)) in prims
+                                 for d in parts.get(r, []))):
             names.append(c.get("name"))
     return _unique(names)
 
@@ -1216,8 +1231,9 @@ def extract_interfaces(bom, registry=None):
             "_stageOwn": single.get("lifecycleStage"),
             "lifecycleStage": single.get("lifecycleStage") or product["docStage"],
         })
-        for attr, prims in (("keyExchange", KEX_PRIMS), ("encryption", ENC_PRIMS)):
-            iface[attr] = _collapse(multi[attr]) if attr in multi else _collapse(_algorithms(arefs, comps, prims))
+        for attr, prims, parts in (("keyExchange", KEX_PRIMS, deps), ("encryption", ENC_PRIMS, None)):
+            iface[attr] = _collapse(multi[attr]) if attr in multi \
+                else _collapse(_algorithms(arefs, comps, prims, parts))
         iface["authentication"] = _collapse(multi["authentication"]) if "authentication" in multi \
             else _collapse(_signature_algorithms(arefs, comps))
         mats = _material(arefs, comps)

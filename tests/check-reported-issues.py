@@ -7,6 +7,8 @@ behaviour, so the defect cannot come back without a test failing.
   #99   A BOM-Link fragment names a bom-ref, not the interfaceId label.
   #100  A guard key the evaluator does not read is refused, not ignored.
   #102  A claim over a refused document is valid against claim.schema.json.
+  #126  A combiner whose parts include a key-exchange primitive is key exchange
+        (review of #126, point 3).
 """
 import hashlib
 import json
@@ -146,5 +148,76 @@ except ValueError:
 report(proc.returncode == 4 and bands == ["unsupported"],
        "#102 a claim over a refused document states carrierBand 'unsupported'",
        "exit %d, bands %r" % (proc.returncode, bands))
+
+# ----------------------------------------------------------------- #126 ---
+# A hybrid TLS group written as a combiner that depends on its parts, as the
+# lab CBOMs in the #126 report write X25519MLKEM768. The TLS interface links
+# the group in place of x25519.
+sys.path.insert(0, M)
+import validate_cbom as V  # noqa: E402
+
+TLS = "crypto:protocol:tls-https"
+X25519 = "crypto:algo:x25519"
+
+
+def algorithm(ref, name, primitive):
+    return {"type": "cryptographic-asset", "bom-ref": ref, "name": name,
+            "cryptoProperties": {"assetType": "algorithm",
+                                 "algorithmProperties": {"primitive": primitive}}}
+
+
+def hybrid(case, algorithms, links, parts):
+    """The product record with the TLS interface linking links in place of x25519."""
+    bom = load(PRODUCT)
+    bom["inventories"][0]["components"] += [algorithm(*a) for a in algorithms]
+    related = find(bom, TLS)["cryptoProperties"]["protocolProperties"]["relatedCryptographicAssets"]
+    related[:] = [r for r in related if r.get("ref") != X25519] + \
+                 [{"type": "algorithm", "ref": ref} for ref in links]
+    bom["dependencies"] += [{"ref": ref, "dependsOn": on} for ref, on in parts.items()]
+    path = os.path.join(tmp, "kex-%s.cdx.json" % case)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(bom, fh, indent=1)
+    proc = run("validate_cbom.py", path, "profile-interface-disclosure.rules.json")
+    try:
+        kex = {i["interfaceId"]: i for i in V.extract_interfaces(bom)}[TLS]["keyExchange"]
+    except Exception as exc:  # a crash is a failure of the check, not of the script
+        kex = "error: %r" % exc
+    return proc, kex
+
+
+MLKEM = ("crypto:algo:ml-kem-768", "ML-KEM-768", "kem")
+GROUP = "crypto:algo:x25519mlkem768"
+
+proc, kex = hybrid("combiner", [MLKEM, (GROUP, "X25519MLKEM768", "combiner")],
+                   [GROUP], {GROUP: [MLKEM[0], X25519]})
+report(proc.returncode == 0 and kex == "X25519MLKEM768",
+       "#126 a combiner of ML-KEM-768 (kem) and x25519 (key-agree) is keyExchange X25519MLKEM768",
+       "exit %d, keyExchange %r\n%s" % (proc.returncode, kex, proc.stdout))
+
+proc, kex = hybrid("combiner-no-kex",
+                   [("crypto:algo:hkdf", "HKDF-SHA256", "kdf"), ("crypto:algo:sha256", "SHA-256", "hash"),
+                    (GROUP, "X25519MLKEM768", "combiner")],
+                   [GROUP], {GROUP: ["crypto:algo:hkdf", "crypto:algo:sha256"]})
+report(proc.returncode == 1 and kex is None and "[FAIL] interface-disclosure#I3" in proc.stdout,
+       "#126 a combiner with no key-exchange part is not key exchange",
+       "exit %d, keyExchange %r" % (proc.returncode, kex))
+
+proc, kex = hybrid("kem", [(GROUP, "X25519MLKEM768", "kem")], [GROUP], {})
+report(proc.returncode == 0 and kex == "X25519MLKEM768",
+       "#126 a single kem entry for the group is read as before",
+       "exit %d, keyExchange %r" % (proc.returncode, kex))
+
+OUTER, INNER = "crypto:algo:combiner-a", "crypto:algo:combiner-b"
+proc, kex = hybrid("cycle", [MLKEM, (OUTER, "Combiner-A", "combiner"), (INNER, "Combiner-B", "combiner")],
+                   [OUTER, INNER], {OUTER: [INNER, MLKEM[0]], INNER: [OUTER]})
+report(proc.returncode == 0 and kex == "Combiner-A",
+       "#126 combiners that depend on each other are read one level deep, without looping",
+       "exit %d, keyExchange %r\n%s" % (proc.returncode, kex, proc.stderr))
+
+proc, kex = hybrid("combiner-ref-object", [MLKEM, (GROUP, "X25519MLKEM768", "combiner")],
+                   [GROUP], {GROUP: [{"ref": MLKEM[0]}, X25519]})
+report(kex == "X25519MLKEM768" and "Traceback" not in proc.stderr,
+       "#126 a dependsOn item that is not a bom-ref string is skipped, not a crash",
+       "exit %d, keyExchange %r: %s" % (proc.returncode, kex, proc.stderr[-400:]))
 
 sys.exit(1 if failures else 0)
