@@ -1,0 +1,233 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "TEST FIXTURE: a CycloneDX 2.0 scanner document, kept as a static file and written by hand in shapes cdx17_to_20.py does not write: a subject named by the scanner, the TLS element nested inside a library, a dependency entry in which that library provides the TLS element, and an annotation that refers to the TLS element. Input of tests/check-scanner-converter.py.",
+  "serialNumber": "urn:uuid:2f6c1a90-5b7e-4d0a-9c3e-5ca9000a0003",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-12T10:00:00Z",
+    "properties": [
+      {
+        "name": "gitUrl",
+        "value": "https://example.org/example-idp.git"
+      },
+      {
+        "name": "commit",
+        "value": "0a1b2c3"
+      }
+    ]
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "name": "Example IdP",
+        "parties": [
+          {
+            "bom-ref": "party:scan-system",
+            "roles": [
+              {
+                "role": "asserter"
+              }
+            ],
+            "system": {
+              "label": "Example scanner"
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib-jdk",
+          "name": "openjdk",
+          "version": "21",
+          "identifiers": [
+            {
+              "party": "party:scan-system",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openjdk@21"
+                }
+              ]
+            }
+          ],
+          "components": [
+            {
+              "type": "cryptographic-asset",
+              "bom-ref": "4e1f6f0a-0001",
+              "name": "TLS",
+              "evidence": {
+                "occurrences": [
+                  {
+                    "location": "cluster/src/main/java/org/example/cluster/TlsTransport.java",
+                    "line": 41,
+                    "additionalContext": "javax.net.ssl.SSLContext#getInstance(Ljava/lang/String;)Ljavax/net/ssl/SSLContext;"
+                  }
+                ]
+              },
+              "cryptoProperties": {
+                "assetType": "protocol",
+                "protocolProperties": {
+                  "type": "tls"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "4e1f6f0a-0002",
+          "name": "ECDH",
+          "evidence": {
+            "occurrences": [
+              {
+                "location": "tokens/src/main/java/org/example/tokens/EcdhEs.java",
+                "line": 88
+              }
+            ]
+          },
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "key-agree"
+            },
+            "oid": "1.3.132.1.12"
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "4e1f6f0a-0003",
+          "name": "AES128-GCM",
+          "evidence": {
+            "occurrences": [
+              {
+                "location": "tokens/src/main/java/org/example/tokens/Jwe.java",
+                "line": 52
+              }
+            ]
+          },
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "mode": "gcm"
+            },
+            "oid": "2.16.840.1.101.3.4.1.6"
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "4e1f6f0a-0004",
+          "name": "RSASSA-PSS",
+          "evidence": {
+            "occurrences": [
+              {
+                "location": "tokens/src/main/java/org/example/tokens/JwsSigner.java",
+                "line": 30
+              }
+            ]
+          },
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature"
+            },
+            "oid": "1.2.840.113549.1.1.10"
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "4e1f6f0a-0005",
+          "name": "Ed25519",
+          "evidence": {
+            "occurrences": [
+              {
+                "location": "tokens/src/main/java/org/example/tokens/JwsSigner.java",
+                "line": 61
+              }
+            ]
+          },
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "ellipticCurve": "other/Ed25519"
+            },
+            "oid": "1.3.101.112"
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "4e1f6f0a-0006",
+          "name": "SHA1",
+          "evidence": {
+            "occurrences": [
+              {
+                "location": "legacy/src/main/java/org/example/legacy/LdapHash.java",
+                "line": 17
+              }
+            ]
+          },
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash"
+            },
+            "oid": "1.3.14.3.2.26"
+          }
+        },
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "4e1f6f0a-0007",
+          "name": "secret-key@4e1f6f0a-0003",
+          "evidence": {
+            "occurrences": [
+              {
+                "location": "tokens/src/main/java/org/example/tokens/Jwe.java",
+                "line": 50
+              }
+            ]
+          },
+          "cryptoProperties": {
+            "assetType": "related-crypto-material",
+            "relatedCryptoMaterialProperties": {
+              "type": "secret-key",
+              "size": 128
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "4e1f6f0a-0007",
+      "dependsOn": [
+        "4e1f6f0a-0003"
+      ]
+    },
+    {
+      "ref": "lib-jdk",
+      "provides": [
+        "4e1f6f0a-0001"
+      ]
+    }
+  ],
+  "annotations": [
+    {
+      "subjects": [
+        "4e1f6f0a-0001"
+      ],
+      "annotator": {
+        "organization": {
+          "name": "Example scanner"
+        }
+      },
+      "timestamp": "2026-12-12T10:00:00Z",
+      "text": "TLS context created without an explicit protocol version."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$comment": "TEST FIXTURE: an operator's answers for the working group's own network scanner output, docs/methodology/examples/legacy/cbom-keycloak-scanner-output.cdx.json. The operator knows which deployment was scanned and what each port is; the scanner saw only TLS on 443 and something on 9000. What an outside observer cannot see is left unanswered.",
+  "producer": {"name": "Example Org", "timestamp": "2026-12-12T10:00:00Z"},
+  "subject": {"type": "deployment", "name": "sso.example.org", "version": "unknown",
+              "identifier": "tag:example.org,2026:deployment/sso-prod"},
+  "lifecycleStage": "observed",
+  "coverage": "partial",
+  "interfaces": [
+    {"bom-ref": "svc-https", "scannerElement": {"bom-ref": "crypto:protocol:443"},
+     "name": "Main HTTPS listener (port 443)", "interfaceType": "service",
+     "endpointRoles": {"client": "browser or relying party", "server": "sso.example.org"}},
+    {"bom-ref": "mgmt-health", "scannerElement": {"bom-ref": "crypto:protocol:9000"},
+     "name": "Management and health (port 9000)", "interfaceType": "management",
+     "endpointRoles": {"client": "monitoring", "server": "sso.example.org"},
+     "protocol": "HTTP", "protocolVersion": "1.1",
+     "properties": {"keyExchange": "none", "encryption": "none", "authentication": "none"}}
+  ]
+}

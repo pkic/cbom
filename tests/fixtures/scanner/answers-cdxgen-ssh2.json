@@ -1,0 +1,17 @@
+{
+  "$comment": "TEST FIXTURE: answers for cdxgen-ssh2-1.7.cdx.json, written by a tester rather than by the ssh2 project. The tester knows the library offers an SSH server and an SSH client; what only the project can state is left unanswered. The two algorithms cdxgen found come from key-file parsing, so no interface claims them.",
+  "producer": {"name": "Example Org (tester)", "timestamp": "2026-12-12T10:00:00Z"},
+  "subject": {"type": "product", "componentType": "library", "name": "ssh2", "version": "1.17.0",
+              "identifier": "pkg:npm/ssh2@1.17.0",
+              "supplier": "ssh2 project"},
+  "lifecycleStage": "implemented",
+  "coverage": "partial",
+  "interfaces": [
+    {"bom-ref": "ssh-server", "name": "SSH server", "interfaceType": "service",
+     "endpointRoles": {"client": "SSH client", "server": "ssh2 Server"},
+     "protocol": "SSH", "protocolVersion": "2.0"},
+    {"bom-ref": "ssh-client", "name": "SSH client", "interfaceType": "service",
+     "endpointRoles": {"client": "ssh2 Client", "server": "SSH server"},
+     "protocol": "SSH", "protocolVersion": "2.0"}
+  ]
+}

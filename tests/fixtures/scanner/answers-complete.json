@@ -1,0 +1,37 @@
+{
+  "$comment": "TEST FIXTURE: the producer's answers for source-scan-1.6.cdx.json. With them the converted record conforms to the Interface Disclosure Baseline.",
+  "producer": {"name": "Example IdP project", "timestamp": "2026-12-12T10:00:00Z"},
+  "subject": {"type": "product", "componentType": "application", "name": "Example IdP", "version": "4.1.0",
+              "identifier": "pkg:generic/example-idp@4.1.0",
+              "supplier": "Example IdP project"},
+  "lifecycleStage": "implemented",
+  "coverage": "all-external",
+  "absent": {"vulnerability-statements": "not-published"},
+  "references": [
+    {"context": "sbom", "type": "bom", "url": "urn:cdx:2f6c1a90-5b7e-4d0a-9c3e-5ca9000a0002/1",
+     "sha256": "f7fb2a5e4fce638b0dd97b07191ab724ceed6f0a118339aa11a107190d5057f4",
+     "comment": "The SBOM of the same release: example-idp-sbom-1.6.cdx.json, by its SHA-256."}
+  ],
+  "interfaces": [
+    {"bom-ref": "int-cluster", "scannerElement": "TLS", "name": "Cluster transport",
+     "interfaceType": "peer", "endpointRoles": {"initiator": "node", "responder": "node"},
+     "protocolVersion": "1.3",
+     "properties": {"keyExchange": "deployment-defined", "encryption": "deployment-defined",
+                    "authentication": "deployment-defined",
+                    "implementingLibrary": "pkg:generic/openjdk@21"},
+     "references": [{"context": "configuration-guidance", "type": "documentation",
+                     "url": "https://example.org/example-idp/docs/cluster-tls",
+                     "accessProtocol": "web-page"}]},
+    {"bom-ref": "svc-tokens", "name": "Token endpoint", "interfaceType": "service",
+     "endpointRoles": {"issuer": "Example IdP", "relying-party": "client application"},
+     "protocol": "OIDC", "protocolVersion": "1.0",
+     "uses": ["ECDH", "AES128-GCM", "RSASSA-PSS", "Ed25519"],
+     "properties": {"implementingLibrary": "pkg:generic/example-idp-tokens@4.1.0"}},
+    {"bom-ref": "mgmt-admin", "name": "Admin API", "interfaceType": "management",
+     "endpointRoles": {"administrator": "admin client", "server": "Example IdP"},
+     "protocol": "OAuth 2.0", "protocolVersion": "2.0",
+     "uses": [{"bom-ref": "4e1f6f0a-0004"}],
+     "properties": {"keyExchange": "none", "encryption": "none",
+                    "implementingLibrary": "pkg:generic/example-idp-admin@4.1.0"}}
+  ]
+}
