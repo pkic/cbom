@@ -143,7 +143,7 @@ Its docstring lists every conversion. The main ones are:
 | `cryptoRefArray`, `algorithmRef`, `signatureAlgorithmRef`, `subjectPublicKeyRef` | `relatedCryptographicAssets` |
 | `securedBy.algorithmRef` (string) | `securedBy.algorithmRef` (array) |
 | `author`, `authors`, `publisher` on a component | `parties[]` with role `author` (a person) or `publisher` |
-| `evidence.identity` by `field` | `evidence.identity[]` by `scheme`; `group`, `name`, `version`, `hash` dropped (no 2.0 scheme) |
+| `evidence.identity` by `field` | `evidence.identity[]` by `scheme`; `group`, `version`, `hash` dropped (no 2.0 scheme); identity evidence for a `name` is dropped (2.0 has no scheme for a name); the element's 1.x `evidence.occurrences[]` are carried unchanged; the command line names each element whose name evidence is dropped, and says whether it has occurrences with a location |
 | protocol `type` `other` or `unknown` | no `type` (2.0 lists named protocol families only; the type is optional) |
 | `curve` | `ellipticCurve` |
 | `certificationLevel`; `moduleValidationScheme` with a `certification-report` | `certifications[]` |

@@ -1,0 +1,20 @@
+{
+  "$comment": "TEST FIXTURE: a tester's answers for cbomkit-keycloak-1.6.cdx.json, not the Keycloak project's. CBOMkit reports one TLS element for ten SSLContext call sites, two of them in the cluster cache (JpaJGroupsTlsConfigurator.java, CacheManagerFactory.java) and six in test code; the tester declares the cluster interface over it, and only its protocol is taken from the scan. CBOMkit ties no algorithm to an endpoint. The token endpoint's links are the tester's: ECDH is found in the JWE ECDH-ES algorithm providers and EdDSA in the generated EdDSA key provider. What the tester cannot vouch for is left unanswered.",
+  "producer": {"name": "Example Org (tester)", "timestamp": "2026-12-12T10:00:00Z"},
+  "subject": {"type": "product", "componentType": "application",
+              "name": "Keycloak", "version": "c5b391d",
+              "identifier": "pkg:github/keycloak/keycloak@c5b391d", "supplier": "Keycloak project"},
+  "lifecycleStage": "implemented",
+  "coverage": "partial",
+  "interfaces": [
+    {"bom-ref": "int-cache", "scannerElement": "TLS", "name": "Cluster cache (JGroups over TLS)",
+     "interfaceType": "peer", "endpointRoles": {"initiator": "Keycloak node", "responder": "Keycloak node"}},
+    {"bom-ref": "svc-oidc", "name": "OpenID Connect token endpoint", "interfaceType": "service",
+     "endpointRoles": {"issuer": "Keycloak", "relying-party": "client application"},
+     "protocol": "OIDC", "protocolVersion": "1.0",
+     "uses": ["EdDSA", "ECDH"]},
+    {"bom-ref": "mgmt-admin", "name": "Admin REST API", "interfaceType": "management",
+     "endpointRoles": {"administrator": "admin client", "server": "Keycloak"},
+     "protocol": "OAuth 2.0", "protocolVersion": "2.0"}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:2f6c1a90-5b7e-4d0a-9c3e-5ca9000a0002",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-12T10:00:00Z",
+    "component": {"type": "application", "bom-ref": "example-idp", "name": "Example IdP", "version": "4.1.0",
+                  "purl": "pkg:generic/example-idp@4.1.0"},
+    "properties": [
+      {"name": "pkic:example:comment", "value": "TEST FIXTURE: the SBOM that answers-complete.json points to, so that its reference carries the SHA-256 of a real file. Written by hand; the product is illustrative."}
+    ]
+  },
+  "components": [
+    {"type": "library", "bom-ref": "pkg:generic/openjdk@21", "name": "openjdk", "version": "21",
+     "purl": "pkg:generic/openjdk@21"}
+  ],
+  "dependencies": [
+    {"ref": "example-idp", "dependsOn": ["pkg:generic/openjdk@21"]}
+  ]
+}

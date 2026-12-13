@@ -19,7 +19,12 @@ will need revisiting when 2.0 is released.
   authors, author, publisher on a component   parties[] with role author (a person) or
                                               publisher
   evidence.identity field                     evidence.identity scheme, as an array; group,
-                                              name, version and hash dropped (no 2.0 scheme)
+                                              version and hash dropped (no 2.0 scheme)
+  evidence.identity field 'name'              dropped (2.0 has no scheme for a name); the
+                                              element's 1.x occurrences are carried unchanged;
+                                              the command line names each element whose name
+                                              evidence is dropped, and says whether it has
+                                              occurrences with a location
   protocolProperties.cryptoRefArray           protocolProperties.relatedCryptographicAssets
   protocolProperties.type 'other', 'unknown'  dropped; 2.0 has no such value and the type
                                               is optional
@@ -41,7 +46,9 @@ certifications[] entry.
 
 Usage: python3 cdx17_to_20.py <in-1.x.json> <out-2.0.json>
 Exit code: 0 converted; 1 a 1.x input has no metadata.component (nothing is written);
-2 wrong arguments. A 2.x input is copied unchanged.
+2 wrong arguments. A 2.x input is copied unchanged. On stderr the command line names
+each element whose identity evidence for the name is dropped, and says whether it has
+occurrences with a location.
 """
 import copy
 import json
@@ -59,7 +66,8 @@ VALIDATION_SCHEMES = {"fips-140-3": "FIPS 140-3", "fips-140-2": "FIPS 140-2",
 
 
 # 1.x evidence.identity 'field' to the 2.0 identity scheme. group, name, version and
-# hash are not identifier schemes in 2.0, so identity evidence for them is dropped.
+# hash are not identifier schemes in 2.0, so identity evidence for them is dropped; see
+# name_evidence_report() for a name.
 IDENTITY_SCHEMES = {"purl": "purl", "cpe": "cpe", "swid": "swid", "swhid": "swhid",
                     "omniborId": "omniborid"}
 
@@ -88,6 +96,31 @@ def every(items):
         yield c
         yield from every(c.get("components"))
         yield from every(c.get("services"))
+
+
+def name_evidence_report(bom):
+    """One line per 1.x element whose identity evidence for the name is dropped (2.0 has no
+    identity scheme for a name), saying whether its 1.x occurrences, carried unchanged, give
+    a location. Entries that are not JSON objects are skipped."""
+    if str(bom.get("specVersion", "")).startswith("2."):
+        return []
+    md = bom.get("metadata", {})
+    tools = md.get("tools") if isinstance(md.get("tools"), dict) else {}
+    lines = []
+    for c in every([md.get("component") or {}] + (tools.get("components") or [])
+                   + (bom.get("components") or []) + (bom.get("services") or [])):
+        ev = c.get("evidence") if isinstance(c.get("evidence"), dict) else {}
+        ident = ev.get("identity")
+        ident = [ident] if isinstance(ident, dict) else ident if isinstance(ident, list) else []
+        if not any(isinstance(e, dict) and e.get("field") == "name" for e in ident):
+            continue
+        occ = ev.get("occurrences") if isinstance(ev.get("occurrences"), list) else []
+        located = sum(1 for o in occ if isinstance(o, dict) and o.get("location"))
+        lines.append("%s: identity evidence for the name is dropped (2.0 has no identity scheme for a "
+                     "name); %s" % (c.get("bom-ref") or c.get("name") or "(element with no bom-ref or name)",
+                                    "its 1.x occurrences are kept (%d with a location)" % located if located
+                                    else "it gives no occurrence location"))
+    return lines
 
 
 def related(refs, comps, default="algorithm"):
@@ -281,9 +314,12 @@ def main(argv):
         print("%s names no subject (metadata.component); CycloneDX 2.0 requires the subject's type and "
               "name. Add metadata.component and convert again." % argv[1], file=sys.stderr)
         return 1
+    dropped = name_evidence_report(bom)
     with open(argv[2], "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
+    for line in dropped:
+        print("%s: %s" % (argv[1], line), file=sys.stderr)
     return 0
 
 

@@ -19,6 +19,11 @@ mappings one by one:
   no-subject              no placeholder subject; the command line refuses
   identifiers             cpe, swid, swhid and omniborId become identifiers
   nested                  nested components and services are converted
+  identity-name           identity evidence for a name is dropped; the element's 1.x
+                          occurrences are carried unchanged; the command line names
+                          each such element and says whether it has occurrences
+                          with a location; an occurrence that is not an object
+                          raises nothing
 
 Skips the schema step, as check-cyclonedx.py does, when jsonschema 4.18 or later
 is not installed.
@@ -151,6 +156,48 @@ with tempfile.TemporaryDirectory() as tmp:
           nsvc.get("bom-ref") == "svc-inner" and nsvc.get("type") == "service" and "authenticated" not in nsvc
           and "services" not in entries[1], json.dumps(entries[1]))
     built["nested"] = o
+
+    # identity-name
+    name_ev = {"field": "name", "confidence": 1, "concludedValue": "ML-KEM-768",
+               "methods": [{"technique": "instrumentation", "confidence": 1}]}
+    here = {"location": "src/kex.c", "line": 41, "offset": 1200, "symbol": "kem_encaps",
+            "additionalContext": "OQS_KEM_encaps(kem, ct, ss, pk)"}
+    alg = {"type": "cryptographic-asset", "cryptoProperties": {"assetType": "algorithm"}}
+    located = dict(alg, **{"bom-ref": "alg:mlkem", "name": "ML-KEM-768", "evidence": {
+        "identity": [name_ev, dict(name_ev, methods=[{"technique": "source-code-analysis", "confidence": 1,
+                                                      "value": "src/kex.c#41"}])],
+        "occurrences": [here]}})
+    unlocated = dict(alg, **{"bom-ref": "alg:x25519", "name": "X25519",
+                             "evidence": {"identity": [dict(name_ev, concludedValue="X25519")]}})
+    p = os.path.join(tmp, "identity-name.json")
+    json.dump(doc({"component": SUBJECT}, [located, unlocated]), open(p, "w"))
+    out = os.path.join(tmp, "out-identity-name.json")
+    r = run(p, out)
+    o = json.load(open(out)) if r.returncode == 0 else {}
+    entries = {c.get("bom-ref"): c for c in (o.get("inventories") or [{}])[0].get("components", [])}
+    ev = entries.get("alg:mlkem", {}).get("evidence", {})
+    dropped = "identity evidence for the name is dropped (2.0 has no identity scheme for a name); "
+    check("identity-name: with a location, the name evidence is dropped, the occurrence is carried unchanged "
+          "(location, line, offset, symbol, additionalContext) and the command line says the occurrences are kept",
+          r.returncode == 0 and "identity" not in ev and ev.get("occurrences") == [here]
+          and "alg:mlkem: " + dropped + "its 1.x occurrences are kept (1 with a location)" in r.stderr,
+          "exit %d, %s; %s" % (r.returncode, r.stderr.strip()[-300:], json.dumps(ev)))
+    check("identity-name: without a location, the name evidence is dropped and the command line says the element "
+          "gives no occurrence location",
+          r.returncode == 0 and "evidence" not in entries.get("alg:x25519", {"evidence": 1})
+          and "alg:x25519: " + dropped + "it gives no occurrence location" in r.stderr,
+          "exit %d, %s; %s" % (r.returncode, r.stderr.strip()[-300:], json.dumps(entries.get("alg:x25519"))))
+    if r.returncode == 0:
+        outs.append(out)
+    odd = dict(alg, **{"bom-ref": "alg:odd", "name": "X25519",
+                       "evidence": {"identity": [name_ev], "occurrences": ["src/kex.c"]}})
+    p = os.path.join(tmp, "identity-name-odd.json")
+    json.dump(doc({"component": SUBJECT}, [odd]), open(p, "w"))
+    r = run(p, os.path.join(tmp, "out-identity-name-odd.json"))
+    check("identity-name: an occurrence that is not an object raises nothing; the element is reported",
+          r.returncode == 0 and "Traceback" not in r.stderr
+          and "alg:odd: " + dropped + "it gives no occurrence location" in r.stderr,
+          "exit %d, %s" % (r.returncode, r.stderr.strip()[-300:]))
 
     for name, o in built.items():
         path = os.path.join(tmp, "built-%s.json" % name)

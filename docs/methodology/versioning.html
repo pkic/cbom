@@ -87,7 +87,7 @@ nav: versioning
       <tr><td><code>supplier</code>, <code>manufacturer</code> on a component</td><td><code>parties[]</code>, each with a role</td></tr>
       <tr><td><code>cryptoRefArray</code>, <code>algorithmRef</code> and the certificate references</td><td><code>relatedCryptographicAssets[]</code></td></tr>
       <tr><td><code>author</code>, <code>authors</code>, <code>publisher</code> on a component</td><td><code>parties[]</code> with role <code>author</code> (a person) or <code>publisher</code></td></tr>
-      <tr><td><code>evidence.identity</code> by <code>field</code></td><td><code>evidence.identity[]</code> by <code>scheme</code>; <code>group</code>, <code>name</code>, <code>version</code> and <code>hash</code> have no 2.0 scheme and are dropped</td></tr>
+      <tr><td><code>evidence.identity</code> by <code>field</code></td><td><code>evidence.identity[]</code> by <code>scheme</code>; <code>group</code>, <code>version</code> and <code>hash</code> have no 2.0 scheme and are dropped. Identity evidence for a <code>name</code> is dropped (2.0 has no scheme for a name); the element's 1.x <code>evidence.occurrences[]</code> are carried unchanged; the command line names each element whose name evidence is dropped, and says whether it has occurrences with a location</td></tr>
       <tr><td>protocol <code>type</code> <code>other</code> or <code>unknown</code></td><td>no <code>type</code>: 2.0 lists named protocol families only and makes the type optional</td></tr>
       <tr><td><code>curve</code> (deprecated in 1.7)</td><td><code>ellipticCurve</code>, enumerated</td></tr>
       <tr><td><code>certificationLevel</code>; module validation as a property</td><td><code>certifications[]</code></td></tr>

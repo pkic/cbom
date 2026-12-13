@@ -144,7 +144,7 @@ else
   printf '%s\n' "$OUT"
 fi
 
-for script in validate_cbom.py check_profile.py evaluate_policy.py compare_stages.py cdx17_to_20.py; do
+for script in validate_cbom.py check_profile.py evaluate_policy.py compare_stages.py cdx17_to_20.py scanner_to_profile.py; do
   if "$PY" -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" "$M/$script" 2>/dev/null; then
     ok "$script parses"
   else
@@ -964,6 +964,12 @@ echo "cdx17_to_20.py on legacy examples and scanner output"
 OUT="$("$PY" "$ROOT/tests/check-cdx17-to-20.py" 2>&1)"; RC=$?
 printf '%s\n' "$OUT" | sed 's/^/  /'
 if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else failed=$((failed + 1)); fi
+
+echo
+echo "A scanner's CBOM in the profile form (issue #108)"
+OUT="$("$PY" "$ROOT/tests/check-scanner-converter.py" 2>&1)"; RC=$?
+printf '%s\n' "$OUT" | tail -1 | sed 's/^/  /'
+if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else printf '%s\n' "$OUT" | grep FAIL -A1; failed=$((failed + 1)); fi
 
 echo
 echo "Defects reported on GitHub"
