@@ -343,6 +343,13 @@ for scan, answers, name in ((SCAN, ANSWERS, "out.json"), (SCAN20, ANSWERS, "from
           "the scanner's" % os.path.basename(scan),
           lambda: (not problems and output(out)["metadata"].get("timestamp") == load(scan)["metadata"].get("timestamp"),
                    problems))
+rc, rep, err, out = convert(CDXGEN, CDXGEN_ANSWERS, "cdxgen-name.json")
+md5 = ("crypto/algorithm/md5@1.2.840.113549.2.5: identity evidence for the name is dropped (2.0 has no identity "
+       "scheme for a name); its 1.x occurrences are kept (2 with a location)")
+check("cdxgen-ssh2-1.7.cdx.json: each element whose identity evidence for the name is dropped is a note, on stderr "
+      "and in the --json report, saying whether its occurrences with a location are kept",
+      lambda: (os.path.exists(out) and "note: " + md5 in err and md5 in rep.get("converter", {}).get("notes", []),
+               err[-400:]))
 doc = output(T("net-base.json"))
 check("the answered names are on the new elements; the scanner's names stay on its elements",
       lambda: (component(doc, "crypto:protocol:443")["name"] == "TLS on port 443"

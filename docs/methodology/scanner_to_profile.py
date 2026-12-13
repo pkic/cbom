@@ -894,7 +894,7 @@ def convert(scanner, answers, profile, vocab, digests, state):
     document was found valid against the schema, for the message on an internal error."""
     base = as_v2(scanner)
     check_answers(answers, vocab)
-    notes = []
+    notes = cdx17_to_20.name_evidence_report(scanner)
     # The answers may supply the subject's type and name, so the scanner's document is checked without them.
     probe = copy.deepcopy(base)
     for key in ("type", "name"):
