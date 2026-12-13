@@ -1,0 +1,150 @@
+instrument:
+  id: uk-ncsc-pqc-timelines-2025
+  title: "NCSC Timelines for migration to post-quantum cryptography, guidance of the UK National Cyber Security Centre (version 1.0)"
+  jurisdiction: GB
+  kind: guidance
+  published: 2025-03-20
+  appliesTo: "UK industry, government and regulators. The core timelines are relevant to all organisations, and the guidance is aimed mainly at large organisations, operators of critical national infrastructure, including industrial control systems, and companies with bespoke IT"
+  source: https://www.ncsc.gov.uk/guidance/pqc-migration-timelines
+  summary: >
+    Sets three target dates, which it calls indicative timelines. By 2028, an
+    organisation defines its migration goals, completes a discovery of the services and
+    infrastructure that depend on cryptography, and builds an initial migration plan. By
+    2031, it carries out its early, highest-priority migrations and refines the plan. By
+    2035, it completes the migration of all its systems, services and products. The
+    guidance says the discovery is not meant as a formal asset register. It names the
+    algorithms that NIST has standardised (ML-KEM, ML-DSA and SLH-DSA, and LMS and XMSS
+    for a more limited set of uses) without parameter sets. The NCSC's recommendations
+    on parameter sets and on hybrid schemes are in other publications, which this entry
+    does not record. The page showed version 1.0, published and last reviewed on
+    20 March 2025, when it was read on 2026-12-13. The NCSC's statement of 1 December
+    2026 says its advice is unchanged, and its statement of 2 December 2026 gives
+    1 January 2031 as the date for the highest-priority actions.
+
+questions:
+  - id: UK-PQC-2028-discovery
+    clause: "Executive summary and timeline table, by 2028, with the section on discovery and assessment: a full discovery of the services and infrastructure that depend on cryptography"
+    checked: primary
+    question: >
+      How is data protected in transit and at rest on each interface of a system, and
+      which components does the system depend on?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [P1, I1, I2, I3, I4, I5, I9, I10, R1]
+      - profile: pkic.example.system-disclosure
+        rules: [P1, P2, I1, I3]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
+    rationale: >
+      The baseline requires the protocol and algorithms of every interface, the
+      key-wrapping algorithm of every storage interface, the implementing library of
+      each (which a producer may withhold), and a link to the SBOM. A system record
+      joins the product records a system is built from. The guidance asks for an
+      understanding of each system, with its versions and dependencies, and not for a
+      detailed inventory of every item. The scale of each system, which it also asks
+      for, is the organisation's own count and not a fact in a CBOM.
+
+  - id: UK-PQC-2028-data
+    clause: "Discovery and assessment, and developing the migration plan: a record of the data held, with its expected lifetime and its value to an adversary, and priority for the services that process the most valuable or long-lived data"
+    checked: primary
+    question: >
+      Which interfaces carry the most valuable or longest-lived data, so that their
+      services are migrated first?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I12]
+      - profile: pkic.example.deployment-disclosure
+        rules: [R3]
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The CBOM supplies the algorithm and, optionally, the kind of data an interface
+      carries, and a deployment record should point to the operator's data register.
+      How long the data lives, and what it is worth to an adversary, is known only to
+      the organisation.
+    gap: >
+      The lifetime and value of data stay with the organisation, in its own data
+      register, as for the NIS Cooperation Group roadmap (Q36 and Q37 of the question
+      register).
+
+  - id: UK-PQC-plan
+    clause: "Executive summary and timeline table: migration goals and an initial migration plan by 2028, and a refined plan by 2031"
+    checked: primary
+    question: >
+      Has the organisation defined its migration goals, built an initial migration
+      plan, and refined the plan by 2031?
+    evidence: []
+    levels: {expressible: "no", required: "no", evaluable: "no"}
+    verdict: out-of-scope
+    rationale: >
+      Whether goals are set and a plan exists is a fact about the organisation. A CBOM
+      describes the cryptography of a product, service or system. It supplies facts
+      that a plan is built from, and cannot show that the plan was made.
+
+  - id: UK-PQC-capability
+    clause: "Timeline table, 2028 and 2031, and developing the migration plan: dependencies on suppliers, long-lived hardware roots of trust that must migrate, infrastructure ready to support post-quantum cryptography, and a period in which traditional and post-quantum algorithms coexist"
+    checked: primary
+    question: >
+      Can each interface move to post-quantum cryptography, can old and new algorithms
+      coexist while it does, and can the product's keys, trust anchors and update
+      verifier be replaced?
+    evidence:
+      - profile: pkic.example.pqc-migration
+        rules: [I1, I2, I3, I4, I5, I6, I7, G1]
+      - profile: pkic.example.change-core
+        rules: [I16, I19, I20]
+    levels: {expressible: "yes", required: "yes", evaluable: "partly"}
+    verdict: deeper-profile
+    rationale: >
+      The PQC migration profile requires a capability status for every cryptographic
+      purpose, the algorithms each interface supports, how the capability is enabled,
+      the minimum product version, where key operations run and whether old and new
+      algorithms can coexist. The supplier's roadmap (R2), asked for at SHOULD, shows
+      what is planned. The change core requires whether stored keys and trust anchors
+      can be replaced and the algorithm that verifies an update, and asks at SHOULD
+      whether that verifier can be replaced. The baseline requires none of these, so a
+      reader must ask for these profiles by name. When to end support for the
+      traditional algorithms is a criterion the guidance leaves to the organisation.
+
+  - id: UK-PQC-2031-priority
+    clause: "Executive summary and timeline table, by 2031: the early, highest-priority migrations, to protect the most critical assets"
+    checked: primary
+    question: >
+      Has each highest-priority system moved to post-quantum cryptography, and was it
+      seen to use it?
+    evidence:
+      - profile: pkic.example.deployment-disclosure
+        rules: [I1, I2, I3]
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I5, I10]
+    levels: {expressible: "yes", required: "yes", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      Deployment records state the cryptography of each deployed interface, with how
+      and when it was observed. The guidance asks organisations to check that their
+      systems use post-quantum cryptography and do not fall back to traditional
+      cryptography, and an observed record carries the result of such a check. Which
+      systems are highest priority is the organisation's own classification.
+    gap: >
+      Priority stays with the organisation. It is an input to the policy, not a fact in
+      the CBOM.
+
+  - id: UK-PQC-2035-migration
+    clause: "Executive summary and timeline table, by 2035, with the section on timelines: complete the migration of all systems, services and products (target date 2035)"
+    checked: primary
+    question: >
+      Which public-key algorithms does each interface use for key establishment,
+      authentication and key wrapping, and which of them depend on traditional
+      public-key cryptography alone?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I5, I10]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
+    rationale: >
+      The baseline requires the key-exchange and authentication algorithms of every
+      interface, and the key-wrapping algorithm of every storage interface, with their
+      parameter sets. A policy can hold the 2035 target in the same form as the NIST IR
+      8547 schedule. The guidance does not say whether an interface that uses a hybrid
+      of a traditional and a post-quantum algorithm has completed its migration, so
+      the policy states which reading it takes.
