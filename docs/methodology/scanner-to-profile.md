@@ -135,7 +135,9 @@ refused (`INPUT:`), the output is invalid (`OUTPUT:`) or cannot be written, or o
 ## Limits
 
 - A scanner element that already carries `pkic:profile:interfaceType` cannot be answered.
-- `validate_cbom.py` does not follow a `combiner` to its parts: I3 stays unknown; the report says so.
+- `validate_cbom.py` reads a `combiner` only as key exchange, and only when an algorithm it depends
+  on directly is key exchange. A combiner for encryption or a signature, or one that reaches key
+  exchange only through another combiner, is not read; the report says so.
 - A 1.x subject keeps the `party:document-author` that `cdx17_to_20.py` writes, named
   `document author` when the 1.x document has no `metadata.supplier`. Where a supplier is known
   (answered, or the scanner's), every `UNKN` row of the report then adds "the author (document

@@ -774,14 +774,18 @@ def set_interface(bom, base, answer, el, used, cites, notes):
               "element %r as %s, to %s; link only what the interface uses over that element"
               % (ref, key, el.get("name"), show(value), show(final.get(key))))
 
-    # 6. A combiner the interface is linked to: the validator does not follow it.
+    # 6. A combiner the interface is linked to that the validator does not read: it reads a combiner as key
+    #    exchange when an algorithm the combiner depends on directly is one, and as nothing else.
     by_ref = {c.get("bom-ref"): c for c in flatten(base["inventories"][0]["components"])}
+    parts = {d.get("ref"): d.get("dependsOn", []) or [] for d in deps}
     for target in entry["dependsOn"]:
-        c = by_ref.get(target) or {}
-        if ((c.get("cryptoProperties") or {}).get("algorithmProperties") or {}).get("primitive") == "combiner":
-            notes.append("%s: %r is a combiner; validate_cbom.py reads no key exchange, encryption or signature "
-                         "algorithm from a combiner and does not follow it to the algorithms it combines, so what "
-                         "they would give (for a hybrid key exchange, I3) is not read" % (ref, c.get("name")))
+        c = by_ref.get(target)
+        if V._primitive(c) == "combiner" and not any(
+                isinstance(d, str) and V._primitive(by_ref.get(d)) in V.KEX_PRIMS for d in parts.get(target, [])):
+            notes.append("%s: %r is a combiner that depends directly on no key-exchange algorithm; validate_cbom.py "
+                         "reads a combiner only as key exchange, from the algorithms it depends on directly, so what "
+                         "it combines (for encryption or a signature, or through another combiner) is not read"
+                         % (ref, c.get("name")))
     return new, (from_scan, carried)
 
 

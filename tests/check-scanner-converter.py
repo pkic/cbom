@@ -883,9 +883,18 @@ hyb = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
 a = fans(uses=["X25519MLKEM768"], protocol="TLS", protocolVersion="1.3")
 del a["interfaces"][0]["scannerElement"]
 rc, rep, err, out = convert(hyb, a, "hybrid-out.json")
-said = [n for n in rep["converter"]["notes"] if "'X25519MLKEM768' is a combiner" in n]
-check("the report says the validator does not follow a combiner to the algorithms it combines; I3 is unknown",
-      lambda: (said and "does not follow it to the algorithms it combines" in said[0]
+said = [n for n in rep["converter"]["notes"] if "is a combiner" in n]
+check("I3 passes with the combiner's name, X25519MLKEM768, and the report has no note on the combiner",
+      lambda: (row(rep, "svc", "I3")["ok"] and row(rep, "svc", "I3")["state"] == "value"
+               and facts(out, "svc")["keyExchange"] == "X25519MLKEM768" and not said, (said, err[-300:])))
+hyb["components"].append({"type": "cryptographic-asset", "bom-ref": "outer", "name": "Outer", "cryptoProperties": {
+    "assetType": "algorithm", "algorithmProperties": {"primitive": "combiner"}}})
+hyb["dependencies"].append({"ref": "outer", "dependsOn": ["hybrid"]})
+a["interfaces"][0]["uses"] = ["Outer"]
+rc, rep, err, out = convert(hyb, a, "outer-out.json")
+said = [n for n in rep["converter"]["notes"] if "'Outer' is a combiner" in n]
+check("a combiner that reaches key exchange only through another combiner: I3 is unknown, and the report says so",
+      lambda: (said and "depends directly on no key-exchange algorithm" in said[0]
                and row(rep, "svc", "I3")["state"] == "unknown", (said, err[-300:])))
 
 print("16. A defect of the converter")
