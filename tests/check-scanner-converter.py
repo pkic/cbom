@@ -14,6 +14,10 @@ Inputs, in tests/fixtures/ unless noted:
   scanner/cbomkit-keycloak-1.6   trimmed from CBOMkit's published scan of Keycloak (Apache-2.0)
   cdx17/cdxgen-ssh2-1.7          trimmed from cdxgen 12.9.3 output for mscdex/ssh2
   examples/legacy/cbom-keycloak-scanner-output   the working group's network scanner example
+  scanner/lab-tls-1.7            not a scanner's: the CBOM a lab page's own code writes for a TLS 1.3
+                                 handshake over X25519MLKEM768, written as a combiner, with identity
+                                 evidence for each name and no SBOM pointer; answers-lab-tls.json for
+                                 it, by the lab's author
 
 One section per property of the converter, numbered as printed. The facts compared (facts_of)
 are every attribute validate_cbom.py extract_interfaces() returns for an element, with its markers,
@@ -49,6 +53,8 @@ NETSCAN = os.path.join(M, "examples", "legacy", "cbom-keycloak-scanner-output.cd
 NETANSWERS = os.path.join(FIX, "answers-network-scan.json")
 CDXGEN = os.path.join(ROOT, "tests", "fixtures", "cdx17", "cdxgen-ssh2-1.7.cdx.json")
 CDXGEN_ANSWERS = os.path.join(FIX, "answers-cdxgen-ssh2.json")
+LAB = os.path.join(FIX, "lab-tls-1.7.cdx.json")
+LAB_ANSWERS = os.path.join(FIX, "answers-lab-tls.json")
 PY = sys.executable
 sys.path.insert(0, M)
 import cdx17_to_20  # noqa: E402
@@ -907,6 +913,51 @@ check("is reported as one (exit 2), not as a fault of the scanner's document; no
       lambda: (r.returncode == 2 and "a defect of the converter" in r.stderr
                and (r.stderr.startswith("INTERNAL ERROR") or not SCHEMA) and not os.path.exists(T("defect.json")),
                r.stderr[-300:]))
+
+print("17. A CBOM a lab page's own code wrote, not a scanner: a TLS 1.3 handshake over X25519MLKEM768")
+lab = load(LAB)
+rc, rep, err, out = convert(LAB, LAB_ANSWERS, "lab-tls.json")
+iface = next((i for i in rep["report"]["interfaces"] if i["interfaceId"] == "int-tls13"), {})
+states = [(x, (row(rep, "int-tls13", x) or {}).get("state")) for x in ("I%d" % n for n in range(1, 10))]
+check("the interface over the CBOM's TLS element conforms: I1 to I9 pass, each with a value",
+      lambda: (iface.get("conforms") is True and states == [(x, "value") for x, _ in states]
+               and all(row(rep, "int-tls13", x)["ok"] for x, _ in states), (rc, states, err[-300:])))
+prims = {c["bom-ref"]: ((c.get("cryptoProperties") or {}).get("algorithmProperties") or {}).get("primitive")
+         for c in lab["components"]}
+tls = next(c for c in lab["components"] if c["bom-ref"] == "protocol/tls-1.3")
+check("I3 is read through the combiner: keyExchange is X25519MLKEM768, which the CBOM writes as a combiner of "
+      "ML-KEM-768 (kem) and x25519 (key-agree) related to the TLS element; it is from the scan, and no note is on it",
+      lambda: (prims["algorithm/X25519MLKEM768"] == "combiner"
+               and [prims[r] for r in dependencies(lab)["algorithm/X25519MLKEM768"]] == ["kem", "key-agree"]
+               and "algorithm/X25519MLKEM768" in [r["ref"] for r in tls["cryptoProperties"]["protocolProperties"][
+                   "relatedCryptographicAssets"]]
+               and facts(out, "int-tls13").get("keyExchange") == "X25519MLKEM768"
+               and rep["converter"]["factsFromScan"]["int-tls13"].get("keyExchange") == "scan"
+               and cited(output(out), "int-tls13").get("algorithm/X25519MLKEM768") == SCANNER
+               and not [n for n in rep["converter"]["notes"] if "is a combiner" in n],
+               (facts(out, "int-tls13"), rep["converter"].get("factsFromScan"))))
+named = [c for c in lab["components"] if [e.get("field") for e in (c.get("evidence") or {}).get("identity", [])]
+         == ["name"]]
+dropped = ["%s: identity evidence for the name is dropped (2.0 has no identity scheme for a name); it gives no "
+           "occurrence location" % c["bom-ref"] for c in named]
+got = [n for n in rep["converter"]["notes"] if "identity evidence for the name is dropped" in n]
+check("the eight algorithms the lab's code called carry identity evidence for the name, by instrumentation and with "
+      "no occurrence; each is a note, on stderr and in the --json report, that it is dropped and gives no location",
+      lambda: (len(named) == 8 and all(m.get("technique") == "instrumentation" and not c["evidence"].get("occurrences")
+                                       for c in named for e in c["evidence"]["identity"] for m in e["methods"])
+               and sorted(got) == sorted(dropped) and all("note: " + n in err for n in dropped),
+               ([c["bom-ref"] for c in named], got)))
+check("no location is invented: none of the eight converted elements has an occurrence",
+      lambda: (named and all(component(output(out), c["bom-ref"]) and not (component(output(out), c["bom-ref"]).get(
+          "evidence") or {}).get("occurrences") for c in named), [component(output(out), c["bom-ref"]) for c in named]))
+r1 = row(rep, None, "R1") or {}
+check("the document fails only R1: it points to no SBOM and states no absence, since the lab publishes none",
+      lambda: (rc == 1 and rep["verdict"] == "does-not-conform" and failed(rep) == ["interface-disclosure#R1"]
+               and (r1.get("attribute"), r1.get("state"), r1.get("detail")) ==
+               ("sbom", "undeclared", "no pointer to sbom, and no statement of absence"), (rc, failed(rep), r1)))
+refuses("the same answers declaring the SBOM absent ('sbom' is not a kind a document may declare absent)", LAB,
+        edit(LAB_ANSWERS, lambda a: a["absent"].__setitem__("sbom", "not-published")),
+        "'sbom' is not a kind the profiles let a document declare absent")
 
 shutil.rmtree(TMP, ignore_errors=True)
 print(("%d check(s) failed" % bad if bad else "all checks passed") +

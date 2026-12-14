@@ -1,0 +1,19 @@
+{
+  "$comment": "TEST FIXTURE: the answers of the lab's author for lab-tls-1.7.cdx.json, written by hand. They declare one interface over the CBOM's TLS 1.3 element, the handshake whose two ends run in the browser tab, and link X25519MLKEM768, AES-128-GCM and ML-DSA-65, which signs the end entity's certificate. The validator reads the combiner X25519MLKEM768 as key exchange, so I1 to I9 pass. The page has no management interface and publishes no vulnerability statements, as stated here. It publishes no SBOM either, and no profile lets a document declare an SBOM absent, so the converted document fails R1.",
+  "producer": {"name": "Quantum Daemons", "timestamp": "2026-12-14T05:00:00Z"},
+  "subject": {"type": "product", "name": "TLS Lab (/tls)", "version": "0c6e44a",
+              "identifier": "pkg:github/thedaemon-wizard/pqc-qkd-hybridnetwork@0c6e44a",
+              "supplier": "Quantum Daemons"},
+  "lifecycleStage": "implemented",
+  "coverage": "partial",
+  "absent": {"management-interface": "not-applicable-to-subject", "vulnerability-statements": "not-published"},
+  "interfaces": [
+    {"bom-ref": "int-tls13", "scannerElement": {"bom-ref": "protocol/tls-1.3"},
+     "name": "TLS 1.3 handshake computed in the browser tab", "interfaceType": "peer",
+     "endpointRoles": {"client": "lab client (in the tab)", "server": "lab server (in the tab)"},
+     "protocol": "TLS", "protocolVersion": "1.3",
+     "uses": [{"bom-ref": "algorithm/X25519MLKEM768"}, {"bom-ref": "algorithm/AES-128-GCM"},
+              {"bom-ref": "algorithm/ML-DSA-65"}],
+     "properties": {"implementingLibrary": "pkg:npm/%40noble/post-quantum@0.7.1"}}
+  ]
+}

@@ -1,0 +1,708 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:12fb867d-20e8-40ef-bc1e-3e9343c9f3b0",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-29T12:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "bom-ref": "tool/cbom",
+          "name": "pqcqkd-webui-frontend CBOM writer",
+          "description": "src/lib/cbom/cbom.ts, run in this browser"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "application/tls-lab",
+      "name": "TLS Lab (/tls)",
+      "description": "A page of the pqc-qkd-hybrid WebUI, run in this browser tab: a simulation, not the running stack. Its keys were made here from fresh random bytes and kept nowhere. Its own code runs the TLS 1.3 handshake and puts the shares and the secret of RFC 10024's hybrids together"
+    },
+    "properties": [
+      {
+        "name": "pkic:example:comment",
+        "value": "TEST FIXTURE: the CBOM that the /tls page of thedaemon-wizard/pqc-qkd-HybridNetwork (commit 0c6e44a) writes for one TLS 1.3 handshake over X25519MLKEM768, which the page's own code computes with both ends in a browser tab. It is written by the page's code, not by a scanner: this copy by the same code under the repository's unit tests (services/webui-frontend/src/lib/cbom/cbom.test.ts, with seeded random bytes and a fixed time), so that it can be written again byte for byte. X25519MLKEM768 is an algorithm with primitive combiner that depends on ML-KEM-768 (kem) and x25519 (key-agree). The eight algorithms the code called carry identity evidence with field 'name' and technique 'instrumentation', and no occurrence; AES-128-GCM, which the cipher suite names and the page does not run, carries none. No SBOM is published for the page, and the document points to none. Kept as the code wrote it; this comment is added. Input of tests/check-scanner-converter.py."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/X25519MLKEM768",
+      "name": "X25519MLKEM768",
+      "description": "RFC 10024 section 4: the ML-KEM-768 encapsulation key and an X25519 share from the client, the ciphertext and an X25519 share from the server, and the 64-byte shared secret ML-KEM's then X25519's",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "combiner",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ]
+        }
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "X25519MLKEM768",
+            "methods": [
+              {
+                "technique": "instrumentation",
+                "confidence": 1,
+                "value": "called by the lab's code in this tab: keygen, encapsulate, decapsulate"
+              }
+            ],
+            "tools": [
+              "tool/cbom"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/ML-KEM-768",
+      "name": "ML-KEM-768",
+      "description": "FIPS 203",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "nistQuantumSecurityLevel": 3,
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.4.2"
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "ML-KEM-768",
+            "methods": [
+              {
+                "technique": "instrumentation",
+                "confidence": 1,
+                "value": "called by the lab's code in this tab: keygen, encapsulate, decapsulate"
+              }
+            ],
+            "tools": [
+              "tool/cbom"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/x25519",
+      "name": "x25519",
+      "description": "RFC 7748, with the all-zero check of RFC 9846 section 7.4.2",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "nistQuantumSecurityLevel": 0,
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        },
+        "oid": "1.3.101.110"
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "x25519",
+            "methods": [
+              {
+                "technique": "instrumentation",
+                "confidence": 1,
+                "value": "called by the lab's code in this tab: keygen, keyderive"
+              }
+            ],
+            "tools": [
+              "tool/cbom"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/HKDF-SHA-256",
+      "name": "HKDF-SHA-256",
+      "description": "RFC 5869, as RFC 9846 section 7.1 uses it",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        },
+        "oid": "1.2.840.113549.1.9.16.3.28"
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "HKDF-SHA-256",
+            "methods": [
+              {
+                "technique": "instrumentation",
+                "confidence": 1,
+                "value": "called by the lab's code in this tab: keyderive"
+              }
+            ],
+            "tools": [
+              "tool/cbom"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/HMAC-SHA-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": [
+            "tag",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.113549.2.9"
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "HMAC-SHA-256",
+            "methods": [
+              {
+                "technique": "instrumentation",
+                "confidence": 1,
+                "value": "called by the lab's code in this tab: tag, verify"
+              }
+            ],
+            "tools": [
+              "tool/cbom"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/SHA-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "SHA-256",
+            "methods": [
+              {
+                "technique": "instrumentation",
+                "confidence": 1,
+                "value": "called by the lab's code in this tab: digest"
+              }
+            ],
+            "tools": [
+              "tool/cbom"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/AES-128-GCM",
+      "name": "AES-128-GCM",
+      "description": "Named by the cipher suite. Its keys and IVs are derived here (RFC 9846 section 7.3), but the record layer that would use them is left out, so it encrypts nothing in this tab",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "gcm"
+        },
+        "oid": "2.16.840.1.101.3.4.1.6"
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/ML-DSA-65",
+      "name": "ML-DSA-65",
+      "description": "FIPS 204",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "nistQuantumSecurityLevel": 3,
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.18"
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "ML-DSA-65",
+            "methods": [
+              {
+                "technique": "instrumentation",
+                "confidence": 1,
+                "value": "called by the lab's code in this tab: keygen, sign, verify"
+              }
+            ],
+            "tools": [
+              "tool/cbom"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm/ML-DSA-44",
+      "name": "ML-DSA-44",
+      "description": "FIPS 204",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "44",
+          "nistQuantumSecurityLevel": 2,
+          "executionEnvironment": "software-plain-ram",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.17"
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 1,
+            "concludedValue": "ML-DSA-44",
+            "methods": [
+              {
+                "technique": "instrumentation",
+                "confidence": 1,
+                "value": "called by the lab's code in this tab: keygen, sign, verify"
+              }
+            ],
+            "tools": [
+              "tool/cbom"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "public-key/root",
+      "name": "ML-DSA-65 public key of the root",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "99e29a8df5cfe31394c17296d994399fa78f61a1",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "37cc4c7263c25b5aad4a551b7b44eec7658ecd94e52df6d5a8583123845b512b"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm/ML-DSA-65"
+            }
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.18"
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "public-key/end-entity",
+      "name": "ML-DSA-44 public key of the end entity",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "5492f0d649c2b41b07f5cda05bf091d480487941",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "07cc8f8af67ec3cce8c3ffedeee8d3e537398a42f6c3bc76e046705060ac6ee1"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm/ML-DSA-44"
+            }
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.17"
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate/root",
+      "name": "Lab root (simulated)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "4D545B0EBDB1B517898B5FBACC5E5974",
+          "subjectName": "CN=Lab root (simulated),O=PQC-QKD Hybrid PoC lab",
+          "issuerName": "CN=Lab root (simulated),O=PQC-QKD Hybrid PoC lab",
+          "notValidBefore": "2026-11-29T11:59:00Z",
+          "notValidAfter": "2027-11-29T12:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "critical, CA:TRUE"
+            },
+            {
+              "commonExtensionName": "keyUsage",
+              "commonExtensionValue": "critical, Certificate Sign, CRL Sign"
+            },
+            {
+              "commonExtensionName": "subjectKeyIdentifier",
+              "commonExtensionValue": "99:E2:9A:8D:F5:CF:E3:13:94:C1:72:96:D9:94:39:9F:A7:8F:61:A1"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm/ML-DSA-65"
+            },
+            {
+              "type": "publicKey",
+              "ref": "public-key/root"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate/end-entity",
+      "name": "Lab end entity (simulated)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "49AF1966265784C4AA3AB1E57BBB9C10",
+          "subjectName": "CN=Lab end entity (simulated),O=PQC-QKD Hybrid PoC lab",
+          "issuerName": "CN=Lab root (simulated),O=PQC-QKD Hybrid PoC lab",
+          "notValidBefore": "2026-11-29T11:59:00Z",
+          "notValidAfter": "2026-12-29T12:00:00Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "pem",
+          "certificateExtensions": [
+            {
+              "commonExtensionName": "basicConstraints",
+              "commonExtensionValue": "critical, CA:FALSE"
+            },
+            {
+              "commonExtensionName": "keyUsage",
+              "commonExtensionValue": "critical, Digital Signature"
+            },
+            {
+              "commonExtensionName": "subjectKeyIdentifier",
+              "commonExtensionValue": "54:92:F0:D6:49:C2:B4:1B:07:F5:CD:A0:5B:F0:91:D4:80:48:79:41"
+            },
+            {
+              "commonExtensionName": "authorityKeyIdentifier",
+              "commonExtensionValue": "keyid:99:E2:9A:8D:F5:CF:E3:13:94:C1:72:96:D9:94:39:9F:A7:8F:61:A1"
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm/ML-DSA-65"
+            },
+            {
+              "type": "publicKey",
+              "ref": "public-key/end-entity"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol/tls-1.3",
+      "name": "TLS 1.3",
+      "description": "One full handshake, both ends in this tab, over X25519MLKEM768: the server's ML-DSA-44 certificate and CertificateVerify, the key schedule of RFC 9846 section 7.1 and both Finished messages; the record layer is left out",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "algorithms": [
+                "algorithm/AES-128-GCM",
+                "algorithm/SHA-256"
+              ],
+              "identifiers": [
+                "0x1301"
+              ],
+              "tlsGroups": [
+                "X25519MLKEM768"
+              ],
+              "tlsSignatureSchemes": [
+                "mldsa44"
+              ]
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm/X25519MLKEM768"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm/ML-DSA-44"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm/HKDF-SHA-256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm/HMAC-SHA-256"
+            },
+            {
+              "type": "certificate",
+              "ref": "certificate/end-entity"
+            },
+            {
+              "type": "certificate",
+              "ref": "certificate/root"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40noble/post-quantum@0.7.1",
+      "group": "@noble",
+      "name": "post-quantum",
+      "version": "0.7.1",
+      "description": "ML-DSA and ML-KEM, as installed in this build",
+      "purl": "pkg:npm/%40noble/post-quantum@0.7.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40noble/curves@2.4.0",
+      "group": "@noble",
+      "name": "curves",
+      "version": "2.4.0",
+      "description": "ECDSA, EdDSA and X25519, as installed in this build",
+      "purl": "pkg:npm/%40noble/curves@2.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40noble/hashes@2.4.0",
+      "group": "@noble",
+      "name": "hashes",
+      "version": "2.4.0",
+      "description": "SHA-2, SHA-3, HMAC, HKDF and PBKDF2, as installed in this build",
+      "purl": "pkg:npm/%40noble/hashes@2.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "application/tls-lab",
+      "dependsOn": [
+        "pkg:npm/%40noble/post-quantum@0.7.1",
+        "pkg:npm/%40noble/curves@2.4.0",
+        "pkg:npm/%40noble/hashes@2.4.0"
+      ],
+      "provides": [
+        "algorithm/X25519MLKEM768"
+      ]
+    },
+    {
+      "ref": "algorithm/X25519MLKEM768",
+      "dependsOn": [
+        "algorithm/ML-KEM-768",
+        "algorithm/x25519"
+      ]
+    },
+    {
+      "ref": "algorithm/ML-KEM-768"
+    },
+    {
+      "ref": "algorithm/x25519"
+    },
+    {
+      "ref": "algorithm/HKDF-SHA-256",
+      "dependsOn": [
+        "algorithm/HMAC-SHA-256"
+      ]
+    },
+    {
+      "ref": "algorithm/HMAC-SHA-256",
+      "dependsOn": [
+        "algorithm/SHA-256"
+      ]
+    },
+    {
+      "ref": "algorithm/SHA-256"
+    },
+    {
+      "ref": "algorithm/AES-128-GCM"
+    },
+    {
+      "ref": "algorithm/ML-DSA-65"
+    },
+    {
+      "ref": "algorithm/ML-DSA-44"
+    },
+    {
+      "ref": "public-key/root"
+    },
+    {
+      "ref": "public-key/end-entity"
+    },
+    {
+      "ref": "certificate/root"
+    },
+    {
+      "ref": "certificate/end-entity",
+      "dependsOn": [
+        "certificate/root"
+      ]
+    },
+    {
+      "ref": "protocol/tls-1.3",
+      "dependsOn": [
+        "algorithm/X25519MLKEM768",
+        "algorithm/ML-DSA-44",
+        "algorithm/HKDF-SHA-256",
+        "algorithm/HMAC-SHA-256",
+        "algorithm/SHA-256",
+        "algorithm/AES-128-GCM",
+        "certificate/end-entity"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40noble/post-quantum@0.7.1",
+      "provides": [
+        "algorithm/ML-KEM-768",
+        "algorithm/ML-DSA-65",
+        "algorithm/ML-DSA-44"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40noble/curves@2.4.0",
+      "provides": [
+        "algorithm/x25519"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40noble/hashes@2.4.0",
+      "provides": [
+        "algorithm/HKDF-SHA-256",
+        "algorithm/HMAC-SHA-256",
+        "algorithm/SHA-256"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "dependencies": [
+        "application/tls-lab",
+        "pkg:npm/%40noble/post-quantum@0.7.1",
+        "pkg:npm/%40noble/curves@2.4.0",
+        "pkg:npm/%40noble/hashes@2.4.0"
+      ]
+    }
+  ]
+}
