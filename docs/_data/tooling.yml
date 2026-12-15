@@ -68,10 +68,11 @@ tools:
     formats: [CycloneDX 1.6]
     status: active
     summary: >-
-      A SonarQube plugin, also known as CBOMkit-hyperion, that detects cryptographic assets in
-      Java, Python and Go source and writes a CBOM when its Cryptographic Inventory rule is enabled.
-    evidence: https://github.com/cbomkit/sonar-cryptography
-    checked: 2026-09-13
+      A SonarQube plugin, also known as CBOMkit-hyperion, that writes a CBOM when its
+      Cryptographic Inventory rule is enabled. The default build scans Java, Python and C#
+      source, with optional builds for Go and C/C++.
+    evidence: https://github.com/cbomkit/sonar-cryptography#build
+    checked: 2026-12-15
 
   - id: cbomkit-theia
     name: CBOMkit-theia
@@ -81,14 +82,14 @@ tools:
     license: Apache-2.0
     functions: [generate, consume]
     methods: [container, filesystem, keystore, configuration]
-    formats: [CycloneDX 1.6]
+    formats: [CycloneDX 1.6, CycloneDX 1.7]
     status: active
     summary: >-
       A command-line tool that finds certificates, keys, secrets and cryptographic configuration in
-      container images and directories and writes a CBOM, or enriches an existing one. It does not
-      scan source code.
-    evidence: https://github.com/cbomkit/cbomkit-theia
-    checked: 2026-09-13
+      container images and directories to generate or enrich a CBOM. New CBOMs use CycloneDX 1.7
+      by default or 1.6 with --spec-version 1.6.
+    evidence: https://github.com/cbomkit/cbomkit-theia#usage
+    checked: 2026-12-15
 
   - id: cbomkit-action
     name: CBOMkit-action
@@ -100,10 +101,10 @@ tools:
     methods: [source-code]
     status: active
     summary: >-
-      A GitHub Action that finds the modules in a repository, scans their Java and Python source,
-      and produces one CBOM per module as a workflow artifact.
-    evidence: https://github.com/cbomkit/cbomkit-action
-    checked: 2026-09-13
+      A GitHub Action that scans Java, Python and C# source and produces a CBOM for the
+      entire repository and one per module by default.
+    evidence: https://github.com/cbomkit/cbomkit-action#supported-languages-and-libraries
+    checked: 2026-12-15
 
   - id: cdxgen
     name: cdxgen
