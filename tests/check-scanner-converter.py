@@ -495,6 +495,34 @@ check("the external reference and component types an answer may use are read fro
           "referenceType": sch["cyclonedx-common-2.0"]["$defs"]["externalReference"]["properties"]["type"]["enum"],
           "componentType": sch["cyclonedx-component-2.0"]["$defs"]["component"]["properties"]["type"]["enum"]}, None))
 
+# Group attributes: the capability answers of the PQC migration profile (#142).
+PQC = os.path.join(M, "profile-pqc-migration.rules.json")
+CAP = "capabilityByPurpose:%s:%s"
+kem = {CAP % ("key-establishment", "capabilityStatus"): "available",
+       CAP % ("key-establishment", "validatedModeAvailability"): "no-validated-mode",
+       CAP % ("key-establishment", "roadmapRef"): "https://example.org/roadmap",
+       CAP % ("entity-authentication", "capabilityStatus"): "planned",
+       CAP % ("entity-authentication", "blockedBy"): load(PQC)["blockedByVocabulary"][0]}
+rc, rep, err, out = convert(fscan(), fans(kem), "groups.json", PQC)
+rows17 = {x["id"]: x for i in rep["report"]["interfaces"] for x in i["rows"]}
+passed = ["pqc-migration#G1.1[key-establishment]", "pqc-migration#G1.4[key-establishment]",
+          "pqc-migration#G1.1[entity-authentication]", "pqc-migration#G1.2[entity-authentication]"]
+check("a capability answer is accepted, and the validator reads each one from the output",
+      lambda: (rc == 1 and all(rows17[x]["ok"] and rows17[x]["state"] == "value" for x in passed),
+               (rc, err[-300:], sorted(rows17))))
+check("each is written on the new element as answered, and none is counted as a fact from the scan",
+      lambda: (all(facts(out, "svc").get(k) == v for k, v in kem.items())
+               and not [k for k in rep["converter"]["factsFromScan"]["svc"] if k.startswith("capabilityByPurpose")],
+               (facts(out, "svc"), rep["converter"]["factsFromScan"])))
+refuses("a purpose outside the vocabulary", fscan(), fans({CAP % ("key-exchange", "capabilityStatus"): "available"}),
+        "is not an attribute the profiles name")
+refuses("a group attribute no profile names", fscan(), fans({CAP % ("key-establishment", "status"): "available"}),
+        "is not an attribute the profiles name")
+refuses("a status outside the vocabulary", fscan(), fans({CAP % ("key-establishment", "capabilityStatus"): "yes"}),
+        "is not in the vocabulary")
+refuses("two values for one group attribute", fscan(),
+        fans({CAP % ("key-establishment", "capabilityStatus"): ["available", "planned"]}), "has one value")
+
 print("5. Answers must agree with what the scan supplies; comparison ignores case and order")
 for label, mutate, needle in (
         ("protocolVersion 1.2 where the scanner found TLS 1.3",

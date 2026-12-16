@@ -55,7 +55,9 @@ undeclared. Unanswered subject facts are listed on stderr and fail by name.
 ## What the answers may say
 
 - **Closed keys**: an unknown key, or a `properties` attribute no shipped profile (or the given
-  one) names, is refused.
+  one) names, is refused. An attribute of a group is named as the document writes it,
+  `<group>:<key>:<attribute>`, and takes one value: for example
+  `"capabilityByPurpose:key-establishment:capabilityStatus": "available"`.
 - **Closed vocabularies**: enumerated attributes (`interfaceType`, `coverage`, absence reasons,
   `executionEnvironment`, reference contexts and access protocols) take the profiles' values, and
   `subject.componentType` and a reference's `type` the pinned 2.0 schema's, spelt exactly as

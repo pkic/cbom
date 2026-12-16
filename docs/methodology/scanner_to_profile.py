@@ -164,6 +164,14 @@ def vocabulary(profile):
             if isinstance(r, dict) and isinstance(r.get("attribute"), str):
                 names["interface"].add(r["attribute"])
                 allow(r["attribute"], r.get("constraint") or {})
+        # A group attribute is named as the document writes it, <group>:<key>:<attribute>, with a key
+        # from the group's vocabulary.
+        for g in d.get("groupRules") or []:
+            for key in sorted(vocabs.get(g.get("keyVocabularyRef"), ())):
+                for m in g.get("members") or []:
+                    name = "%s:%s:%s" % (g["group"], key, m["attribute"])
+                    names["interface"].add(name)
+                    allow(name, m.get("constraint") or {})
         for r in d.get("productRules") or []:
             c = (r or {}).get("constraint") or {}
             if isinstance(c.get("productAttribute"), str):
@@ -230,6 +238,9 @@ def _check_properties(props, allowed, where, vocab):
             raise AnswerError("%s: %r is not an attribute the profiles name%s" % (
                 where, k, "; give it as %s, not inside properties" % k if k in DEDICATED else ""))
         _need(_texts(v), "%s.%s must be a string or a list of strings" % (where, k))
+        # The validator keeps one value per group attribute, so a second one would be lost.
+        _need(isinstance(v, str) or k.count(":") != 2, "%s.%s must be a string: a group attribute has one value"
+              % (where, k))
         _in_vocabulary(vocab, k, v, "%s.%s" % (where, k))
 
 
