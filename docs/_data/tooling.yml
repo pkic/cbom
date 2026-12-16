@@ -36,7 +36,7 @@
 #   tags         (optional) list of free-text tags
 
 meta:
-  updated: 2026-12-12
+  updated: 2026-12-16
 
 tools:
 
@@ -627,6 +627,22 @@ tools:
       deliverables.
     evidence: https://qtonicquantum.com/qscout
     checked: 2026-09-13
+
+  - id: quantvision
+    name: QuantVision
+    maintainer: Qubit Guard
+    url: https://qubitguard.com/quantvision/
+    licensing: commercial
+    functions: [generate, consume, analyse]
+    methods: [source-code, network, cloud, keystore]
+    formats: [CycloneDX 1.7]
+    status: active
+    summary: >-
+      Generates CBOMs from source repositories, cloud, KMS and HSM configurations, and passive network
+      packet captures. It also takes in CBOMs from other sources, combines them into one inventory, and
+      exports a CBOM of a point in time.
+    evidence: https://qubitguard.com/quantvision-faqs/
+    checked: 2026-12-16
 
   - id: ibm-quantum-safe-explorer
     name: IBM Quantum Safe Explorer
