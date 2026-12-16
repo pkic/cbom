@@ -11,6 +11,8 @@ behaviour, so the defect cannot come back without a test failing.
         does not disappear from the report.
   #126  A combiner whose parts include a key-exchange primitive is key exchange
         (review of #126, point 3).
+  #143  Malformed or missing input is a usage error (exit 2) with a short
+        message, not a traceback and exit 1.
 """
 import hashlib
 import json
@@ -252,5 +254,56 @@ proc, kex = hybrid("combiner-ref-object", [MLKEM, (GROUP, "X25519MLKEM768", "com
 report(kex == "X25519MLKEM768" and "Traceback" not in proc.stderr,
        "#126 a dependsOn item that is not a bom-ref string is skipped, not a crash",
        "exit %d, keyExchange %r: %s" % (proc.returncode, kex, proc.stderr[-400:]))
+
+# ----------------------------------------------------------------- #143 ---
+# Malformed input is a usage error (exit 2) with a short message, not a
+# validation failure (exit 1) with a traceback.
+malformed = os.path.join(tmp, "malformed.cdx.json")
+with open(malformed, "w", encoding="utf-8") as fh:
+    fh.write("{")
+proc = run("validate_cbom.py", malformed, "profile-interface-disclosure.rules.json")
+report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.stderr,
+       "#143 malformed CBOM JSON exits 2 with a short message, not a traceback",
+       "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
+
+missing = os.path.join(tmp, "missing.cdx.json")
+proc = run("validate_cbom.py", missing, "profile-interface-disclosure.rules.json")
+report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.stderr,
+       "#143 a missing CBOM file exits 2 with a short message, not a traceback",
+       "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
+
+not_object = os.path.join(tmp, "list.cdx.json")
+with open(not_object, "w", encoding="utf-8") as fh:
+    fh.write("[]")
+proc = run("validate_cbom.py", not_object, "profile-interface-disclosure.rules.json")
+report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.stderr,
+       "#143 a CBOM that is not a JSON object exits 2 with a short message",
+       "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
+
+malformed_profile = os.path.join(tmp, "malformed.rules.json")
+with open(malformed_profile, "w", encoding="utf-8") as fh:
+    fh.write("{")
+proc = run("validate_cbom.py", PRODUCT, malformed_profile)
+report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.stderr,
+       "#143 malformed profile JSON exits 2 with a short message, not a traceback",
+       "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
+
+not_object_profile = os.path.join(tmp, "list.rules.json")
+with open(not_object_profile, "w", encoding="utf-8") as fh:
+    fh.write("[]")
+proc = run("validate_cbom.py", PRODUCT, not_object_profile)
+report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.stderr
+       and "profile is not a JSON object" in proc.stderr,
+       "#143 a profile that is not a JSON object exits 2 with a short message",
+       "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
+
+not_object_claim = os.path.join(tmp, "list.claim.json")
+with open(not_object_claim, "w", encoding="utf-8") as fh:
+    fh.write("[]")
+proc = run("validate_cbom.py", PRODUCT, not_object_claim, "--verify-claim")
+report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.stderr
+       and "claim is not a JSON object" in proc.stderr,
+       "#143 a claim that is not a JSON object exits 2 with a short message",
+       "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
 
 sys.exit(1 if failures else 0)

@@ -80,7 +80,7 @@ against that profile and prints its verdict beside this one's.
 Exit codes:
     0  conforms
     1  does not conform
-    2  usage error
+    2  usage error, or an input document or profile cannot be read or parsed
     3  profile error, such as an override that relaxes an inherited rule
     4  refused: not evaluated, as distinct from evaluated and found short
     5  a claim does not match the document or the profiles it names
@@ -305,6 +305,8 @@ def load_profile(path):
     the profileId that imposed it, and notes records composition events."""
     with open(path, encoding="utf-8") as fh:
         prof = json.load(fh)
+    if not isinstance(prof, dict):
+        raise ValueError("profile is not a JSON object")
     notes = []
 
     tag = profile_tag(prof)
@@ -1010,6 +1012,8 @@ class Registry:
         with open(path, "rb") as fh:
             data = fh.read()
         bom = json.loads(data)
+        if not isinstance(bom, dict):
+            raise ValueError("document is not a JSON object")
         self.docs[doc_key(bom)] = {"path": path, "bom": bom,
                                    "sha256": hashlib.sha256(data).hexdigest()}
         return bom
@@ -2230,6 +2234,8 @@ def find_profile(search_dirs, profile_id, tag):
                     candidate = json.load(fh)
             except (OSError, ValueError):
                 continue
+            if not isinstance(candidate, dict):
+                continue
             if candidate.get("profileId") == profile_id:
                 return path
     return None
@@ -2280,15 +2286,29 @@ def main(argv):
     verifying = "--verify-claim" in argv
 
     registry = Registry()
-    for w in withs:
-        registry.add(w)
-    bom = registry.add(args[0])
+    for path in withs:
+        try:
+            registry.add(path)
+        except (OSError, ValueError) as err:
+            print("INPUT: cannot read %s: %s" % (path, err), file=sys.stderr)
+            return 2
+    try:
+        bom = registry.add(args[0])
+    except (OSError, ValueError) as err:
+        print("INPUT: cannot read %s: %s" % (args[0], err), file=sys.stderr)
+        return 2
 
     # --- verify a claim against this document -------------------------------
     if verifying:
         claim_path = args[1]
-        with open(claim_path, encoding="utf-8") as fh:
-            claim = json.load(fh)
+        try:
+            with open(claim_path, encoding="utf-8") as fh:
+                claim = json.load(fh)
+            if not isinstance(claim, dict):
+                raise ValueError("claim is not a JSON object")
+        except (OSError, ValueError) as err:
+            print("INPUT: cannot read %s: %s" % (claim_path, err), file=sys.stderr)
+            return 2
         # A claim names profiles by identity, so the verifier has to be told
         # where to look. The document's own directory first, because a producer
         # who ships a CBOM and a claim together usually ships the profile too.
@@ -2336,6 +2356,9 @@ def main(argv):
         except ProfileError as err:
             print("PROFILE ERROR: %s" % err, file=sys.stderr)
             return 3
+        except (OSError, ValueError) as err:
+            print("INPUT: cannot read %s: %s" % (path, err), file=sys.stderr)
+            return 2
         evaluations.append((prof, vd, rp))
 
     if as_claim:
@@ -2440,6 +2463,9 @@ def main(argv):
         except ProfileError as err:
             print("PROFILE ERROR: %s" % err, file=sys.stderr)
             return 3
+        except (OSError, ValueError) as err:
+            print("INPUT: cannot read %s: %s" % (cited_profile, err), file=sys.stderr)
+            return 2
         product = extract_product(bom)
         for r in product.get("cited", []):
             doc, _ref = split_bomlink(r.get("url"))

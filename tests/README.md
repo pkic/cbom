@@ -95,7 +95,7 @@ what this suite is an early form of.
 |---|---|
 | 0 | Conforms |
 | 1 | Does not conform |
-| 2 | Usage error |
+| 2 | Usage error, or an input document or profile could not be read or parsed |
 | 3 | Profile error, such as an override that relaxes an inherited rule |
 | 4 | Refused: the carrier version is below the profile's minimum, so nothing was assessed |
 
