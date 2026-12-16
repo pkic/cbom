@@ -393,3 +393,22 @@ move of payment estates from Triple DES to AES is a decision input, because it a
 RSA-2048 under the PCI PIN key-strength rule. Left: whether the baseline gains `encryptionSupported`.
 Proposed. Add `encryptionSupported`, the capability counterpart of `encryption`, at the same level as the
 other `Supported` attributes.
+
+**R2-44 — An interface whose type is unknown, at the entry depth.**
+From: issue #108 and issue #139. A source-code scanner can find a TLS endpoint without knowing whether it
+serves users, administrators or another system. Settled: the validator reports such an interface and does
+not leave it out (Publication 2, T2; #139). Left: whether an unknown type may satisfy the entry profile.
+Proposed. No. The interface counts for P1. I7 stays a MUST that `unknown` does not satisfy, because the
+reader needs the type to know which rules apply.
+
+**R2-45 — Where the security strength of an algorithm is kept.**
+From: issue #141. Settled: a CycloneDX CBOM names an algorithm as the CycloneDX Cryptography Registry does,
+where an entry exists (Q20). The registry does not state classical security strength or quantum
+vulnerability. The example classification set does, under its own list of spellings. Left: where these
+assessments are kept, and how they refer to an algorithm.
+Proposed. Not in the CBOM and not among the registry's names. A name is stable, and an assessment can change
+after a CBOM has been issued. The CBOM records the algorithm, its parameters and the curve. The assessments
+stay in a separate, versioned file that refers to the registry's families, parameters and curves and states
+the source and date of each value. An evaluation states which version it used. The chair has asked CycloneDX
+whether it would publish such a file next to the registry (CycloneDX/specification#1291). Policy content,
+such as transition dates and accepted strengths, stays in policies.
