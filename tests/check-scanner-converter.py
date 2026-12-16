@@ -678,6 +678,32 @@ check("without the SBOM reference R1 fails, by name", lambda: (failed(rep) == ["
 refuses("where the scanner names no subject, an answer without its name", SCAN,
         edit(ANSWERS, lambda a: a["subject"].pop("name")), "names no subject")
 
+# A scanner element that declares its own interface type unknown (#139).
+MARK = {"name": "pkic:profile:disclosure:interfaceType", "value": "unknown"}
+
+
+def marked(extra=()):
+    s = fscan()
+    next(c for c in s["components"] if c["bom-ref"] == "tls")["properties"] = list(extra) + [MARK]
+    return s
+
+
+keep = {"name": "example:note", "value": "kept"}
+rc0, rep0, _, _ = convert(fscan(), fans(), "unmarked.json")
+rc, rep, err, out = convert(marked([keep]), fans(), "marked.json")
+check("once answered, it is one interface with the producer's type, and the verdict is that of the same scan unmarked",
+      lambda: ([i["interfaceId"] for i in rep["report"]["interfaces"]] == ["svc"] and row(rep, "svc", "I7")["ok"]
+               and (rc, failed(rep)) == (rc0, failed(rep0)), (rc, failed(rep), err[-300:])))
+check("the marker is removed from the scanner's element and not carried; its other properties stay; a note says so",
+      lambda: (component(output(out), "tls")["properties"] == [keep]
+               and MARK not in component(output(out), "svc")["properties"]
+               and any("the marker is removed" in n for n in rep["converter"]["notes"]),
+               (component(output(out), "tls").get("properties"), rep["converter"]["notes"])))
+rc, rep, err, out = convert(marked(), dict(fans(), interfaces=[]), "marked-unanswered.json")
+check("left unanswered, it stays in the report as an interface of unknown type: P1 passes and I7 fails",
+      lambda: (rc == 1 and row(rep, None, "P1")["ok"] and row(rep, "tls", "I7")["state"] == "unknown"
+               and MARK in component(output(out), "tls")["properties"], (rc, failed(rep), err[-300:])))
+
 print("10. The subject and the parties: the producer and party:scanner")
 rc, rep, err, out = convert(SCAN20, edit(ANSWERS, lambda a: a["producer"].__setitem__(
     "timestamp", "2026-12-13T08:00:00Z")), "subject20.json")

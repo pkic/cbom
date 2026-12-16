@@ -7,6 +7,8 @@ behaviour, so the defect cannot come back without a test failing.
   #99   A BOM-Link fragment names a bom-ref, not the interfaceId label.
   #100  A guard key the evaluator does not read is refused, not ignored.
   #102  A claim over a refused document is valid against claim.schema.json.
+  #139  An interface whose type is declared unknown is reported and fails I7; it
+        does not disappear from the report.
   #126  A combiner whose parts include a key-exchange primitive is key exchange
         (review of #126, point 3).
 """
@@ -148,6 +150,37 @@ except ValueError:
 report(proc.returncode == 4 and bands == ["unsupported"],
        "#102 a claim over a refused document states carrierBand 'unsupported'",
        "exit %d, bands %r" % (proc.returncode, bands))
+
+# ----------------------------------------------------------------- #139 ---
+SENSOR = os.path.join(EX, "cbom-iot-sensor-s1-product.cdx.json")
+TYPE, MARKER = "pkic:profile:interfaceType", "pkic:profile:disclosure:interfaceType"
+
+
+def retyped(case, change):
+    """Evaluate the sensor record after change(property) on radio-lorawan's interface type."""
+    doc = load(SENSOR)
+    el = next(c for c in doc["inventories"][0]["components"]
+              if any(p.get("name") == TYPE and p.get("value") == "interconnect" for p in c.get("properties", [])))
+    el["properties"] = [q for q in (change(p) if p["name"] == TYPE else p for p in el["properties"]) if q]
+    path = os.path.join(tmp, "type-%s.cdx.json" % case)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh)
+    proc = run("validate_cbom.py", path, "profile-interface-enumeration.rules.json", "--json")
+    rep = json.loads(proc.stdout)["report"]
+    rows = {i["interfaceId"]: {r["id"].split("#")[1]: r for r in i["rows"]} for i in rep["interfaces"]}
+    return proc.returncode, rows, {r["id"].split("#")[1]: r for r in rep["product"]}
+
+
+for marker in ("unknown", "withheld"):
+    rc, rows, prod = retyped(marker, lambda p: {"name": MARKER, "value": marker})
+    i7 = rows.get("radio-lorawan", {}).get("I7", {})
+    report(rc == 1 and len(rows) == 2 and i7.get("state") == marker and not i7.get("ok") and prod["P1"]["ok"],
+           "#139 an interface type declared %s is reported: the interface is counted and fails I7" % marker,
+           "exit %d, %s" % (rc, json.dumps(rows)))
+rc, rows, prod = retyped("silent", lambda p: None)
+report(rc == 0 and list(rows) == ["sto-keys"],
+       "#139 an element that says nothing about an interface type is still not an interface",
+       "exit %d, %s" % (rc, json.dumps(rows)))
 
 # ----------------------------------------------------------------- #126 ---
 # A hybrid TLS group written as a combiner that depends on its parts, as the

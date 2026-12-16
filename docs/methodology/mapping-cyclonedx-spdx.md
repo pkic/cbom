@@ -108,7 +108,10 @@ property `pkic:profile:interfaceType`. A service declared only for its layering 
 the interface attributes, only `pkic:profile:protocol` and `pkic:profile:protocolVersion`.
 
 The validator enumerates the components that carry `interfaceType` and counts them. There is no
-native object for the set of interfaces, so the count is derived.
+native object for the set of interfaces, so the count is derived. A component that carries the
+marker `pkic:profile:disclosure:interfaceType` is also counted: its author declares an interface
+and says that its type is unknown or withheld. It satisfies P1, and it fails I7, which is never
+withholdable.
 
 ## Document-level rule mapping
 
