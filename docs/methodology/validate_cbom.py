@@ -305,6 +305,8 @@ def load_profile(path):
     the profileId that imposed it, and notes records composition events."""
     with open(path, encoding="utf-8") as fh:
         prof = json.load(fh)
+    if not isinstance(prof, dict):
+        raise ValueError("profile is not a JSON object")
     notes = []
 
     tag = profile_tag(prof)
@@ -2228,6 +2230,8 @@ def find_profile(search_dirs, profile_id, tag):
                     candidate = json.load(fh)
             except (OSError, ValueError):
                 continue
+            if not isinstance(candidate, dict):
+                continue
             if candidate.get("profileId") == profile_id:
                 return path
     return None
@@ -2296,6 +2300,8 @@ def main(argv):
         try:
             with open(claim_path, encoding="utf-8") as fh:
                 claim = json.load(fh)
+            if not isinstance(claim, dict):
+                raise ValueError("claim is not a JSON object")
         except (OSError, ValueError) as err:
             print("INPUT: cannot read %s: %s" % (claim_path, err), file=sys.stderr)
             return 2

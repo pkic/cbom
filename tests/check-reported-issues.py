@@ -255,4 +255,22 @@ report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.
        "#143 malformed profile JSON exits 2 with a short message, not a traceback",
        "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
 
+not_object_profile = os.path.join(tmp, "list.rules.json")
+with open(not_object_profile, "w", encoding="utf-8") as fh:
+    fh.write("[]")
+proc = run("validate_cbom.py", PRODUCT, not_object_profile)
+report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.stderr
+       and "profile is not a JSON object" in proc.stderr,
+       "#143 a profile that is not a JSON object exits 2 with a short message",
+       "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
+
+not_object_claim = os.path.join(tmp, "list.claim.json")
+with open(not_object_claim, "w", encoding="utf-8") as fh:
+    fh.write("[]")
+proc = run("validate_cbom.py", PRODUCT, not_object_claim, "--verify-claim")
+report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.stderr
+       and "claim is not a JSON object" in proc.stderr,
+       "#143 a claim that is not a JSON object exits 2 with a short message",
+       "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
+
 sys.exit(1 if failures else 0)
