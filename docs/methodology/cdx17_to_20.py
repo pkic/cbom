@@ -12,6 +12,7 @@ will need revisiting when 2.0 is released.
   components[], services[]                    inventories[0].components[]
                                               (a service becomes type 'service'); nested
                                               components and services become nested components
+  metadata.tools.services[]                   metadata.tools.components[], type 'service'
   purl, cpe, swid, swhid, omniborId           identifiers[] asserted by a party (swid: the
                                               tagId only; swid.url becomes a 'swid-tag'
                                               external reference; other SWID fields dropped)
@@ -278,7 +279,11 @@ def convert(bom):
     if mprops:
         md["properties"] = mprops
     if "tools" in md and isinstance(md["tools"], dict):
-        md["tools"]["components"] = [convert_component(t, {}, asserter) for t in md["tools"].get("components", [])]
+        tools = md["tools"]
+        tools["components"] = [convert_component(t, {}, asserter) for t in tools.get("components") or []]
+        # 2.0 allows only components here: a tool named as a service becomes a component of type 'service'.
+        tools["components"] += [convert_component(s, {}, asserter, is_service=True)
+                                for s in tools.pop("services", None) or []]
     out["metadata"] = md
 
     subj = convert_component(subject, comps, asserter)
