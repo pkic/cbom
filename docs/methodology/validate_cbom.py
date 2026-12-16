@@ -1208,7 +1208,10 @@ def extract_interfaces(bom, registry=None):
     interfaces = []
     for el in entries:
         single, multi, markers, groups, group_markers = split_properties(el)
-        if "interfaceType" not in single:
+        # An element whose interface type is declared unknown or withheld is still declared as an
+        # interface: I7 then reports the marker (Publication 2, T2). An element that says nothing
+        # about its type is not an interface.
+        if "interfaceType" not in single and "interfaceType" not in markers:
             continue
         ref = el.get("bom-ref")
         pp = el.get("cryptoProperties", {}).get("protocolProperties") \
@@ -1381,7 +1384,8 @@ def condition_holds(rule, iface):
         return True, None
     actual = iface.get(cond["attribute"])
     if not present(actual):
-        return False, "%s not stated" % cond["attribute"]
+        marker = (iface.get("_disclosure") or {}).get(cond["attribute"])
+        return False, "%s %s" % (cond["attribute"], "declared %s" % marker if marker else "not stated")
     if "equals" in cond:
         return actual == cond["equals"], "%s=%r" % (cond["attribute"], actual)
     if "notEquals" in cond:
@@ -2405,7 +2409,7 @@ def main(argv):
     for iface in report["interfaces"]:
         print("-" * 70)
         print("INTERFACE  %s  (type=%s)  ==>  %s"
-              % (iface["interfaceId"], iface["interfaceType"],
+              % (iface["interfaceId"], iface["interfaceType"] or "not disclosed",
                  "conforms" if iface["conforms"] else "FAILS"))
         # Ids are qualified and group member ids carry their key, so the column
         # is sized per interface rather than fixed:

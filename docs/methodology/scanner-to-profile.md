@@ -17,7 +17,11 @@ first; what that conversion drops is listed in its table
 ([versioning-and-legacy-cboms.md](versioning-and-legacy-cboms.md#5-upgrade-in-preference-to-rejection));
 the converter does not repeat it. The scanner's content is kept as `cdx17_to_20.py` converts it:
 the converter only adds new elements, entries at the end of lists, and the subject's type, name and
-version where the scanner gave none, and checks this before writing.
+version where the scanner gave none, and checks this before writing. There is one exception. When
+the scanner's element declares its interface type unknown
+(`pkic:profile:disclosure:interfaceType`) and an answer names that element as its
+`scannerElement`, the answer states the type and the marker is removed from the element.
+Otherwise the validator would read the element as a second interface. A note says so.
 
 A scanner's document whose structure the converter reads has the wrong JSON type is refused:
 `metadata`, `metadata.component`, an inventory's `subject`, an element's `cryptoProperties`, a

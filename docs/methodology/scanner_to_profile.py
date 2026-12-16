@@ -497,7 +497,24 @@ def scanner_reading(base, el):
     probe = copy.deepcopy(base)
     target = next(c for c in flatten(probe["inventories"][0]["components"]) if c.get("bom-ref") == el["bom-ref"])
     target.setdefault("properties", []).append({"name": P + "interfaceType", "value": "probe"})
-    return reading(probe, el["bom-ref"])
+    found = reading(probe, el["bom-ref"])
+    found.pop("disclosure:interfaceType", None)  # the type is always the producer's answer
+    return found
+
+
+def drop_type_marker(doc, ref):
+    """Remove the marker that declares the interface type of the element ref unknown or withheld; return
+    whether there was one. The answered interface states the type, and the validator would otherwise read
+    the scanner's element as a second interface, whose type nobody can supply."""
+    el = next(c for c in flatten(doc["inventories"][0]["components"]) if c.get("bom-ref") == ref)
+    kept = [p for p in el.get("properties") or [] if p.get("name") != P + "disclosure:interfaceType"]
+    if len(kept) == len(el.get("properties") or []):
+        return False
+    if kept:
+        el["properties"] = kept
+    else:
+        del el["properties"]
+    return True
 
 
 def prop(name, value):
@@ -920,7 +937,7 @@ def convert(scanner, answers, profile, vocab, digests, state):
     cites = Citations()
     set_subject(bom, answers, cites, notes)
     if not plans:
-        notes.append("no interfaces answered (P1 will fail)")
+        notes.append("no interfaces answered (P1 will fail unless the scan declares one)")
     written = [set_interface(bom, base, answer, el, used, cites, notes) for answer, el, used in plans]
     if not any(a["interfaceType"] == "management" for a, _e, _u in plans) \
             and "management-interface" not in (answers.get("absent") or {}):
@@ -933,7 +950,14 @@ def convert(scanner, answers, profile, vocab, digests, state):
         notes.append("values taken from the scan are cited to %s, %s" % (
             SCANNER_REF, "labelled %r from metadata.tools" % label if label else "a system the document does not name"))
     cites.write(bom, answers["producer"]["timestamp"], (bom.get("metadata") or {}).get("timestamp"))
-    if not extends(base, bom):
+    # The one thing removed from what the scanner wrote: the type marker of an element the answers type.
+    expected = copy.deepcopy(base)
+    for ref in dict.fromkeys(el["bom-ref"] for _a, el, _u in plans if el is not None):
+        if drop_type_marker(bom, ref):
+            drop_type_marker(expected, ref)
+            notes.append("%s: the scanner's element does not disclose its interface type; the producer's answer "
+                         "states it, and the marker is removed from the element" % ref)
+    if not extends(expected, bom):
         raise RuntimeError("the converter changed what the scanner wrote")
     linked = {t for d in bom.get("dependencies", []) if d.get("ref") in from_scan for t in d.get("dependsOn") or []}
     rest = [c for c in entries if c.get("cryptoProperties") and c.get("bom-ref") not in linked]
