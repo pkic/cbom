@@ -2,7 +2,7 @@
   "policyFormat": "pkic.cbom.policy",
   "policyFormatVersion": "0.2",
   "policyId": "pkic.example.policy.algorithm-transition",
-  "version": "0.5",
+  "version": "0.6",
   "title": "Quantum-vulnerable algorithm transition (NIST IR 8547, final)",
   "status": "illustrative",
   "interpretation": "mechanical",
@@ -28,11 +28,11 @@
   },
   "classificationSource": {
     "setId": "pkic.example.classification.algorithms",
-    "version": "0.2",
+    "version": "0.3",
     "file": "pkic-example-algorithms.classification.json",
     "digest": {
       "alg": "SHA-256",
-      "value": "a7fefbcb47677b19d21948984ed4fefb646f5ecc3999b7df16ed37173478af6c"
+      "value": "1f3f1adfa338398cac4c13d794e254a1b5e6438b073d44d2ec051a1dbd15ba46"
     }
   },
   "schedule": [
@@ -61,6 +61,12 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.6",
+      "date": "2026-12-16",
+      "kind": "editorial",
+      "summary": "Uses classification set 0.3, which adds four names in the form of the CycloneDX Cryptography Registry (issue #141). Findings on these names were unclassified before. The results of the published examples are the same apart from the policy version and digest."
+    },
     {
       "version": "0.5",
       "date": "2026-12-12",

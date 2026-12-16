@@ -2,7 +2,7 @@
   "classificationFormat": "pkic.cbom.classification",
   "classificationFormatVersion": "0.1",
   "setId": "pkic.example.classification.algorithms",
-  "version": "0.2",
+  "version": "0.3",
   "title": "Example classification of the algorithm names used in the worked examples",
   "status": "illustrative",
   "$comment": "Facts about algorithms, not judgements: the family, the classical security strength in bits, and whether a cryptographically relevant quantum computer would break the algorithm. A policy refers to this set by its digest under classificationSource, and holds its own schedule or classes. The same facts can therefore serve several policies and several jurisdictions, and a correction is made once. The entries were moved here unchanged from the inline classification of policy-algorithm-transition 0.3, policy-edge-posture 0.2 and policy-readiness-gap 0.2, which held identical copies. Names follow the forms the examples use, including the CycloneDX cryptography registry form and some protocol code-point names; aligning these with the registry is open as cluster D of the decision backlog.",
@@ -91,7 +91,8 @@
         "ecdsa_secp256r1_sha256",
         "Ed25519",
         "ed25519",
-        "ECDHE-secp256r1"
+        "ECDHE-secp256r1",
+        "ECDSA-secp256r1"
       ],
       "family": "EC",
       "securityStrength": 128,
@@ -104,7 +105,8 @@
         "ES384",
         "ecdsa_secp384r1_sha384",
         "ECDHE-secp384r1",
-        "ECDSA-P-384-SHA-384"
+        "ECDSA-P-384-SHA-384",
+        "ECDSA-secp384r1"
       ],
       "family": "EC",
       "securityStrength": 192,
@@ -127,7 +129,8 @@
         "ES512",
         "ecdsa_secp521r1_sha512",
         "ECDHE-secp521r1",
-        "ECDSA-P-521-SHA-512"
+        "ECDSA-P-521-SHA-512",
+        "ECDSA-secp521r1"
       ],
       "family": "EC",
       "securityStrength": 256,
@@ -179,6 +182,7 @@
         "AES-128",
         "AES-128-GCM",
         "AES-256-GCM",
+        "AES-GCM",
         "ChaCha20-Poly1305",
         "HMAC-SHA512",
         "HS256",
@@ -202,6 +206,11 @@
       "version": "0.2",
       "date": "2026-12-12",
       "summary": "Names that do not bind the parameter their strength depends on get no strength (R2-32): 24 RSA names without a modulus size and 6 elliptic-curve names without a curve. They were classified at an assumed strength. Quantum vulnerability is unchanged for every name."
+    },
+    {
+      "version": "0.3",
+      "date": "2026-12-16",
+      "summary": "Adds four names in the form of the CycloneDX Cryptography Registry (issue #141): ECDSA-secp256r1, ECDSA-secp384r1 and ECDSA-secp521r1, classified as their curves are, and AES-GCM, which does not state a key size and gets no strength. No earlier entry changes."
     }
   ]
 }
