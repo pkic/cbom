@@ -36,7 +36,7 @@
 #   tags         (optional) list of free-text tags
 
 meta:
-  updated: 2026-12-12
+  updated: 2026-12-16
 
 tools:
 
@@ -747,3 +747,19 @@ tools:
       The release post does not name a format.
     evidence: https://www.opswat.com/blog/meet-cbom-cryptographic-visibility-arrives-in-metadefender-software-supply-chain-4-2-0
     checked: 2026-11-13
+
+  - id: fortanix-key-insight
+    name: Fortanix Key Insight
+    maintainer: Fortanix
+    url: https://www.fortanix.com/platform/key-insight
+    licensing: commercial
+    functions: [generate, consume, analyse]
+    methods: [source-code, container, filesystem, network, cloud, keystore]
+    formats: [CycloneDX]
+    status: active
+    summary: >-
+      A discovery and assessment service for keys and certificates, which also covers databases, HSMs
+      and certificate lifecycle managers. It exports a CycloneDX CBOM, whose version the documentation
+      does not name, and imports a CBOM or CSV file that follows the vendor's template.
+    evidence: https://support.fortanix.com/docs/fortanix-key-insight-concepts
+    checked: 2026-12-16
