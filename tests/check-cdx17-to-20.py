@@ -19,6 +19,8 @@ mappings one by one:
   no-subject              no placeholder subject; the command line refuses
   identifiers             cpe, swid, swhid and omniborId become identifiers
   nested                  nested components and services are converted
+  tool-service            a tool named in metadata.tools.services becomes a component
+                          of type 'service' in metadata.tools.components (#138)
   identity-name           identity evidence for a name is dropped; the element's 1.x
                           occurrences are carried unchanged; the command line names
                           each such element and says whether it has occurrences
@@ -99,6 +101,18 @@ with tempfile.TemporaryDirectory() as tmp:
     o = cdx17_to_20.convert(doc({"tools": {"components": [TOOL]}}))
     check("no-subject: convert() writes no type or name for a subject the document does not give",
           "type" not in subject_of(o) and "name" not in subject_of(o), json.dumps(subject_of(o)))
+
+    # tool-service (#138)
+    svc = {"provider": {"name": "Example Org"}, "name": "Example Scanner", "version": "1.0.0"}
+    as_component = {"type": "service", "name": "Example Scanner", "version": "1.0.0"}
+    o = cdx17_to_20.convert(doc({"tools": {"services": [svc]}, "component": SUBJECT}))
+    check("tool-service: a tool named as a service is kept, as a component of type 'service'",
+          o["metadata"]["tools"] == {"components": [as_component]}, json.dumps(o["metadata"]["tools"]))
+    built["tool-service"] = o
+    o = cdx17_to_20.convert(doc({"tools": {"components": [TOOL], "services": [svc]}, "component": SUBJECT}))
+    check("tool-service: tools named as components come first, then those named as services",
+          o["metadata"]["tools"] == {"components": [TOOL, as_component]}, json.dumps(o["metadata"]["tools"]))
+    built["tool-service-and-component"] = o
 
     # 2.x input passes through the command line unchanged, whatever its subject looks like
     for label, inv in (("a componentReference subject", [{"bom-ref": "i", "subject": {"ref": "x"}}]),
