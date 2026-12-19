@@ -1494,14 +1494,33 @@ def _refers_to_cited(value, spec, iface):
     return True, "-> %s#%s" % (os.path.basename(entry["path"]), ref)
 
 
+def undecided_by_type(rule, iface):
+    """The marker, where a rule is guarded on an interface type the author declares unknown or withheld.
+
+    The guard can then be neither met nor ruled out. I7 already fails for the
+    type, so this never changes a verdict; it decides only what the report says."""
+    cond = rule.get("requiredWhen") or {}
+    if cond.get("attribute") != "interfaceType" or present(iface.get("interfaceType")):
+        return None
+    return (iface.get("_disclosure") or {}).get("interfaceType")
+
+
 def check_rule(iface, rule, profile):
     """Evaluate one interface rule. Returns (ok, state, detail)."""
-    applies, why = condition_holds(rule, iface)
-    if not applies:
-        return (True, "n/a", "not applicable (%s)" % why)
-
     attr = rule["attribute"]
     value = iface.get(attr)
+    applies, why = condition_holds(rule, iface)
+    if not applies:
+        marker = undecided_by_type(rule, iface)
+        if not marker:
+            return (True, "n/a", "not applicable (%s)" % why)
+        # A fact the document states is checked, so that the report shows what a
+        # scanner found. A missing one is not a second failure: whether it is
+        # owed depends on the type.
+        if not present(value):
+            return (True, "n/a", "undecided: whether this rule applies depends on interfaceType, "
+                    "which is declared %s" % marker)
+
     if present(value):
         ok, detail = check_value(iface, value, rule, profile)
         if rule.get("list") and isinstance(value, (list, tuple)):
