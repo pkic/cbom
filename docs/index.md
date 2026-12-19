@@ -20,6 +20,7 @@ title: Overview
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="{{ '/methodology/introduction.html' | relative_url }}">Read the methodology</a>
+      <a class="btn btn-ghost" href="{{ '/checker/' | relative_url }}">Check your CBOM</a>
       <a class="btn btn-ghost" href="#publications">Download the publications</a>
       <a class="btn btn-ghost" href="{{ site.wg.charter }}">Read the charter</a>
     </div>

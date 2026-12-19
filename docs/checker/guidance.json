@@ -1,0 +1,1257 @@
+{
+ "$comment": "Text for the CBOM checker page, keyed by qualified rule id. DRAFT, not reviewed by the working group. The profile is authoritative: levels, allowed values, conditions and withholdability are read from it and are not repeated here. 'properties' lists pkic:profile: properties without their prefix. 'json1x' is used for CycloneDX 1.6 and 1.7 where the carrier differs. 'same' reuses the entry of another rule. test_checker.py builds a document from these examples and fails if a rule rejects its own example.",
+ "order": [
+  "interface-enumeration#P5",
+  "interface-enumeration#P6",
+  "interface-enumeration#P3",
+  "interface-enumeration#P1",
+  "interface-enumeration#P4",
+  "interface-disclosure#P5",
+  "interface-disclosure#P6",
+  "interface-disclosure#P3",
+  "interface-disclosure#P1",
+  "interface-disclosure#P2",
+  "interface-disclosure#P4",
+  "interface-disclosure#I7",
+  "pqc-migration#G1",
+  "change-core#G1"
+ ],
+ "rules": {
+  "interface-disclosure#P1": {
+   "title": "Declare the interfaces that use cryptography",
+   "why": "The reader needs to know where the cryptography is used. A list of algorithms does not say which connection or store is affected when one of them is broken.",
+   "how": "Add one element for each place where the product uses cryptography: each listener, each outgoing connection and each encrypted store. The interfaceType property is what marks an element as an interface. If a scanner found a protocol, that element is a good starting point.",
+   "place": "interfaces",
+   "json": {
+    "type": "service",
+    "bom-ref": "svc-api",
+    "name": "Public HTTPS API",
+    "properties": [
+     {
+      "name": "pkic:profile:interfaceType",
+      "value": "service"
+     }
+    ]
+   },
+   "json1x": {
+    "bom-ref": "svc-api",
+    "name": "Public HTTPS API",
+    "properties": [
+     {
+      "name": "pkic:profile:interfaceType",
+      "value": "service"
+     }
+    ]
+   }
+  },
+  "interface-disclosure#P2": {
+   "title": "Declare the management interface, or say why there is none",
+   "why": "The administrative interface is the one that is most often left out, and it usually has the most access.",
+   "how": "If the product has an administration console, API or remote login, declare it as an interface of type management. If it has none, give the reason on the subject, as in the example.",
+   "place": "subject-properties",
+   "properties": {
+    "absent:management-interface": "configured-out-of-band"
+   }
+  },
+  "interface-disclosure#P3": {
+   "title": "Identify the product or deployment with a stable identifier",
+   "why": "Without an identifier, the reader cannot match this CBOM to what is installed, to an SBOM, or to the CBOM you send next quarter. A name and a version are not enough, because two suppliers can use the same ones.",
+   "how": "For a product, use a package URL. For a deployment, a service or a system, use a tag URI under a domain name that you control, such as tag:example.org,2026:deployment/sso-prod. The form depends on the subject type, so state that first.",
+   "place": "subject",
+   "json": {
+    "parties": [
+     {
+      "bom-ref": "party:author",
+      "roles": [
+       {
+        "role": "author"
+       }
+      ],
+      "organization": {
+       "name": "Example Vendor"
+      }
+     }
+    ],
+    "identifiers": [
+     {
+      "party": "party:author",
+      "identities": [
+       {
+        "scheme": "purl",
+        "value": "pkg:generic/example-gateway@5.1.0"
+       }
+      ]
+     }
+    ]
+   },
+   "json1x": {
+    "purl": "pkg:generic/example-gateway@5.1.0"
+   }
+  },
+  "interface-disclosure#P4": {
+   "title": "Say how complete the list of interfaces is",
+   "why": "If an interface is not in the list, the reader cannot tell whether the product does not have it or whether you did not list it.",
+   "how": "State all if every interface is listed, all-external if you listed every interface that is reachable from outside the product, and partial if you know that some are missing. An honest partial meets this rule.",
+   "place": "subject-properties",
+   "properties": {
+    "coverage": "all-external"
+   }
+  },
+  "interface-disclosure#P5": {
+   "title": "Say what kind of thing this CBOM describes",
+   "why": "A product as it was built and one deployment of that product answer different questions. Several other rules depend on this answer.",
+   "how": "Use one of the accepted values. A supplier who describes software or a device as it ships states product. An operator who describes an installation states deployment, and needs a profile that accepts it.",
+   "place": "subject-properties",
+   "properties": {
+    "subjectType": "product"
+   }
+  },
+  "interface-disclosure#P6": {
+   "title": "State one lifecycle stage for the whole document",
+   "why": "The reader has to know whether the CBOM describes what the product can do, what was configured, or what was seen running. A document that mixes these cannot be compared with another one.",
+   "how": "Add a lifecycle phase to the metadata. The phases pre-build, build and post-build mean implemented, operations means configured, and discovery means observed. Use one document for each stage.",
+   "place": "metadata",
+   "json": {
+    "lifecycles": [
+     {
+      "phase": "build"
+     }
+    ]
+   }
+  },
+  "interface-disclosure#I1": {
+   "title": "Name the protocol",
+   "why": "Many weaknesses are published against a protocol, not against an algorithm.",
+   "how": "Name the security protocol that the interface uses, such as TLS, SSH or IKEv2.",
+   "place": "interface-properties",
+   "properties": {
+    "protocol": "TLS"
+   }
+  },
+  "interface-disclosure#I2": {
+   "title": "State the protocol version",
+   "why": "The version often decides whether a weakness applies. TLS 1.2 and TLS 1.3 negotiate keys in different ways.",
+   "how": "State the version that is in use at this stage. Versions that the product only supports belong in protocolVersionsSupported.",
+   "place": "interface-properties",
+   "properties": {
+    "protocolVersion": "1.3"
+   }
+  },
+  "interface-disclosure#I3": {
+   "title": "State the key exchange algorithm in use",
+   "why": "Recorded traffic can be decrypted later if its key exchange is broken, so this is the first thing the reader looks for.",
+   "how": "Give the algorithm that is in use. For a product, you can also answer peer-defined if the other side decides, or deployment-defined if the operator decides. Answer none if the interface has no key exchange. A link from the interface to an algorithm element also meets this rule.",
+   "place": "interface-properties",
+   "properties": {
+    "keyExchange": "x25519"
+   }
+  },
+  "interface-disclosure#I4": {
+   "title": "State the encryption algorithm in use",
+   "why": "The reader needs it to find every interface or store that uses a weakened cipher, or that uses no encryption.",
+   "how": "Give the algorithm with its key size and mode. For a product, peer-defined and deployment-defined are also accepted. Answer none if the data is not encrypted.",
+   "place": "interface-properties",
+   "properties": {
+    "encryption": "AES-256-GCM"
+   }
+  },
+  "interface-disclosure#I5": {
+   "title": "State the authentication algorithm in use",
+   "why": "This shows which signature algorithm proves the identity of each side, and so which certificates have to be replaced if it is broken.",
+   "how": "Give the signature or MAC algorithm. If the operator installs the certificate, a product answers deployment-defined and points to the configuration guide.",
+   "place": "interface-properties",
+   "properties": {
+    "authentication": "deployment-defined"
+   },
+   "propertiesDeployed": {
+    "authentication": "ECDSA-P-256-SHA-256"
+   }
+  },
+  "interface-disclosure#I6": {
+   "title": "Name both ends of the connection",
+   "why": "A change to the cryptography has to work at both ends, so the reader needs to know who is on the other side.",
+   "how": "Add one property for each role. The role is the last part of the property name, and the value says which party has that role.",
+   "place": "interface-properties",
+   "properties": {
+    "endpointRole:client": "endpoint:api-client",
+    "endpointRole:server": "endpoint:gateway"
+   }
+  },
+  "interface-disclosure#I7": {
+   "title": "State the type of the interface",
+   "why": "The type decides which other rules apply. A store, for example, has no protocol.",
+   "how": "Choose management for administration, service for what users connect to, interconnect for connections to other systems, peer for traffic between instances of the same product, and storage for data at rest.",
+   "place": "interface-properties",
+   "properties": {
+    "interfaceType": "service"
+   }
+  },
+  "interface-disclosure#I8": {
+   "title": "State the lifecycle stage of the interface",
+   "why": "Each value is read as a fact about one stage, so a value without a stage cannot be interpreted.",
+   "how": "State the stage once for the document, with a lifecycle phase in the metadata. Every interface then takes it from there.",
+   "place": "metadata",
+   "json": {
+    "lifecycles": [
+     {
+      "phase": "build"
+     }
+    ]
+   }
+  },
+  "interface-disclosure#I9": {
+   "title": "Name the library that implements the cryptography",
+   "why": "When a vulnerability is published for a library, this is how the reader finds the interfaces that use it.",
+   "how": "Give the package URL of the library, including its version. Your SBOM should already list it.",
+   "place": "interface-properties",
+   "properties": {
+    "implementingLibrary": "pkg:github/openssl/openssl@openssl-3.5.4"
+   }
+  },
+  "interface-disclosure#I10": {
+   "title": "State how the data keys of the store are protected",
+   "why": "If the algorithm that wraps the data keys is broken, the stored data is exposed even when its own encryption is strong.",
+   "how": "Give the algorithm that encrypts the data keys. Answer none if the product does not wrap them.",
+   "place": "interface-properties",
+   "properties": {
+    "keyWrapping": "RSA-OAEP"
+   }
+  },
+  "interface-disclosure#I11": {
+   "title": "Say whether the interface is on by default",
+   "why": "A plaintext listener that is off by default is a much smaller concern than one that is always active.",
+   "how": "State the default configuration of the product as shipped.",
+   "place": "interface-properties",
+   "properties": {
+    "defaultState": "enabled"
+   }
+  },
+  "interface-disclosure#I12": {
+   "title": "Say what data the interface carries for the product itself",
+   "why": "An interface that carries credentials or keys is usually fixed first.",
+   "how": "Add one property for each kind of data.",
+   "place": "interface-properties",
+   "properties": {
+    "intrinsicData": [
+     "credentials",
+     "tokens"
+    ]
+   }
+  },
+  "interface-disclosure#I13": {
+   "title": "State how long a credential stays valid",
+   "why": "A token that expires after five minutes and a certificate that is valid for a year carry very different risks if they are recorded.",
+   "how": "Give the longest lifetime as an ISO 8601 duration, such as PT5M for five minutes or P1Y for one year.",
+   "place": "interface-properties",
+   "properties": {
+    "credentialLifetime": "PT5M"
+   }
+  },
+  "interface-disclosure#I14": {
+   "title": "Say what terminates the cryptography",
+   "why": "If a proxy or gateway ends the encrypted connection, that component has to be changed, not the product behind it.",
+   "how": "Answer workload if the subject does it itself. Otherwise give the bom-ref of the component that does it.",
+   "place": "interface-properties",
+   "properties": {
+    "terminatedBy": "workload"
+   }
+  },
+  "interface-disclosure#I15": {
+   "title": "State how the store is protected against modification",
+   "why": "Encryption alone does not always show that stored data was changed.",
+   "how": "Name the signature or MAC algorithm. Answer authenticated-encryption if the encryption algorithm already protects integrity, as AES-GCM does.",
+   "place": "interface-properties",
+   "properties": {
+    "integrityProtection": "authenticated-encryption"
+   }
+  },
+  "interface-disclosure#R1": {
+   "title": "Point to the SBOM of the same product",
+   "why": "The SBOM lists the components that this CBOM does not describe. The reader needs it to place the cryptographic library in the product.",
+   "how": "Add a BOM-Link with the serial number and version of the SBOM, and the SHA-256 hash of the file.",
+   "place": "document-references",
+   "json": {
+    "type": "bom",
+    "url": "urn:cdx:11111111-1111-4111-8111-111111111111/1",
+    "hashes": [
+     {
+      "alg": "SHA-256",
+      "content": "REPLACE-WITH-THE-SHA-256-OF-THE-SBOM-FILE"
+     }
+    ],
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "sbom"
+     }
+    ]
+   }
+  },
+  "interface-disclosure#R2": {
+   "title": "Say where you publish vulnerability statements",
+   "why": "The reader can find the affected interfaces from this CBOM, but needs your statement to know whether the product is really exploitable.",
+   "how": "Point to your VEX or CSAF feed. If you point to a fixed document, add its hash and leave out accessProtocol. If you publish no such statements, say so.",
+   "place": "document-references",
+   "json": {
+    "type": "exploitability-statement",
+    "url": "https://vendor.example/.well-known/csaf/provider-metadata.json",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "vulnerability-statements"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "csaf-provider"
+     }
+    ]
+   }
+  },
+  "interface-disclosure#R3": {
+   "title": "Say where security advisories are published",
+   "why": "The reader can then follow new advisories without searching for them.",
+   "how": "Give the address and how it is read, such as a web page or a CSAF provider.",
+   "place": "document-references",
+   "json": {
+    "type": "advisories",
+    "url": "https://vendor.example/security/advisories",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "advisories"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "web-page"
+     }
+    ]
+   }
+  },
+  "interface-disclosure#R4": {
+   "title": "Give a security contact",
+   "why": "A reader who needs more detail, or who found a weakness, has to know whom to ask.",
+   "how": "Give the address of your security contact page or your security.txt file.",
+   "place": "document-references",
+   "json": {
+    "type": "security-contact",
+    "url": "https://vendor.example/security",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "security-contact"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "web-page"
+     }
+    ]
+   }
+  },
+  "interface-disclosure#R5": {
+   "title": "Point to the guide that explains the operator's choice",
+   "why": "You stated that the operator decides an algorithm. The operator now needs to know where to set it.",
+   "how": "Add a reference on the interface to the page of your documentation that describes the setting.",
+   "place": "interface-references",
+   "json": {
+    "type": "documentation",
+    "url": "https://vendor.example/docs/tls-configuration",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "configuration-guidance"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "web-page"
+     }
+    ]
+   }
+  },
+  "interface-disclosure#R6": {
+   "title": "Point to a threat model or design document",
+   "why": "It tells the reader what the cryptography was meant to protect.",
+   "how": "Add a reference if you publish such a document.",
+   "place": "document-references",
+   "json": {
+    "type": "threat-model",
+    "url": "https://vendor.example/docs/threat-model",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "threat-model"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "web-page"
+     }
+    ]
+   }
+  },
+  "pqc-migration#P1": {
+   "title": "List the cryptographic library as a component",
+   "why": "Post-quantum support often arrives with a new version of the library, so the reader needs to see which one the product contains.",
+   "how": "Add the library as a component with its package URL.",
+   "place": "components",
+   "json": {
+    "type": "library",
+    "bom-ref": "lib:openssl",
+    "name": "OpenSSL",
+    "version": "3.5.4",
+    "identifiers": [
+     {
+      "party": "party:author",
+      "identities": [
+       {
+        "scheme": "purl",
+        "value": "pkg:github/openssl/openssl@openssl-3.5.4"
+       }
+      ]
+     }
+    ]
+   },
+   "json1x": {
+    "type": "library",
+    "bom-ref": "lib:openssl",
+    "name": "OpenSSL",
+    "version": "3.5.4",
+    "purl": "pkg:github/openssl/openssl@openssl-3.5.4"
+   }
+  },
+  "pqc-migration#I1": {
+   "title": "List every protocol version the interface supports",
+   "why": "Post-quantum key exchange needs a protocol version that can carry it. For TLS, that is version 1.3.",
+   "how": "Add one property for each version that the product can use, including those that are off by default.",
+   "place": "interface-properties",
+   "properties": {
+    "protocolVersionsSupported": [
+     "1.2",
+     "1.3"
+    ]
+   }
+  },
+  "pqc-migration#I2": {
+   "title": "List every key exchange algorithm the interface supports",
+   "why": "This shows whether a post-quantum or hybrid key exchange is already in the product, and which classical ones remain.",
+   "how": "Add one property for each algorithm or group that the product can use. Your configuration reference or the library's list of groups is a good source. Answer none if the interface has no key exchange.",
+   "place": "interface-properties",
+   "properties": {
+    "keyExchangeSupported": [
+     "X25519MLKEM768",
+     "x25519"
+    ]
+   }
+  },
+  "pqc-migration#I3": {
+   "title": "List every authentication algorithm the interface supports",
+   "why": "Signatures usually move later than key exchange, so the reader plans them separately.",
+   "how": "Add one property for each signature or MAC algorithm that the product accepts.",
+   "place": "interface-properties",
+   "properties": {
+    "authenticationSupported": [
+     "ECDSA-P-256-SHA-256",
+     "Ed25519"
+    ]
+   }
+  },
+  "pqc-migration#I4": {
+   "title": "Say what it takes to enable post-quantum cryptography",
+   "why": "The answer decides the work: a configuration change, an update or new hardware.",
+   "how": "Choose the value that describes the step the operator has to take. Choose not-available if there is no way to enable it yet.",
+   "place": "interface-properties",
+   "properties": {
+    "enablementMethod": "software-update"
+   }
+  },
+  "pqc-migration#I5": {
+   "title": "Name the version that brings the capability",
+   "why": "You stated that a software update is needed. The operator needs to know which one to schedule.",
+   "how": "Give the first version of your product that contains the capability.",
+   "place": "interface-properties",
+   "properties": {
+    "availableFromVersion": "5.2.0"
+   }
+  },
+  "pqc-migration#I6": {
+   "title": "Say where the key operations run",
+   "why": "Software can usually be updated. An HSM, a secure element or fuses may have to be replaced.",
+   "how": "Choose the environment that holds and uses the private keys of this interface.",
+   "place": "interface-properties",
+   "properties": {
+    "executionEnvironment": "software"
+   }
+  },
+  "pqc-migration#I7": {
+   "title": "Say whether old and new algorithms can run side by side",
+   "why": "If they cannot, every client has to change on the same day, and the operator must plan for that.",
+   "how": "Choose side-by-side if the interface can still serve classical clients during the migration, and switch-over if it cannot.",
+   "place": "interface-properties",
+   "properties": {
+    "transitionMode": "side-by-side"
+   }
+  },
+  "pqc-migration#I8": {
+   "title": "Explain how the algorithm is chosen",
+   "why": "The operator needs to know whether a post-quantum algorithm can be required or only offered.",
+   "how": "Describe the setting or the negotiation in a sentence.",
+   "place": "interface-properties",
+   "properties": {
+    "algorithmSelection": "The server's order of TLS groups in gateway.conf decides."
+   }
+  },
+  "pqc-migration#I9": {
+   "title": "Describe what could stop working",
+   "why": "Larger keys and signatures can break old clients, proxies and size limits. The operator wants to know before the change.",
+   "how": "Describe known limits, such as the oldest client that works. Add one property for each.",
+   "place": "interface-properties",
+   "properties": {
+    "integrationConstraints": "Clients without TLS 1.3 continue to use a classical key exchange."
+   }
+  },
+  "pqc-migration#I10": {
+   "title": "State how the cryptographic module is validated",
+   "why": "Operators who need a validated module cannot enable an algorithm that the validation does not cover.",
+   "how": "State the scheme. Answer none if the module is not validated.",
+   "place": "interface-properties",
+   "properties": {
+    "moduleValidationScheme": "fips-140-3"
+   }
+  },
+  "pqc-migration#I11": {
+   "title": "Give the validation certificate",
+   "why": "The certificate shows which algorithms and versions the validation covers.",
+   "how": "Give the certificate number, or the address of its public entry.",
+   "place": "interface-properties",
+   "properties": {
+    "moduleValidationRef": "REPLACE-WITH-THE-CERTIFICATE-REFERENCE"
+   }
+  },
+  "pqc-migration#I12": {
+   "title": "List the key wrapping algorithms the store supports",
+   "why": "This shows whether stored data keys can be wrapped again with an algorithm that resists a quantum computer.",
+   "how": "Add one property for each algorithm. Answer none if the product does not wrap keys.",
+   "place": "interface-properties",
+   "properties": {
+    "keyWrappingSupported": [
+     "RSA-OAEP",
+     "AES-256-KW"
+    ]
+   }
+  },
+  "pqc-migration#I17": {
+   "title": "Say whether the change affects a certification",
+   "why": "A new test or certification can take longer than the technical change.",
+   "how": "Choose none if certification is not affected, and not-applicable if no post-quantum capability is planned.",
+   "place": "interface-properties",
+   "properties": {
+    "certificationImpact": "retest"
+   }
+  },
+  "pqc-migration#I18": {
+   "title": "Name the certification that is affected",
+   "why": "The operator has to know which approval is at risk during the change.",
+   "how": "Name the scheme, such as FIPS 140-3, Common Criteria or IEC 62443-4-2.",
+   "place": "interface-properties",
+   "properties": {
+    "impactedCertification": "FIPS 140-3"
+   }
+  },
+  "pqc-migration#G1": {
+   "title": "Give a post-quantum status for every cryptographic purpose",
+   "why": "Key establishment may be ready while authentication is not. One answer for the whole interface would hide that.",
+   "how": "Add an entry for each purpose that is named here. Where the capability is not available yet, also say what blocks it. Answer not-planned where nothing is planned.",
+   "place": "interface-properties",
+   "properties": {
+    "capabilityByPurpose:{purpose}:capabilityStatus": "planned",
+    "capabilityByPurpose:{purpose}:blockedBy": "product"
+   }
+  },
+  "pqc-migration#G1.1": {
+   "title": "State the capability status of this purpose",
+   "why": "The reader plans around what exists now and what is only planned.",
+   "how": "Choose available only if a customer can use it today. Do not give a date.",
+   "place": "interface-properties",
+   "properties": {
+    "capabilityByPurpose:{purpose}:capabilityStatus": "available"
+   }
+  },
+  "pqc-migration#G1.2": {
+   "title": "Say what blocks the capability",
+   "why": "The blocker tells the reader who has to act: you, a library, a hardware supplier or a standards body.",
+   "how": "Choose the blocker that has to be removed first.",
+   "place": "interface-properties",
+   "properties": {
+    "capabilityByPurpose:{purpose}:blockedBy": "product"
+   }
+  },
+  "pqc-migration#G1.3": {
+   "title": "Point to the roadmap item for this purpose",
+   "why": "The reader can follow progress without asking you.",
+   "how": "Give the address of the public issue or roadmap entry, if there is one.",
+   "place": "interface-properties",
+   "properties": {
+    "capabilityByPurpose:{purpose}:roadmapRef": "https://vendor.example/roadmap/pqc"
+   }
+  },
+  "pqc-migration#G1.4": {
+   "title": "Say whether the capability works in validated mode",
+   "why": "An operator who must run in validated mode cannot use a capability that only works outside it.",
+   "how": "Answer no-validated-mode if the module is not validated.",
+   "place": "interface-properties",
+   "properties": {
+    "capabilityByPurpose:{purpose}:validatedModeAvailability": "outside-validated-mode-only"
+   }
+  },
+  "pqc-migration#R1": {
+   "title": "Say how long this version is supported",
+   "why": "If support ends before the post-quantum release, the operator has to plan an upgrade or a replacement first.",
+   "how": "Point to your support lifecycle page. If you do not publish one, say so.",
+   "place": "document-references",
+   "json": {
+    "type": "support",
+    "url": "https://vendor.example/support/lifecycle",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "support-lifecycle"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "web-page"
+     }
+    ]
+   }
+  },
+  "pqc-migration#R2": {
+   "title": "Point to your post-quantum roadmap",
+   "why": "The CBOM states the status today. A roadmap is where you can name target releases.",
+   "how": "Point to the roadmap. If you do not publish one, say so.",
+   "place": "document-references",
+   "json": {
+    "type": "documentation",
+    "url": "https://vendor.example/roadmap/pqc",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "roadmap"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "web-page"
+     }
+    ]
+   }
+  },
+  "interface-enumeration#P1": {
+   "same": "interface-disclosure#P1"
+  },
+  "interface-enumeration#P3": {
+   "same": "interface-disclosure#P3"
+  },
+  "interface-enumeration#P4": {
+   "same": "interface-disclosure#P4"
+  },
+  "interface-enumeration#P5": {
+   "same": "interface-disclosure#P5"
+  },
+  "interface-enumeration#P6": {
+   "same": "interface-disclosure#P6"
+  },
+  "interface-enumeration#I1": {
+   "same": "interface-disclosure#I1"
+  },
+  "interface-enumeration#I2": {
+   "same": "interface-disclosure#I2"
+  },
+  "interface-enumeration#I7": {
+   "same": "interface-disclosure#I7"
+  },
+  "interface-enumeration#I8": {
+   "same": "interface-disclosure#I8"
+  },
+  "change-core#P1": {
+   "same": "pqc-migration#P1"
+  },
+  "change-core#I1": {
+   "same": "pqc-migration#I1"
+  },
+  "change-core#I2": {
+   "same": "pqc-migration#I2"
+  },
+  "change-core#I3": {
+   "same": "pqc-migration#I3"
+  },
+  "change-core#I4": {
+   "same": "pqc-migration#I4"
+  },
+  "change-core#I5": {
+   "same": "pqc-migration#I5"
+  },
+  "change-core#I7": {
+   "same": "pqc-migration#I7"
+  },
+  "change-core#I8": {
+   "same": "pqc-migration#I8"
+  },
+  "change-core#I9": {
+   "same": "pqc-migration#I9"
+  },
+  "change-core#I17": {
+   "same": "pqc-migration#I17"
+  },
+  "change-core#I18": {
+   "same": "pqc-migration#I18"
+  },
+  "change-core#R1": {
+   "same": "pqc-migration#R1"
+  },
+  "change-core#R2": {
+   "same": "pqc-migration#R2"
+  },
+  "change-core#G1": {
+   "same": "pqc-migration#G1"
+  },
+  "change-core#G1.1": {
+   "same": "pqc-migration#G1.1"
+  },
+  "change-core#G1.2": {
+   "same": "pqc-migration#G1.2"
+  },
+  "change-core#G1.3": {
+   "same": "pqc-migration#G1.3"
+  },
+  "change-core#P2": {
+   "title": "Say how new software reaches the product",
+   "why": "If nothing can reach the product, its cryptography can only change when the product is replaced.",
+   "how": "State the most capable update path the product has. Answer none if it cannot be updated.",
+   "place": "subject-properties",
+   "properties": {
+    "updateMechanism": "remote-managed"
+   }
+  },
+  "change-core#I13": {
+   "title": "Say whether updates arrive through this interface",
+   "why": "The path that delivers updates has to stay secure, or an attacker can install software of their own.",
+   "how": "Answer none for a management interface that carries no updates, such as an administration console.",
+   "place": "interface-properties",
+   "properties": {
+    "updateMechanism": "remote-managed"
+   }
+  },
+  "change-core#I14": {
+   "title": "Say whose updates the product accepts",
+   "why": "The operator needs to know who can change the software, and who has to act when a change is needed.",
+   "how": "State the parties that are accepted in the configuration this CBOM describes. Add one property for each.",
+   "place": "interface-properties",
+   "properties": {
+    "updateAuthority": "vendor"
+   }
+  },
+  "change-core#I15": {
+   "title": "List whose updates the product could accept",
+   "why": "An operator may want to take over updates from the supplier, or the reverse.",
+   "how": "Add one property for each party that the update mechanism can be configured to accept.",
+   "place": "interface-properties",
+   "properties": {
+    "updateAuthoritySupported": [
+     "vendor",
+     "operator"
+    ]
+   }
+  },
+  "change-core#I16": {
+   "title": "Say whether the keys in this store can be replaced",
+   "why": "A key that is fixed at manufacture can only be changed by replacing the device.",
+   "how": "Choose in-field if the operator can replace the keys and trust anchors, and software-update if only a new release can.",
+   "place": "interface-properties",
+   "properties": {
+    "keyReplaceable": "in-field"
+   }
+  },
+  "change-core#I19": {
+   "title": "Name the algorithm that verifies updates",
+   "why": "If this signature algorithm is broken, an attacker can install software of their own. It often has to migrate first.",
+   "how": "Name the signature algorithm. Answer none if updates are not verified.",
+   "place": "interface-properties",
+   "properties": {
+    "updateVerificationAlgorithm": "ECDSA-P-256-SHA-256"
+   }
+  },
+  "change-core#I20": {
+   "title": "Say whether the update verifier can be changed",
+   "why": "A verifier that is fixed in boot ROM keeps its algorithm for the life of the device.",
+   "how": "Choose the step that is needed to change the verification algorithm and its trust anchor.",
+   "place": "interface-properties",
+   "properties": {
+    "verifierReplaceable": "in-field"
+   }
+  },
+  "deployment-disclosure#P1": {
+   "title": "Cite the CBOMs this one builds on",
+   "why": "A deployment or system is built from products. The reader finds the facts about each product in its own CBOM, so the two have to be connected.",
+   "how": "Add a BOM-Link with the serial number and version of each CBOM, and the SHA-256 hash of the file.",
+   "place": "document-references",
+   "json": {
+    "type": "bom",
+    "url": "urn:cdx:33333333-3333-4333-8333-333333333333/1",
+    "hashes": [
+     {
+      "alg": "SHA-256",
+      "content": "REPLACE-WITH-THE-SHA-256-OF-THE-FILE"
+     }
+    ],
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "cited-document"
+     }
+    ]
+   }
+  },
+  "deployment-disclosure#I1": {
+   "title": "Point to the product interface behind this one",
+   "why": "This shows what the product could do next to what is configured, and it lets the reader find the library in the product CBOM.",
+   "how": "Give the BOM-Link of the cited CBOM, followed by # and the bom-ref of the interface. Answer no-product-document if the supplier has not published a CBOM.",
+   "place": "interface-properties",
+   "properties": {
+    "correspondsTo": "urn:cdx:33333333-3333-4333-8333-333333333333/1#svc-api"
+   }
+  },
+  "deployment-disclosure#I2": {
+   "title": "Say how the values were observed",
+   "why": "Each method sees different things. A passive sensor, for example, cannot see every setting that an active probe can.",
+   "how": "Choose the method. Add one property for each if you used several.",
+   "place": "interface-properties",
+   "properties": {
+    "observationMethod": "active-probe"
+   }
+  },
+  "deployment-disclosure#I3": {
+   "title": "Say when the values were observed",
+   "why": "An observation is out of date after the next configuration change.",
+   "how": "Give the date and time, or an interval, in ISO 8601 form.",
+   "place": "interface-properties",
+   "properties": {
+    "observedAt": "2026-12-01T08:00:00Z"
+   }
+  },
+  "deployment-disclosure#I4": {
+   "title": "Point to the interface at the other end",
+   "why": "A connection can only migrate when both ends can.",
+   "how": "Give a BOM-Link to the interface of the other system. Answer peer-not-recorded if it has no CBOM.",
+   "place": "interface-properties",
+   "properties": {
+    "connectsTo": "peer-not-recorded"
+   }
+  },
+  "deployment-disclosure#R1": {
+   "title": "Point to the configuration this was read from",
+   "why": "If the running system later differs, the reader can trace which change caused it.",
+   "how": "Link to the exact revision, such as a commit in your configuration repository.",
+   "place": "document-references",
+   "json": {
+    "type": "vcs",
+    "url": "https://git.example.org/platform/config/-/commit/4f2a9c1e7b",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "configuration-source"
+     }
+    ]
+   }
+  },
+  "deployment-disclosure#R2": {
+   "title": "Point to the evidence for the observation",
+   "why": "The reader can check where an observed value came from.",
+   "how": "Add a reference on the interface to the scan report or log extract, with its hash. You may withhold it.",
+   "place": "interface-references",
+   "json": {
+    "type": "evidence",
+    "url": "https://evidence.example.org/scans/2026-12-01.json",
+    "hashes": [
+     {
+      "alg": "SHA-256",
+      "content": "REPLACE-WITH-THE-SHA-256-OF-THE-FILE"
+     }
+    ],
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "observation-evidence"
+     }
+    ]
+   }
+  },
+  "deployment-disclosure#R3": {
+   "title": "Point to your data register",
+   "why": "How long the data must stay confidential decides how urgent the migration is. That belongs in your register, not in the CBOM.",
+   "how": "Link to the register that records which data each interface carries.",
+   "place": "document-references",
+   "json": {
+    "type": "risk-assessment",
+    "url": "https://grc.example.org/registers/data",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "data-register"
+     }
+    ]
+   }
+  },
+  "deployment-disclosure#R4": {
+   "title": "Point to the certificate policy",
+   "why": "An interface cannot use a post-quantum certificate before its certificate authority issues one.",
+   "how": "Link to the certificate policy or practice statement of the authority that issues your certificates.",
+   "place": "document-references",
+   "json": {
+    "type": "documentation",
+    "url": "https://pki.example.org/cps",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "certificate-policy"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "web-page"
+     }
+    ]
+   }
+  },
+  "iot-device#P1": {
+   "title": "State the hard limits of the device",
+   "why": "Post-quantum keys and signatures are larger. If they do not fit, no firmware release will help.",
+   "how": "Give the usable flash and RAM and the largest frame the link allows, in bytes.",
+   "place": "subject-properties",
+   "properties": {
+    "resourceLimits": "flash=262144 ram=65536 frame=242"
+   }
+  },
+  "iot-device#P2": {
+   "title": "Say whether the device still receives firmware",
+   "why": "Devices often stay in use after the supplier stops releasing firmware for them.",
+   "how": "Choose the status on the date of this CBOM.",
+   "place": "subject-properties",
+   "properties": {
+    "updateSupportStatus": "supported"
+   }
+  },
+  "iot-device#I1": {
+   "title": "Say where the keys in this store came from",
+   "why": "Keys that were injected in the factory may be known to others, and may be impossible to replace.",
+   "how": "Choose how the key material entered the device.",
+   "place": "interface-properties",
+   "properties": {
+    "keyProvisioning": "generated-on-device"
+   }
+  },
+  "iot-device#I2": {
+   "title": "Say where the cryptography can end",
+   "why": "If a gateway can end the connection, the operator can protect an old device without changing it.",
+   "how": "State device, gateway or both. Add one property for each.",
+   "place": "interface-properties",
+   "properties": {
+    "terminationOptions": "device"
+   }
+  },
+  "iot-device#I3": {
+   "same": "pqc-migration#I6"
+  },
+  "pqc-migration-extended#P1": {
+   "title": "Declare where keys and data are stored, or say why nothing is",
+   "why": "Stored data can be copied today and decrypted later. Stores and backups are often left out of a CBOM.",
+   "how": "Add an interface of type storage for each store. If the product stores nothing, give the reason on the subject, as in the example.",
+   "place": "subject-properties",
+   "properties": {
+    "absent:storage-interface": "REPLACE"
+   }
+  },
+  "pqc-migration-extended#P2": {
+   "title": "State the security certification of the product",
+   "why": "A change to the cryptography can affect a product certificate as well as the certificate of its cryptographic module.",
+   "how": "Choose the scheme. Answer none if the product is not certified.",
+   "place": "subject-properties",
+   "properties": {
+    "productCertificationScheme": "none"
+   }
+  },
+  "pqc-migration-extended#I1": {
+   "title": "Say whether keys are managed through this interface",
+   "why": "The operator needs to know where new keys and certificates are created before any can be replaced.",
+   "how": "Answer yes if administrators can create, import or delete keys or certificates here.",
+   "place": "interface-properties",
+   "properties": {
+    "managesKeys": "yes"
+   }
+  },
+  "pqc-migration-extended#I2": {
+   "title": "List the key operations",
+   "why": "An interface that can generate a new key type, but cannot request a certificate for it, still blocks the migration.",
+   "how": "Add one property for each operation that the interface offers.",
+   "place": "interface-properties",
+   "properties": {
+    "keyOperations": [
+     "generate",
+     "import",
+     "rotate",
+     "delete"
+    ]
+   }
+  },
+  "pqc-migration-extended#I3": {
+   "title": "List the key types that can be managed",
+   "why": "A product may support ML-DSA certificates while its administration tool cannot create an ML-DSA key.",
+   "how": "Add one property for each key type that can be generated or imported here.",
+   "place": "interface-properties",
+   "properties": {
+    "keyTypesSupported": [
+     "ECDSA-P-256",
+     "ML-DSA-65"
+    ]
+   }
+  },
+  "pqc-migration-extended#I4": {
+   "title": "List the key types in use",
+   "why": "These are the keys that the migration has to replace.",
+   "how": "Add one property for each key type that is held at this stage.",
+   "place": "interface-properties",
+   "properties": {
+    "keyTypes": "ECDSA-P-256"
+   }
+  },
+  "pqc-migration-extended#I5": {
+   "title": "List the supported key store formats",
+   "why": "Some formats cannot hold the new key types.",
+   "how": "Add one property for each format that can be read and written.",
+   "place": "interface-properties",
+   "properties": {
+    "keyStoreFormatsSupported": [
+     "pkcs12",
+     "pem"
+    ]
+   }
+  },
+  "pqc-migration-extended#I6": {
+   "title": "List the key store formats in use",
+   "why": "These are the files that have to be converted if the format cannot hold the new keys.",
+   "how": "Add one property for each format that is in use at this stage.",
+   "place": "interface-properties",
+   "properties": {
+    "keyStoreFormats": "pkcs12"
+   }
+  },
+  "pqc-migration-extended#I7": {
+   "title": "Say where the keys are kept",
+   "why": "Keys in hardware may need new hardware before they can change.",
+   "how": "Choose the place where this interface keeps its key material.",
+   "place": "interface-properties",
+   "properties": {
+    "keyStoreLocation": "software"
+   }
+  },
+  "pqc-migration-extended#I8": {
+   "title": "Say where the keys of this interface are managed",
+   "why": "It tells the operator where to go to replace them.",
+   "how": "Give the bom-ref of the interface that manages or delivers the keys. Answer out-of-band if they are provided outside the product.",
+   "place": "interface-properties",
+   "properties": {
+    "keysStoredIn": "out-of-band"
+   }
+  },
+  "pqc-migration-extended#I9": {
+   "title": "List the outside services it depends on",
+   "why": "An interface cannot present a post-quantum certificate until its certificate authority can issue one.",
+   "how": "Add one property for each service that is needed at run time. Answer none if there is none.",
+   "place": "interface-properties",
+   "properties": {
+    "trustServiceDependencies": [
+     "certificate-authority",
+     "random-bit-generator"
+    ]
+   }
+  },
+  "pqc-migration-extended#I10": {
+   "title": "Name the setting that enables the capability",
+   "why": "The operator can then make the change without asking your support team.",
+   "how": "Give the name of the setting as it appears in your documentation.",
+   "place": "interface-properties",
+   "properties": {
+    "enablementSetting": "tls.groups in gateway.conf"
+   }
+  },
+  "pqc-migration-extended#G1.5": {
+   "title": "Say who must be able to verify the signature",
+   "why": "A signature that the public verifies takes longer to change than one that a single partner verifies.",
+   "how": "Choose the widest group that has to verify it.",
+   "place": "interface-properties",
+   "properties": {
+    "capabilityByPurpose:{purpose}:verifierPopulation": "counterparty"
+   }
+  },
+  "pqc-migration-extended#G1.6": {
+   "title": "Say what kind of trust anchor is used",
+   "why": "Public certificate authorities move at their own pace. A private one moves when you decide.",
+   "how": "Choose the kind of authority whose credentials the product accepts.",
+   "place": "interface-properties",
+   "properties": {
+    "capabilityByPurpose:{purpose}:trustDomain": "private"
+   }
+  },
+  "pqc-migration-ot#I3": {
+   "same": "pqc-migration-extended#I8"
+  },
+  "procurement#P1": {
+   "same": "pqc-migration-extended#P1"
+  },
+  "procurement#P2": {
+   "title": "List every interface that can be reached from outside",
+   "why": "A buyer cannot compare offers if one of them leaves interfaces out.",
+   "how": "Complete the list and then state all or all-external. A partial list is not accepted in a tender.",
+   "place": "subject-properties",
+   "properties": {
+    "coverage": "all-external"
+   }
+  },
+  "service-disclosure#P1": {
+   "title": "Name the regions this CBOM describes",
+   "why": "The cryptography of a service can differ between regions.",
+   "how": "List the regions. Write one CBOM for each group of regions that differs.",
+   "place": "subject-properties",
+   "properties": {
+    "serviceRegions": "eu-west, eu-central"
+   }
+  },
+  "service-disclosure#P2": {
+   "same": "pqc-migration-extended#P1"
+  },
+  "service-disclosure#P3": {
+   "same": "deployment-disclosure#P1"
+  },
+  "service-disclosure#P4": {
+   "title": "Say when you will issue a new CBOM",
+   "why": "A service changes without a version number, so the customer cannot tell from the outside that a CBOM is out of date.",
+   "how": "State whether you issue a new one on a schedule, when an interface changes, or both.",
+   "place": "subject-properties",
+   "properties": {
+    "recordRefreshTrigger": "schedule-and-interface-change"
+   }
+  },
+  "service-disclosure#I1": {
+   "title": "List who can hold the keys of this store",
+   "why": "Some customers may only use the service if they can hold the keys themselves.",
+   "how": "Add one property for each model that a customer can choose.",
+   "place": "interface-properties",
+   "properties": {
+    "keyCustodySupported": [
+     "provider-managed",
+     "customer-managed"
+    ]
+   }
+  },
+  "service-disclosure#I3": {
+   "title": "Say who holds the keys by default",
+   "why": "Most customers keep the default.",
+   "how": "State the model that a new customer gets without choosing.",
+   "place": "interface-properties",
+   "properties": {
+    "keyCustody": "provider-managed"
+   }
+  },
+  "service-disclosure#I2": {
+   "title": "Name the regions where the data is stored",
+   "why": "The place of storage decides which laws apply.",
+   "how": "List the regions of this store.",
+   "place": "interface-properties",
+   "properties": {
+    "storageRegion": "eu-west"
+   }
+  },
+  "service-disclosure#R1": {
+   "title": "Say where you announce changes",
+   "why": "Customers need to learn about a change to the cryptography before it happens.",
+   "how": "Link to your status page or release notes.",
+   "place": "document-references",
+   "json": {
+    "type": "release-notes",
+    "url": "https://status.example.org/changes",
+    "properties": [
+     {
+      "name": "pkic:profile:context",
+      "value": "change-notice"
+     },
+     {
+      "name": "pkic:profile:accessProtocol",
+      "value": "web-page"
+     }
+    ]
+   }
+  },
+  "service-disclosure-restricted#P1": {
+   "title": "List every interface, including internal ones",
+   "why": "This CBOM goes to customers under an agreement, so internal connections should be included.",
+   "how": "Complete the list and state all.",
+   "place": "subject-properties",
+   "properties": {
+    "coverage": "all"
+   }
+  },
+  "system-disclosure#P1": {
+   "same": "deployment-disclosure#P1"
+  },
+  "system-disclosure#I1": {
+   "same": "deployment-disclosure#I1"
+  },
+  "system-disclosure#P2": {
+   "title": "List every interface of the products you cite",
+   "why": "An interface that the design does not use, but that is still enabled, can be attacked.",
+   "how": "Add an interface for each one in the cited product CBOMs. Mark those that the design does not use as disabled or not-connected. This page can only check it when the cited CBOMs are supplied, which it does not support yet.",
+   "place": "interfaces",
+   "json": {
+    "type": "service",
+    "bom-ref": "sys-unused",
+    "name": "Interface the design does not use",
+    "properties": [
+     {
+      "name": "pkic:profile:interfaceType",
+      "value": "service"
+     },
+     {
+      "name": "pkic:profile:designUse",
+      "value": "not-connected"
+     }
+    ]
+   },
+   "json1x": {
+    "bom-ref": "sys-unused",
+    "name": "Interface the design does not use",
+    "properties": [
+     {
+      "name": "pkic:profile:interfaceType",
+      "value": "service"
+     },
+     {
+      "name": "pkic:profile:designUse",
+      "value": "not-connected"
+     }
+    ]
+   }
+  },
+  "system-disclosure#I2": {
+   "title": "Say whether the design uses this interface",
+   "why": "The reader can then separate what has to migrate from what can be switched off.",
+   "how": "Choose in-use, disabled or not-connected.",
+   "place": "interface-properties",
+   "properties": {
+    "designUse": "in-use"
+   }
+  },
+  "system-disclosure#I3": {
+   "title": "Say what provides the keys",
+   "why": "A change to the component that provides keys affects every interface that depends on it.",
+   "how": "Give the bom-ref of the component. Answer product if the product makes its own keys, and none if there are none.",
+   "place": "interface-properties",
+   "properties": {
+    "keysProvidedBy": "product"
+   }
+  }
+ }
+}

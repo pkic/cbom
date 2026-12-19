@@ -19,6 +19,10 @@ lede: Software that generates, consumes, validates or analyses Cryptography Bill
   assessed. Details change quickly — check the source before relying on one.
 </div>
 
+<p>The working group has a prototype of its own, which is separate from this registry:
+<a href="{{ '/checker/' | relative_url }}">Check a CBOM</a> evaluates a CBOM against the example
+profiles in your browser and shows what is missing.</p>
+
 {% if total == 0 %}
 
 <p class="empty">No tools have been listed yet. They appear here once an entry is added to

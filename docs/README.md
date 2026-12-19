@@ -56,6 +56,11 @@ entry links to that statement. The same checker validates it: every value in `fu
 `methods`, `licensing` and `status` must have a label in `_config.yml`, or the page renders a blank
 where the label should be.
 
+## The checker (static HTML)
+
+`checker/` is the page at `/cbom/checker/`, which evaluates a visitor's CBOM in the browser. It is
+static and has no Jekyll front matter. [checker/README.md](checker/README.md) describes its files and tests.
+
 ## 2. The methodology documentation (static HTML)
 
 Two sections are hand-written HTML rather than Markdown:

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page may only connect to its own site and to the host that serves the Python runtime. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://cdn.jsdelivr.net; form-action 'none'">
+<title>CBOM Profiles — Check a CBOM</title>
+<link rel="stylesheet" href="../methodology/styles.css">
+<style>
+  main{padding-top:26px}
+  .draft{background:#fbeed4;color:#6b4a08;font-size:13.5px;padding:8px 24px;text-align:center}
+  .drop{border:1.5px dashed #b9c5d6;border-radius:var(--radius);background:var(--panel);padding:24px;text-align:center}
+  .drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .btn{font:600 14px/1.2 var(--font-ui);border:1px solid var(--line);background:var(--panel);color:var(--accent-ink);border-radius:8px;padding:10px 15px;cursor:pointer}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:hover{border-color:var(--accent)} .btn:focus-visible,summary:focus-visible,.cell:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .private{font-size:13.5px;color:var(--muted);margin:12px auto 0}
+  .examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .examples .btn{padding:7px 11px;font-size:13px;font-weight:500}
+  #status{margin:18px 0 0;min-height:26px;color:var(--muted);font-size:14.5px}
+  #status:empty{display:none}
+  #status.error{background:#fdeeee;color:var(--fail);border-radius:var(--radius);padding:13px 16px;overflow-wrap:anywhere}
+  .verdict{border-radius:var(--radius-lg);padding:20px 24px;margin:6px 0 16px;background:var(--panel);border:1px solid var(--line)}
+  .verdict.yes{background:#eefaf1;border-color:#bfe6cb} .verdict.no{background:#fdf1f0;border-color:#f0cdcb} .verdict.refused{background:#fbf3e0;border-color:#e6d3a3}
+  .verdict h2{margin:0 0 4px;font-size:25px}
+  .verdict p{margin:6px 0 0;overflow-wrap:anywhere}
+  .fileline{font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+  .tally{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 6px;padding:0;list-style:none;font-size:14px}
+  .tally b{color:var(--ink);font-variant-numeric:tabular-nums}
+  details.more{margin:10px 0;font-size:14px;color:var(--muted)} details.more summary{cursor:pointer;color:var(--accent)}
+  .finding{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 9px}
+  .finding>summary{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:baseline;padding:13px 16px;cursor:pointer;list-style:none}
+  .finding>summary::-webkit-details-marker{display:none}
+  .finding>summary b{color:var(--ink);font-weight:600}
+  .finding .scope{grid-column:2;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+  .finding .body{padding:0 16px 16px;border-top:1px solid var(--line-soft)}
+  .finding .body p{margin:11px 0 0}
+  .lvl{font:500 11.5px/1 var(--mono);padding:5px 7px;border-radius:5px;background:var(--panel2);color:var(--muted);min-width:62px;text-align:center}
+  .lvl.MUST{background:#fbe0e0;color:#8f1f1f} .lvl.SHOULD{background:#fbeed4;color:#744b00}
+  code,.mono{font-family:var(--mono);font-size:.88em}
+  pre{position:relative;background:#0f1b2d;color:#e3eaf4;border-radius:8px;padding:13px 15px;margin:7px 0 0;overflow-x:auto;font:12.5px/1.55 var(--mono)}
+  .exhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+  .exhead .btn{padding:5px 10px;font-size:12.5px}
+  .hint{background:var(--accent-soft);border-radius:8px;padding:10px 13px}
+  .upcoming{columns:2;column-gap:32px;padding-left:19px;font-size:14.5px} .upcoming li{break-inside:avoid;margin-bottom:6px}
+  .upcoming small{color:var(--muted);display:block}
+  .gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);max-height:80vh}
+  table.grid{border-collapse:separate;border-spacing:0;font-size:13px;margin:0;width:auto}
+  .grid th,.grid td{border:0;border-bottom:1px solid var(--line-soft);padding:0;text-align:center;background:var(--panel)}
+  .grid thead th{position:sticky;top:0;z-index:2;padding:9px 8px;font:500 12px/1.3 var(--mono);color:var(--ink);min-width:104px;max-width:150px;overflow-wrap:anywhere;vertical-align:bottom;border-bottom:1px solid var(--line)}
+  .grid thead small{display:block;color:var(--muted);font-family:var(--font-ui)}
+  .grid tbody th{position:sticky;left:0;z-index:1;text-align:left;padding:5px 14px;font:500 12.5px/1.4 var(--mono);color:var(--body);white-space:nowrap;border-right:1px solid var(--line)}
+  .grid thead th:first-child{left:0;z-index:3;text-align:left;padding-left:14px;border-right:1px solid var(--line)}
+  .grid tbody th small{color:var(--faint);margin-left:7px}
+  .cell{width:100%;min-height:31px;border:0;background:none;font:600 12px/1 var(--font-ui);cursor:pointer;color:var(--muted);padding:0 6px}
+  .cell.stated{color:var(--pass)} .cell.missing,.cell.invalid,.cell.withheld-refused,.cell.unknown{background:#fbe0e0;color:#8f1f1f}
+  .cell.soft{background:#fdf6e6;color:#744b00} .cell.withheld{color:var(--mgmt)} .cell.open,.cell.waiting,.cell.grace{color:var(--accent-ink)} .cell.na{color:#7b8592;font-weight:400}
+  .cell.on{box-shadow:inset 0 0 0 2px var(--accent)}
+  #detail{min-height:52px;font-size:14px;margin:10px 0 0;overflow-wrap:anywhere} #detail ul{margin:5px 0;padding-left:19px}
+  .docbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .docbar h1{font-size:27px;margin:0;overflow-wrap:anywhere} .docbar h1:focus{outline:none} .docbar .fileline{margin:4px 0 0} .docbar .btn{flex:none}
+  .tabs2{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:20px 0 22px;overflow-x:auto}
+  .tabs2 button{font:500 15px/1.2 var(--font-ui);background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 13px;cursor:pointer;white-space:nowrap}
+  .tabs2 button[aria-selected=true]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+  .tabs2 button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .panel h2{margin:34px 0 8px} .panel>h2:first-child,.panel>.cards:first-child{margin-top:0}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:18px 0 8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .card h3{margin:0 0 10px;font-family:var(--font-ui);font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .card .big{font-size:22px;font-weight:600;color:var(--ink);line-height:1.3;margin:0 0 4px}
+  .card p{font-size:14px;margin:6px 0 0}
+  .steps,.uses{list-style:none;margin:0;padding:0;font-size:14.5px}
+  .steps li,.uses li{display:grid;grid-template-columns:22px 1fr;padding:5px 0;line-height:1.45}
+  .steps small,.uses small{display:block;color:var(--muted);font-size:13px}
+  .mark{font-weight:600;color:var(--pass)} .mark.no{color:var(--fail)} .mark.warn{color:var(--warn)} .mark.off{color:var(--faint)}
+  .facts{display:grid;grid-template-columns:minmax(130px,auto) 1fr;gap:7px 20px;margin:0;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px}
+  .facts dt{color:var(--muted)} .facts dd{margin:0;overflow-wrap:anywhere;color:var(--ink)}
+  .qgroup{font:600 14px/1.4 var(--font-ui);margin:18px 0 6px;color:var(--ink);letter-spacing:0}
+  .qrow{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:9px 14px;border:1px solid var(--line);border-bottom:0;background:var(--panel);font-size:14.5px}
+  .qlist>:last-child{border-bottom:1px solid var(--line)} .qrow small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+  details.q{background:var(--panel);border:1px solid var(--line);border-bottom:0} details.q .qrow{border:0;background:none;cursor:pointer;list-style:none}
+  details.q summary::-webkit-details-marker{display:none} details.q .body{padding:0 14px 14px 90px;font-size:14.5px} details.q .body p{margin:8px 0 0}
+  .tag{font:600 12px/1 var(--font-ui);padding:5px 8px;border-radius:5px;align-self:start;justify-self:start;background:var(--panel2);color:var(--muted);white-space:nowrap}
+  .tag.pass{background:#e3f5ea;color:#0b5e3f} .tag.look{background:#fbeed4;color:#744b00} .tag.no{background:#fbe0e0;color:#8f1f1f}
+  .prow{display:grid;grid-template-columns:1fr auto auto;gap:6px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 16px;margin-bottom:8px}
+  .prow b{color:var(--ink)} .prow small{display:block;color:var(--muted);font-size:13.5px} .prow .tag{justify-self:end;align-self:center}
+  .tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 12px;font-size:14px}
+  .tools label{display:flex;gap:7px;align-items:center} input[type=search],select{font:14.5px var(--font-ui);padding:8px 11px;border:1px solid #b9c5d6;border-radius:8px;background:var(--panel);color:var(--ink);max-width:100%}
+  .mapwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)} .mapwrap svg{display:block;min-width:840px;width:100%;height:auto;font-family:var(--font-ui)}
+  .node{cursor:pointer} .node rect{fill:#eaf1fe;stroke:#a9c3ee} .node.alg rect{fill:#fff;stroke:#b9c5d6} .node.lib rect{fill:#f2edfb;stroke:#c7b6ea}
+  .node.loose rect{fill:#fdf6e6;stroke:#c99a3c;stroke-dasharray:5 3} .node.says rect{fill:#f2f5fa;stroke:#d5dce6} .node text{fill:#0f1b2d;font-size:13px} .node .sub{fill:#8f1f1f;font-size:11.5px;font-weight:600}
+  .node:focus{outline:none} .node:focus-visible rect,.node.on rect{stroke:#1c5fd6;stroke-width:2.5}
+  .edge{fill:none;stroke:#9fb0c6;stroke-width:1.2} .edge.can{stroke-dasharray:4 4} .picked .edge{opacity:.12} .picked .edge.on{opacity:1;stroke:#1c5fd6;stroke-width:1.8} .picked .node{opacity:.35} .picked .node.on,.picked .node.near{opacity:1}
+  .colhead{font-size:13px;font-weight:600;fill:#5f6b7a} .typehead{font-size:12px;fill:#5f6b7a}
+  .mapdetail{min-height:74px;font-size:14.5px;margin:12px 0} .mapdetail ul{margin:5px 0;padding-left:19px}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)} table.list{border-collapse:collapse;width:100%;margin:0;font-size:13.5px;box-shadow:none;border:0}
+  .list th,.list td{text-align:left;padding:8px 13px;border:0;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:break-word;word-break:normal;max-width:300px} .list td:last-child{overflow-wrap:anywhere;min-width:150px} .list th{color:var(--muted);font-weight:600;background:var(--panel2)} .list tr:last-child td{border-bottom:0}
+  @media(max-width:640px){.docbar{flex-direction:column}.prow{grid-template-columns:1fr auto}.prow .btn{grid-column:1/-1}.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:9px}details.q .body{padding-left:14px}}
+  [hidden]{display:none!important}
+  @media(max-width:640px){.upcoming{columns:1}.finding>summary{grid-template-columns:1fr}.finding .scope{grid-column:1}.lvl{justify-self:start}.verdict{padding:16px}.grid tbody th{max-width:46vw;white-space:normal;overflow-wrap:anywhere}.grid tbody th small{display:block;margin:0}}
+</style>
+</head>
+<body>
+<header class="site"><div class="hbar" style="padding-bottom:12px">
+  <a class="brand" href="../"><span class="brand-mark">CBOM</span><span class="brand-text">Profiles</span></a>
+  <span class="hsep">/</span><span class="hsection">Check a CBOM</span>
+  <a class="hback" href="../">&#8592; Working group site</a>
+</div></header>
+<div class="draft">Prototype. The example profiles, the explanations and the quality checks are drafts. A result here is not a certification.</div>
+<main>
+  <section id="start">
+    <h1>Check a CBOM</h1>
+    <p class="lead">See what your CBOM contains, what it can be used for, and what to add.</p>
+    <div class="drop" id="drop">
+      <button class="btn main" id="pick" type="button">Choose a file</button> <span>or drop it here</span>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <p class="private">CycloneDX JSON, version 1.6 or later. The file is read in this browser tab and is not uploaded.</p>
+      <p class="private">To run the validator, the page downloads Python (about 6 MB) from cdn.jsdelivr.net. That service sees a request from your browser, but nothing from your file.</p>
+    </div>
+    <div class="examples"><span>Or try an example:</span><span id="examples" style="display:contents"></span></div>
+  </section>
+  <section id="loaded" hidden>
+    <div class="docbar"><div><h1 id="docname" tabindex="-1"></h1><p class="fileline" id="docline"></p></div>
+      <button class="btn" id="again" type="button">Check another CBOM</button></div>
+    <div role="tablist" aria-label="Views of the CBOM" class="tabs2" id="tabs"></div>
+  </section>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="panels"></div>
+  <p class="fileline" style="margin-top:44px">The checker runs the working group's <a href="../methodology/conformance.html">reference validator</a> and <a href="../methodology/examples.html">example profiles</a>. Is a result wrong or an explanation unclear? <a href="https://github.com/pkic/cbom/issues/new/choose">Open an issue</a>. Please do not attach a confidential CBOM.</p>
+</main>
+<script src="checker.js"></script>
+</body>
+</html>
