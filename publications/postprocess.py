@@ -34,7 +34,8 @@ def fix_tables(x):
                    "<w:tblGrid>" + "".join(f'<w:gridCol w:w="{d}"/>' for d in dxa) + "</w:tblGrid>", t, count=1, flags=re.S)
         rows = re.findall(r"<w:tr[ >].*?</w:tr>", t, re.S)
         for ri, row in enumerate(rows):
-            header = "cnfStyle" in row and ri == 0
+            # pandoc 3 marks a header row with tblHeader, older versions with cnfStyle
+            header = ri == 0 and ("cnfStyle" in row or "tblHeader" in row)
             new = re.sub(r"<w:trPr>.*?</w:trPr>", "<w:trPr><w:tblHeader/></w:trPr>" if header else "", row, flags=re.S)
             ci = iter(range(10**6))
             def cell(cm):
@@ -42,7 +43,8 @@ def fix_tables(x):
                 w = dxa[i] if i < len(dxa) else dxa[-1]
                 shd = '<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>' if header else ""
                 return f'<w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shd}</w:tcPr>'
-            new = re.sub(r"<w:tcPr>.*?</w:tcPr>", cell, new, flags=re.S)
+            # pandoc 3 writes an empty element where a cell has no properties
+            new = re.sub(r"<w:tcPr ?/>|<w:tcPr>.*?</w:tcPr>", cell, new, flags=re.S)
             t = t.replace(row, new, 1)
         return t
     return re.sub(r"<w:tbl>.*?</w:tbl>", one, x, flags=re.S)
