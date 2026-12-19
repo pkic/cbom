@@ -61,8 +61,10 @@ SPDX mapping yet (C9). All three records are valid CycloneDX 2.0. The published 
   has, and each conditional rule needs only one condition.
 - S4 asks every interface in use where its keys or trust come from, with the literals `product` and
   `none` for the two cases where no other component is involved.
-- `securityLevel` was refused by requirement C6, which rejects names that suggest a judgement. The
-  attribute is `claimedSecurityLevel`: the record reports the integrator's claim and makes no judgement.
+- `securityLevel` was refused by requirement C6, which rejects names that suggest a judgement. S5
+  records the target level (SL-T) of each zone and each conduit in `targetLevels`, for example
+  `station-bus=sl-t-2`. A target is set in the design. The achieved level (SL-A) comes from an
+  assessment and is a judgement, so the record does not carry it.
 - The evaluator checks `designUse` on each interface listed. It does not check that every interface of
   every cited product is listed, which S2 asks. Registered as R2-18.
 - The gateway's supplier has published no record, so the integrator joins the gateway's interfaces to
