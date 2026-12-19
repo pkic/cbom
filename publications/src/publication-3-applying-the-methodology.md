@@ -171,7 +171,7 @@ This approach has five consequences for an implementation:
 
 -   The document does not declare its set of interfaces explicitly. Instead, the evaluator derives the set from the components that carry `interfaceType`, and evaluates P1 and P2 against that set.
 
--   A protocol component or a service may be present only to record how the layers are stacked. `interfaceType` distinguishes an interface from such a record, so every interface MUST carry it. An author who does not know the type says so with the disclosure marker for `interfaceType`. The evaluator then counts the interface and reports that I7 fails.
+-   A protocol component or a service may be present only to record how the layers are stacked. `interfaceType` distinguishes an interface from such a record, so every interface MUST carry it. An author who does not know the type says so with the disclosure marker for `interfaceType`. The evaluator then counts the interface and reports that I7 fails. It still checks the facts that the document states about the interface. Where a rule depends on the interface type and its fact is missing, the evaluator reports the rule as undecided.
 
 -   An interface is identified by its `bom-ref`. A reference from another document uses a BOM-Link, `urn:cdx:<serial>/<version>#<bom-ref>`.
 
