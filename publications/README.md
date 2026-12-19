@@ -11,7 +11,7 @@ Markdown, not the Word files: a change made only in Word is lost at the next bui
 | `src/*.md` | One Markdown file per publication |
 | `src/media/<short>/` | The images of each publication |
 | `templates/reference.docx` | The Word template. Its styles, page size and margins are used for every publication |
-| `links.lua` | Rewrites relative links to the tagged release on GitHub |
+| `links.lua` | Rewrites relative links to a tag or branch on GitHub |
 | `postprocess.py` | Applies the house layout to the Word file that pandoc builds |
 | `build.sh` | Builds the Word files |
 | `add_links.py` | Turns file and folder names written as inline code into links, at their first mention in each chapter |
@@ -26,9 +26,12 @@ From the repository root:
 bash publications/build.sh
 ```
 
-The build needs pandoc 3 and Python 3. By default the links point to the tag
-`release-1`. To build against another tag, set `CBOM_TAG`, for example
-`CBOM_TAG=release-1-rc1 bash publications/build.sh`. To write the output
+The build needs pandoc 3 and Python 3. By default the links point to
+the `main` branch, because Release 1 is not tagged yet. When the publications are
+issued and the repository is tagged (decision 0027), change the default in
+`build.sh` and `links.lua` to `release-1` and rebuild. To build against another tag
+once, set `CBOM_TAG`, for example `CBOM_TAG=release-1 bash publications/build.sh`.
+To write the output
 somewhere other than `docs/assets/publications/`, set `OUT`.
 
 The build is reproducible. Building an unchanged source gives a byte-identical
@@ -41,8 +44,9 @@ when you issue a new draft.
 
 - **Links to files in this repository** are written as relative paths from
   `src/`, for example `[validate_cbom.py](../../docs/methodology/validate_cbom.py)`.
-  The build turns them into links to the tagged release, so a reader always sees
-  the version that the publication describes. Write folders with a trailing `/`:
+  The build turns them into links to `main` for now, and to the tagged release once
+  Release 1 is issued, so that a reader then sees the version that the publication
+  describes. Write folders with a trailing `/`:
   the build then uses GitHub's folder view. Links to other sites are written in full.
 - **Checking the links.** `tests/check-publication-links.py` checks that every
   relative link points to a file or folder that exists. It runs with the profile
