@@ -26,7 +26,7 @@ From the repository root:
 bash publications/build.sh
 ```
 
-The build needs pandoc and Python 3. By default the links point to the tag
+The build needs pandoc 3 and Python 3. By default the links point to the tag
 `release-1`. To build against another tag, set `CBOM_TAG`, for example
 `CBOM_TAG=release-1-rc1 bash publications/build.sh`. To write the output
 somewhere other than `docs/assets/publications/`, set `OUT`.
