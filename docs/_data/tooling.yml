@@ -528,6 +528,23 @@ tools:
     evidence: https://github.com/securagenai/pqc-tls-benchmark-dataset/blob/main/docs/v2_selfcheck.md
     checked: 2026-12-13
 
+  - id: qrp-mcp
+    name: qrp-mcp
+    maintainer: Stanimir Tenev
+    url: https://github.com/StanimirTenev/qrp-mcp
+    licensing: open-source
+    license: Apache-2.0
+    functions: [generate]
+    methods: [source-code, configuration, keystore]
+    formats: [CycloneDX 1.6]
+    status: active
+    summary: >-
+      A command-line tool and MCP server that scans source code, configuration, certificates and
+      keys offline for public-key cryptography and writes the findings as a CBOM. Files it did not
+      examine are marked as incomplete in the CBOM's compositions.
+    evidence: https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/cbom.md
+    checked: 2026-12-18
+
   # ------------------------------------------------------ commercial, freemium
   - id: aqtive-guard
     name: AQtive Guard
