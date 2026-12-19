@@ -1,0 +1,91 @@
+{
+ "$comment": "The profiles the page offers. 'kind' is depth (a step of the ladder), use (a separate decision) or sector (a decision that only some products face). Titles, versions, subject types and stages are read from each profile. 'suggest': false keeps a profile from being proposed as the next step.",
+ "profiles": [
+  {
+   "file": "docs/methodology/profile-interface-enumeration.rules.json",
+   "kind": "depth",
+   "name": "Entry",
+   "question": "Which interfaces are there, and what does each one speak?",
+   "for": "The first step for anyone who starts with a scanner's output."
+  },
+  {
+   "file": "docs/methodology/profile-interface-disclosure.rules.json",
+   "kind": "depth",
+   "name": "Baseline",
+   "question": "Which interfaces does a published weakness affect?",
+   "for": "For anyone who keeps a cryptographic inventory."
+  },
+  {
+   "file": "docs/methodology/profile-procurement.rules.json",
+   "kind": "use",
+   "name": "Procurement",
+   "question": "Is this offer complete enough to compare with others?",
+   "for": "For suppliers who answer a tender."
+  },
+  {
+   "file": "docs/methodology/profile-pqc-migration.rules.json",
+   "kind": "use",
+   "name": "PQC migration",
+   "question": "Can each interface move to post-quantum cryptography?",
+   "for": "For suppliers whose customers are planning a migration."
+  },
+  {
+   "file": "docs/methodology/profile-pqc-migration-extended.rules.json",
+   "kind": "use",
+   "name": "PQC migration, extended",
+   "question": "What has to change in key management and storage?",
+   "for": "The PQC migration profile with more detail."
+  },
+  {
+   "file": "docs/methodology/profile-change-core.rules.json",
+   "kind": "use",
+   "name": "Change planning",
+   "question": "Can the cryptography change, and can new software and keys reach the product?",
+   "for": "The common base of the profiles that plan a change.",
+   "suggest": false
+  },
+  {
+   "file": "docs/methodology/profile-deployment-disclosure.rules.json",
+   "kind": "use",
+   "name": "Deployment",
+   "question": "Does this installation do what its products can do?",
+   "for": "For operators who describe what they run."
+  },
+  {
+   "file": "docs/methodology/profile-service-disclosure.rules.json",
+   "kind": "use",
+   "name": "Service, public",
+   "question": "Can a customer rely on this service?",
+   "for": "For providers of a cloud service, in a form that can be published."
+  },
+  {
+   "file": "docs/methodology/profile-service-disclosure-restricted.rules.json",
+   "kind": "use",
+   "name": "Service, restricted",
+   "question": "Is the provider's internal cryptography acceptable?",
+   "for": "For customers who have signed an agreement with the provider.",
+   "suggest": false
+  },
+  {
+   "file": "docs/methodology/profile-system-disclosure.rules.json",
+   "kind": "use",
+   "name": "System",
+   "question": "Which parts of the system depend on each other's keys?",
+   "for": "For integrators who combine several products."
+  },
+  {
+   "file": "docs/methodology/profile-iot-device.rules.json",
+   "kind": "sector",
+   "name": "IoT devices",
+   "question": "Can this device change in place, or must it be replaced?",
+   "for": "Only for IoT devices."
+  },
+  {
+   "file": "docs/methodology/profile-pqc-migration-ot.rules.json",
+   "kind": "sector",
+   "name": "Substation components",
+   "question": "What does each migration step cost in testing and certification?",
+   "for": "Only for substation automation components."
+  }
+ ]
+}

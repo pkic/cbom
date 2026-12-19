@@ -74,6 +74,8 @@ published with it. Records 0023 and 0024 were promoted from drafts on 16 Novembe
 | [0025](./0025-baseline-consolidation.md) | A consistent baseline: every pending choice instantiated, built on Keycloak | all | Proposed | 2026-10-25 |
 | [0026](./0026-connections-as-joins.md) | A connection is the join of its two ends | 3.3 | Proposed | 2026-11-01 |
 | [0027](./0027-publications-close-the-work-to-date.md) | The publications close the work to date, and the repository is aligned to them | 3.11 | Proposed | 2026-11-16 |
+| [0028](./0028-attribute-names.md) | Attribute names are made clearer and follow four naming rules | 3.3 | Proposed | 2026-11-27 |
+| [0029](./0029-the-checker-runs-the-reference-tool.md) | The checker page runs the reference validator in the browser | 3.13 | Proposed | 2026-12-19 |
 
 <!-- Add a row per decision, newest at the bottom:
 | 0008 | Attribute model is a standalone cited artifact | 3.3 | Accepted | 2026-__-__ |

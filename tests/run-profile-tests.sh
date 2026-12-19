@@ -1055,6 +1055,20 @@ else
   failed=$((failed + 1))
 fi
 
+# ------------------------------------------------------------- checker page ---
+# The checker runs the reference validator itself, so there is no second
+# implementation to compare. What is checked is that the page reports what the
+# validator says, and that its guidance matches the profiles. See decision 0029.
+echo
+echo "Checker page"
+OUT="$("$PY" "$ROOT/tests/check-checker.py" 2>&1)"; RC=$?
+printf '%s\n' "$OUT" | sed 's/^/  /'
+if [ "$RC" -eq 0 ]; then
+  passed=$((passed + 1))
+else
+  failed=$((failed + 1))
+fi
+
 # --------------------------------------------------------- published schemas ---
 echo
 echo "Published schemas"

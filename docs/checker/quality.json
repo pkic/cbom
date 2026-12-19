@@ -1,0 +1,126 @@
+{
+ "$comment": "The quality checks of the CBOM checker. DRAFT, not reviewed by the working group. A check looks at the CBOM as a document. It says nothing about the strength of the cryptography or the security of the product, and its result is never written into the CBOM (decision 0002). Change 'version' whenever a check is added, removed or changed. The logic is in quality.py, under the same ids.",
+ "version": "0.1",
+ "date": "2026-12-17",
+ "groups": [
+  "Completeness",
+  "Connections",
+  "Names",
+  "Consistency",
+  "Evidence"
+ ],
+ "checks": [
+  {
+   "id": "Q1",
+   "group": "Completeness",
+   "title": "It says where cryptography is used",
+   "why": "A list of algorithms does not show which connection or store depends on them.",
+   "how": "Declare each interface that uses cryptography."
+  },
+  {
+   "id": "Q2",
+   "group": "Completeness",
+   "title": "The list of interfaces is complete",
+   "why": "If the list is partial, the reader cannot rely on an interface that is missing from it.",
+   "how": "List every interface, or every one that is reachable from outside, and state the coverage."
+  },
+  {
+   "id": "Q3",
+   "group": "Completeness",
+   "title": "No fact is declared unknown",
+   "why": "Declaring a fact unknown is honest and better than silence, but the reader still lacks it.",
+   "how": "Ask the party that knows the answer, usually the supplier."
+  },
+  {
+   "id": "Q4",
+   "group": "Completeness",
+   "title": "Choices left to others come with a list of options",
+   "why": "If the peer or the operator decides, the reader needs the list of algorithms they can choose from.",
+   "how": "Add keyExchangeSupported or authenticationSupported next to peer-defined or deployment-defined."
+  },
+  {
+   "id": "Q5",
+   "group": "Connections",
+   "title": "Every algorithm is linked to the place that uses it",
+   "why": "An algorithm without a link tells the reader that it exists, but not whether it matters.",
+   "how": "Link the algorithm from the interface, protocol, key or certificate that uses it."
+  },
+  {
+   "id": "Q6",
+   "group": "Connections",
+   "title": "Every internal reference resolves",
+   "why": "A reference to an element that is not in the file is usually a leftover from editing, and tools may stop at it.",
+   "how": "Correct the reference, or add the element it names."
+  },
+  {
+   "id": "Q7",
+   "group": "Connections",
+   "title": "Every bom-ref is unique",
+   "why": "If two elements share a bom-ref, a reference to it is ambiguous.",
+   "how": "Give each element its own bom-ref."
+  },
+  {
+   "id": "Q8",
+   "group": "Names",
+   "title": "Algorithm names follow the CycloneDX registry",
+   "why": "The reader searches for an algorithm by name. Different spellings of one algorithm are easily missed.",
+   "how": "Use the registry's form of the name. Names that the registry has no entry for, such as hybrid groups, are not counted."
+  },
+  {
+   "id": "Q9",
+   "group": "Names",
+   "title": "Every library has a package URL with a version",
+   "why": "The package URL and version connect a library to published vulnerabilities.",
+   "how": "Add the package URL, and the version in it or on the element."
+  },
+  {
+   "id": "Q10",
+   "group": "Names",
+   "title": "Property names are spelt correctly",
+   "why": "Tools ignore a name they do not know, so the fact is lost.",
+   "how": "Correct the name. The checker suggests the closest one."
+  },
+  {
+   "id": "Q11",
+   "group": "Consistency",
+   "title": "Answers about module validation agree",
+   "why": "A module that is not validated has no validated mode, so one of the two answers is wrong.",
+   "how": "Where moduleValidationScheme is none, state no-validated-mode."
+  },
+  {
+   "id": "Q12",
+   "group": "Consistency",
+   "title": "Answers about enabling a capability agree",
+   "why": "A capability cannot be enabled already if no purpose has it available.",
+   "how": "Check enablementMethod against the capability status of each purpose."
+  },
+  {
+   "id": "Q13",
+   "group": "Evidence",
+   "title": "It is dated",
+   "why": "The reader has to know how old the facts are.",
+   "how": "Add metadata.timestamp."
+  },
+  {
+   "id": "Q14",
+   "group": "Evidence",
+   "title": "It says who is responsible for it",
+   "why": "The reader needs to know who made the statements, and whom to ask.",
+   "how": "Name the author or the supplier."
+  },
+  {
+   "id": "Q15",
+   "group": "Evidence",
+   "title": "It says how the facts were collected",
+   "why": "A source code scan, a network scan and a person each see different things.",
+   "how": "Name the tools in metadata.tools, or state observationMethod on each interface."
+  },
+  {
+   "id": "Q16",
+   "group": "Evidence",
+   "title": "It can be cited",
+   "why": "Other documents refer to a CBOM by its serial number and version.",
+   "how": "Add serialNumber and version."
+  }
+ ]
+}
