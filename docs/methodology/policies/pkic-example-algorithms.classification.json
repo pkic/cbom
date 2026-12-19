@@ -2,7 +2,7 @@
   "classificationFormat": "pkic.cbom.classification",
   "classificationFormatVersion": "0.1",
   "setId": "pkic.example.classification.algorithms",
-  "version": "0.3",
+  "version": "0.4",
   "title": "Example classification of the algorithm names used in the worked examples",
   "status": "illustrative",
   "$comment": "Facts about algorithms, not judgements: the family, the classical security strength in bits, and whether a cryptographically relevant quantum computer would break the algorithm. A policy refers to this set by its digest under classificationSource, and holds its own schedule or classes. The same facts can therefore serve several policies and several jurisdictions, and a correction is made once. The entries were moved here unchanged from the inline classification of policy-algorithm-transition 0.3, policy-edge-posture 0.2 and policy-readiness-gap 0.2, which held identical copies. Names follow the forms the examples use, including the CycloneDX cryptography registry form and some protocol code-point names; aligning these with the registry is open as cluster D of the decision backlog.",
@@ -157,7 +157,10 @@
         "SecP384r1MLKEM1024",
         "ML-KEM-768",
         "ML-KEM-1024",
-        "ML-KEM-512"
+        "ML-KEM-512",
+        "MLKEM512",
+        "MLKEM768",
+        "MLKEM1024"
       ],
       "family": "ML-KEM",
       "quantumVulnerable": false,
@@ -211,6 +214,11 @@
       "version": "0.3",
       "date": "2026-12-16",
       "summary": "Adds four names in the form of the CycloneDX Cryptography Registry (issue #141): ECDSA-secp256r1, ECDSA-secp384r1 and ECDSA-secp521r1, classified as their curves are, and AES-GCM, which does not state a key size and gets no strength. No earlier entry changes."
+    },
+    {
+      "version": "0.4",
+      "date": "2026-12-19",
+      "summary": "Adds the IANA TLS Supported Groups names of the pure ML-KEM groups (issue #141): MLKEM512, MLKEM768 and MLKEM1024, classified as ML-KEM-512, ML-KEM-768 and ML-KEM-1024 are. No earlier entry changes."
     }
   ]
 }
