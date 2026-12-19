@@ -4,7 +4,8 @@
 #        CBOM_TAG=release-1 bash publications/build.sh
 set -euo pipefail
 cd "$(dirname "$0")/src"
-export CBOM_TAG="${CBOM_TAG:-release-1}"
+# Until Release 1 is issued and tagged (decision 0027), links point to main.
+export CBOM_TAG="${CBOM_TAG:-main}"
 OUT=${OUT:-../../docs/assets/publications}
 declare -A NAMES=(
   [publication-1-foundations]=CBOM-Profiles-Publication-1-Foundations

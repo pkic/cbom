@@ -1,7 +1,7 @@
--- Rewrites relative links to the tagged release on GitHub.
+-- Rewrites relative links to a tag or branch on GitHub.
 -- Links in the Markdown are written relative to publications/src/.
--- The tag is set by the build script through the CBOM_TAG variable.
-local tag = os.getenv("CBOM_TAG") or "release-1"
+-- The tag or branch is set by the build script through the CBOM_TAG variable.
+local tag = os.getenv("CBOM_TAG") or "main"
 local repo = "https://github.com/pkic/cbom/"
 
 local function normalise(path)
