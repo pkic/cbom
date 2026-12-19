@@ -158,12 +158,14 @@ SENSOR = os.path.join(EX, "cbom-iot-sensor-s1-product.cdx.json")
 TYPE, MARKER = "pkic:profile:interfaceType", "pkic:profile:disclosure:interfaceType"
 
 
-def retyped(case, change):
-    """Evaluate the sensor record after change(property) on radio-lorawan's interface type."""
+def retyped(case, change, edit=None):
+    """Evaluate the sensor record after change(property) on radio-lorawan's interface type, and edit(element)."""
     doc = load(SENSOR)
     el = next(c for c in doc["inventories"][0]["components"]
               if any(p.get("name") == TYPE and p.get("value") == "interconnect" for p in c.get("properties", [])))
     el["properties"] = [q for q in (change(p) if p["name"] == TYPE else p for p in el["properties"]) if q]
+    if edit:
+        edit(el)
     path = os.path.join(tmp, "type-%s.cdx.json" % case)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(doc, fh)
@@ -183,6 +185,31 @@ rc, rows, prod = retyped("silent", lambda p: None)
 report(rc == 0 and list(rows) == ["sto-keys"],
        "#139 an element that says nothing about an interface type is still not an interface",
        "exit %d, %s" % (rc, json.dumps(rows)))
+
+# ----------------------------------------------------------------- #108 ---
+# I1 and I2 apply to every interface except a storage interface. With the type
+# declared unknown or withheld, a stated protocol and version are still checked.
+def no_version(el):
+    el["properties"] = [p for p in el["properties"] if p["name"] != "pkic:profile:protocolVersion"]
+
+
+for marker in ("unknown", "withheld"):
+    def mark(p, marker=marker):
+        return {"name": MARKER, "value": marker}
+    rc, rows, prod = retyped("stated-" + marker, mark)
+    got = rows.get("radio-lorawan", {})
+    report(rc == 1 and all(got[r]["state"] == "value" and got[r]["ok"] for r in ("I1", "I2"))
+           and [r for r in got if not got[r]["ok"]] == ["I7"],
+           "#108 an interface type declared %s: a stated protocol and version are evaluated, and only I7 fails" % marker,
+           "exit %d, %s" % (rc, json.dumps(got)))
+    rc, rows, prod = retyped("noversion-" + marker, mark, no_version)
+    got = rows.get("radio-lorawan", {})
+    report(rc == 1 and got["I1"]["state"] == "value" and got["I2"]["ok"] and got["I2"]["state"] == "n/a"
+           and got["I2"]["detail"].startswith("undecided") and [r for r in got if not got[r]["ok"]] == ["I7"],
+           "#108 an interface type declared %s: a missing version is undecided, not a second failure" % marker,
+           "exit %d, %s" % (rc, json.dumps(got)))
+report(rows["sto-keys"]["I1"]["detail"] == "not applicable (interfaceType='storage')",
+       "#108 a storage interface still owes no protocol", json.dumps(rows["sto-keys"]["I1"]))
 
 # ----------------------------------------------------------------- #126 ---
 # A hybrid TLS group written as a combiner that depends on its parts, as the
