@@ -544,6 +544,20 @@ At every stage, two kinds of error can occur. A false positive reports cryptogra
 
 False positives are most common at the early stages, where a design or a build reports what is possible instead of what actually runs. False negatives do not become less frequent at later stages, but they are of different kinds. For this reason, a consumer reads a vendor's product record together with an operator's deployment records, instead of relying on either alone. The difference between what a product can do and what a deployment permits and negotiates is called the *readiness gap*. Much of the work of post-quantum migration lies in this gap, and no single document shows it.
 
+The method used to collect the data also limits what a CBOM can state. Each method sees some facts and cannot see others, at whatever stage it is used. The following table describes the usual reach of each method. Individual tools differ.
+
+| Method                    | Usual stage             | What it can supply                                                                     | What it cannot establish on its own                                                              |
+|------------------|-----------------|-----------------------------|------------------------------------|
+| Source code scan          | implemented             | Calls to cryptographic functions, and the libraries that the code uses                 | Which interface uses an algorithm, and whether the code is enabled in the shipped product        |
+| Binary or container scan  | implemented             | The libraries, certificates and key files that are shipped, and some of the algorithms | Whether the code is ever reached; libraries that are statically linked or stripped are easily missed |
+| Configuration scan        | configured              | The protocol versions, algorithms and certificates that the configuration permits      | Defaults that the configuration does not mention, and what live sessions negotiate               |
+| Network scan              | observed                | What an endpoint offers and negotiates, and the certificates that it presents          | The library behind the endpoint, the protection of stored data, and any endpoint it did not reach |
+| Runtime instrumentation   | observed                | The cryptographic functions that are called while the product runs                     | Functions that were not called during the observation window                                     |
+
+No scanner can supply an intended value, because at that stage there is nothing to scan. A scanner also cannot know whether its list of interfaces is complete, or what each interface is for. The producer has to state these facts. A scan is therefore the starting point of a CBOM, and the producer completes it.
+
+The limits of a method do not reduce what a profile requires. A profile asks for the facts that the consumer's decision needs. If one method cannot supply a fact, the producer uses another method, states the fact directly, or declares it `unknown`. A deployment record can also take a fact from the product record that it cites. For example, a network scan cannot see which library implements an interface, but the supplier's product record can name it.
+
 ### 4.5 What a methodology has to provide
 
 To remove these difficulties, a methodology has to provide the following seven things.

@@ -412,3 +412,35 @@ stay in a separate, versioned file that refers to the registry's families, param
 the source and date of each value. An evaluation states which version it used. The chair has asked CycloneDX
 whether it would publish such a file next to the registry (CycloneDX/specification#1291). Policy content,
 such as transition dates and accepted strengths, stays in policies.
+
+**R2-46 — Whether a CBOM states how its facts were collected.**
+From: the chair's question on what scanners can do at each stage, 16 December 2026. Settled: what each
+method can and cannot see is described as guidance (Publication 1, 4.4), and a rule is not lowered because
+scanners cannot meet it. A CBOM should record the tool, its version, its inputs and the stage (Publication 3,
+15.4). Left: whether it also records the method, such as a source code scan or a network scan, and where.
+Without the method, a reader cannot tell whether a fact is `unknown` because the method cannot see it or
+because nobody looked. CycloneDX 2.0 has a list of analysis techniques, but the pinned schema allows it only
+in the evidence of a component, a licence, a copyright or a vulnerability. An interface is recorded as a
+service, which has no such field.
+Proposed. Add the method to the provenance in Publication 3, 15.4, as a SHOULD, and raise it to a MUST later
+with a grace period. Use the CycloneDX technique names where one fits. State the method for each source of
+facts, not once for the document, because one CBOM can combine a scan with the producer's own statements. Do
+not add a fifth disclosure state for "the tool cannot see this". The mapping still has to fix where the
+method is written; the citation that already names the source of a value is the first candidate.
+
+**R2-47 — A record of open-source software that its supplier did not write.**
+From: the chair's question on open source and commercial code, 16 December 2026, and the libIEC61850,
+lib60870 and Open5GS records, which the working group wrote from public source. Settled: the same rules apply
+to open-source and commercial software. An author who is not the supplier declares a fact `unknown`, the rule
+fails, and the report names the supplier as the party who can state it (R2-34; Publication 2, 6.6). Left:
+three cases that this does not cover.
+1. An open-source project may have no supplier who will answer, so the report names nobody who can act.
+2. `withheld` means that the producer knows a fact and chooses not to publish it. Nothing says whether an
+   author who is not the supplier may use it.
+3. A record of an upstream project can be mistaken for a record of a product that embeds it. A distribution
+   or a vendor can change the version, the build options and the defaults.
+Proposed. Add no separate profile and no open-source marker, because most commercial products contain
+open-source components and the licence does not say who can answer. For case 1, the party that ships the
+product states the facts about the components in it, including the open-source ones. For case 2, an author who
+is not the supplier uses `unknown` and never `withheld`. For case 3, the record identifies the exact release
+or build that it describes, and a product that embeds the component has its own record.
