@@ -107,7 +107,7 @@ The interfaces of a CA map to the `interfaceType` vocabulary as follows. The end
 
 The size of post-quantum signatures matters in PKI more than in most domains. A TLS handshake carries several certificates and signatures. For the Web PKI, Chrome will not add X.509 certificates with post-quantum algorithms to its root store. Its quantum-resistant root store accepts only Merkle Tree Certificates (Chapter 3). Private PKI and S/MIME are moving to ML-DSA in X.509 directly. A CBOM records which formats and algorithms each interface uses, so that both paths can be described.
 
-EST is already on the working group's list of protocol names (Publication 2, Annex C.2). ACME, SCEP, CMP, OCSP and TSP (RFC 3161 timestamping) are not. Until the list is revised, a record names each of them as `other`, with a pointer to its specification, and this draft proposes them for the list. The CycloneDX cryptography registry covers algorithms and curves only, so it does not decide protocol names.
+EST, ACME, SCEP, CMP, OCSP and TSP (RFC 3161 timestamping) are on the working group's list of protocol names (Publication 2, Annex C.2), each with its defining document. The CycloneDX cryptography registry covers algorithms and curves only, so it does not decide protocol names.
 
 6. PKI use cases
 ----------------
