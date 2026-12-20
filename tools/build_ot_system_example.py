@@ -149,7 +149,9 @@ def system_record(ied, ied_bytes, gw, gw_bytes):
                            {"name": P + "coverage", "value": "partial"},
                            {"name": P + "zones", "value": "station-bus"},
                            {"name": P + "zones", "value": "control-centre"},
-                           {"name": P + "claimedSecurityLevel", "value": "sl-c-2"}],
+                           {"name": P + "targetLevels", "value": "station-bus=sl-t-2"},
+                           {"name": P + "targetLevels", "value": "control-centre=sl-t-2"},
+                           {"name": P + "targetLevels", "value": "sys:substation-gateway=sl-t-2"}],
             "identifiers": [{"party": "party:document-author", "identities": [
                 {"scheme": {"name": "tag-uri", "description": "A tag URI (RFC 4151)."}, "value": SUBJECT_TAG}]}],
             "parties": [{"bom-ref": "party:document-author", "roles": [{"role": "author"}],

@@ -191,13 +191,13 @@ There is no object for a connection between devices. A conduit is an interface o
 | S2   | system-disclosure P2, I2 | `designUse`; each interface of a cited record matched by a `correspondsTo`                                                                                        |
 | S3   | ot-system P1, I1, I2, I3 | `zones` on the system; `zone` and `zonePath` on each interface; `crossesConduit`, a list, where the path crosses zones |
 | S4   | system-disclosure I3     | `keysProvidedBy` on each interface in use                                                                                                                                                  |
-| S5   | ot-system P2             | `claimedSecurityLevel`, from `sl-c-1` to `sl-c-4`                                                                                      |
+| S5   | ot-system P2             | `targetLevels`, from `sl-t-0` to `sl-t-4`, one for each zone and conduit                                                               |
 
 Writing the rules showed four things. Three of them led to new checks in the reference evaluator for Release 1.
 
 -   S4 asks every interface in use where its keys or trust come from. `keysProvidedBy` names a component of the same record, or states `product` or `none`. The evaluator checks this with `refersToLocal`.
 
--   The methodology rejects attribute names that suggest a judgement, and `securityLevel` is one. The attribute for S5 is `claimedSecurityLevel`: the record reports the integrator's claim and judges nothing.
+-   The methodology rejects attribute names that suggest a judgement, and `securityLevel` is one. `targetLevels` names a value set in the design: the target level of each zone and each conduit. The record does not carry the achieved level, as the S5 paragraph above explains.
 
 -   S2 asks that every interface of every cited product is listed. The product rule `coversCitedInterfaces` reads each cited record and fails if one of its interfaces has no `correspondsTo` pointing at it. With `--cited-profile`, the evaluator also reports each cited record's verdict beside the system record's.
 
