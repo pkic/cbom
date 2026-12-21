@@ -1,0 +1,190 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT worked example for the PKI and trust services domain draft (chapter 10.1), preliminary because the proposed CA Product profile has no rules file yet. EJBCA Community Edition 9.6.3, written by the PKIC CBOM Profiles Working Group from public sources read on 2026-12-21; not reviewed by the vendor. Built by drafts/pki-and-trust-services/build.py.",
+  "serialNumber": "urn:uuid:5e1c0a77-0000-4000-8000-0000000e0b01",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-21T22:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "supplier": {
+      "name": "Keyfactor (vendor of the product described)"
+    },
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "Manual reading of public documentation and source",
+          "version": "1.0",
+          "description": "Pages and source listed in externalReferences."
+        }
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "app:ejbca-community",
+        "name": "EJBCA Community Edition",
+        "version": "9.6.3",
+        "description": "EJBCA Community Edition 9.6.3 (Keyfactor; GitHub release tag r9.6.3, released 15 September 2026). An LGPL-2.1-only subset of EJBCA Enterprise Edition. The project states that Community Edition is not intended for production use, and as of EJBCA Community 9.6 the use of HSM Crypto Tokens requires EJBCA Enterprise Edition: the CA key is therefore held in a software crypto token. Written by the PKIC CBOM Profiles Working Group from public documentation and the public source, read on 2026-12-21; not reviewed by the vendor.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "product"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all"
+          },
+          {
+            "name": "pkic:profile:productCertificationScheme",
+            "value": "none"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:github/keyfactor/ejbca-ce@r9.6.3"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKIC Consortium CBOM Profiles Working Group"
+            }
+          },
+          {
+            "bom-ref": "party:supplier",
+            "roles": [
+              {
+                "role": "supplier"
+              }
+            ],
+            "organization": {
+              "name": "Keyfactor (vendor of the product described)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://www.keyfactor.com"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "service",
+          "bom-ref": "sto:ca-key-store",
+          "name": "Software crypto token holding the CA key (CA key store)",
+          "description": "The CA key is held in EJBCA's software crypto token; Community 9.6 does not allow HSM Crypto Tokens. The product issues pure ML-DSA certificates and composite ML-DSA certificates that pair a classical key (RSA, ECDSA or EdDSA) with ML-DSA-44, ML-DSA-65 or ML-DSA-87.",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "product-managed"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ML-DSA-44"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ML-DSA-65"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ML-DSA-87"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "Falcon-512"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "Falcon-1024"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "LMS/HSS"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHA2-128s to SLH-DSA-SHAKE-256f"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ML-KEM-512"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ML-KEM-1024"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Post-Quantum Cryptography Keys and Signatures (EJBCA 9.6) lists ML-DSA-44, ML-DSA-65 and ML-DSA-87, Falcon-512 and Falcon-1024, LMS/HSS, and SLH-DSA as algorithms for CAs; ML-KEM-512 and ML-KEM-1024 as KEM keys for client certificates. Composite keys combine RSA, ECDSA or EdDSA with ML-DSA-44, ML-DSA-65 or ML-DSA-87. The Community 9.6 release notes cite version 13 of the IETF Composite ML-DSA draft, draft-ietf-lamps-pq-composite-sigs-13, and say the implementation is expected to comply with the final RFC. In CI the release produced RFC 10073 composite hierarchies MLDSA87-ECDSA-P384-SHA512 and MLDSA65-ECDSA-P384-SHA512 with their CRLs; those forms verify as RFC 10073 defines. Issue Composite Certificates names MLDSA87-RSA4096-PSS-SHA512 as an example, says composite key aliases end in -COMPOSITE, and that RSA-based composites use RSA-PSS padding. As of Community 9.6, HSM Crypto Tokens require EJBCA Enterprise Edition, so no CA key is held in an HSM."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "compositions": [],
+  "externalReferences": [
+    {
+      "type": "documentation",
+      "url": "https://github.com/Keyfactor/ejbca-ce/releases/tag/r9.6.3",
+      "comment": "EJBCA Community 9.6.3 release tag: release notes and the HSM Crypto Tokens notice."
+    },
+    {
+      "type": "documentation",
+      "url": "https://docs.keyfactor.com/ejbca/latest/ejbca-community-9-6-release-notes",
+      "comment": "EJBCA Community 9.6 Release Notes (September 2026): composite keys, draft version 13, HSM requirement."
+    },
+    {
+      "type": "documentation",
+      "url": "https://docs.keyfactor.com/ejbca/9.6/post-quantum-cryptography-keys-and-signatures",
+      "comment": "EJBCA 9.6, Post-Quantum Cryptography Keys and Signatures: algorithm lists and composite keys."
+    },
+    {
+      "type": "documentation",
+      "url": "https://docs.keyfactor.com/ejbca/9.6/composite-certificates",
+      "comment": "EJBCA 9.6, Issue Composite Certificates: composite key names, RSA-PSS note, CA and profile steps."
+    },
+    {
+      "type": "documentation",
+      "url": "https://github.com/Keyfactor/ejbca-ce/blob/r9.6.3/README.md",
+      "comment": "README at r9.6.3: Community Edition is not intended for production use; LGPL-2.1 subset."
+    }
+  ]
+}
