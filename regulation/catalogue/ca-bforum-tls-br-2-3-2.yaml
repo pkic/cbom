@@ -1,6 +1,6 @@
 instrument:
   id: ca-bforum-tls-br-2-3-2
-  title: "Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates, version 2.3.2 (adopted by Ballot SC105)"
+  title: "Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates, version 2.3.2, effective 3 December 2026 (Ballot SC105 adopted 2 November 2026)"
   jurisdiction: international
   kind: industry standard
   published: 2026-12-03
@@ -8,10 +8,11 @@ instrument:
   source: https://cabforum.org/working-groups/server/baseline-requirements/documents/
   sourceAccess: >
     The markdown source is github.com/cabforum/servercert/blob/main/docs/BR.md
-    (version 2.3.2, dated 3 December 2026, adopted by Ballot SC105; the
-    committee's documents page listed the same version as current on
-    2026-12-21, the date the text was read). Each clause below was checked
-    against that text.
+    (version 2.3.2, dated 3 December 2026 and effective that date; Ballot
+    SC105 was adopted on 2 November 2026, and the ballot page shows its review
+    period beginning on that date). The committee's documents page listed the
+    same version as current on 2026-12-21, the date the text was read. Each
+    clause below was checked against that text.
   summary: >
     The Baseline Requirements set what a publicly-trusted TLS server certificate
     may be and how the CA that issues it manages it. The algorithm rules permit
@@ -41,21 +42,27 @@ questions:
     evidence:
       - profile: pkic.example.interface-disclosure
         rules: [I5]
-    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
-    verdict: sufficient
+    levels: {expressible: "yes", required: "partly", evaluable: "partly"}
+    verdict: partial
     rationale: >
       The baseline requires the authentication algorithm of every interface other
       than a storage interface. On a TLS interface it is the signature algorithm
       of the certificate: its signature scheme, from the certificate's subject
       public key, and the signature algorithm that signs the certificate. Both are
       named as the CycloneDX cryptography registry names them, and a full registry
-      name carries the parameter set: ECDSA-P-256-SHA-256 names the P-256
-      curve, and RSA-PSS-SHA-256-MGF1-32-2048 names the modulus. A policy compares
-      each name with RSA of at least 2048 bits and ECDSA on P-256, P-384 or P-521,
-      and refuses any other algorithm. Where a name omits the key length or curve
-      (R2-32 of the question register), the size is indeterminate from the name
-      and the policy reads it from the certificate component, which records the
-      certificate's signature algorithm and its subject public key.
+      name carries the parameter set: ECDSA-P-256-SHA-256 names the P-256 curve,
+      and RSA-PSS-SHA-256-MGF1-32-2048 names the modulus. A policy compares a name
+      that carries its parameter set with RSA of at least 2048 bits and ECDSA on
+      P-256, P-384 or P-521, and refuses any other algorithm. Where a name omits
+      the key length or curve (Publication 2, position 48), the size is
+      indeterminate from the name; a writer may record the certificate component's
+      signature algorithm and subject public key, but no published profile requires
+      that component.
+    gap: >
+      No published profile rule requires the certificate component (its
+      signatureAlgorithmRef and subjectPublicKeyRef), and the authentication
+      algorithm name may omit the key length or curve (Publication 2, position 48).
+      A conforming record can therefore leave the key size unanswered.
 
   - id: TLSBR-7.1.3.1-spki
     clause: "Section 7.1.3.1 SubjectPublicKeyInfo: RSA keys use rsaEncryption with an explicit NULL parameter; ECDSA keys use id-ecPublicKey with namedCurve secp256r1, secp384r1 or secp521r1; no other encodings are permitted"
