@@ -189,10 +189,10 @@ def interfaces():
             ("updateMechanism", "none"), ("certificationImpact", "retest"),
             ("impactedCertification", "IEC 61850 conformance testing")]),
         iface("peer-ptp", "Time synchronisation (IEEE 1588)", "peer", [
-            ("protocol", "PTP"), ("protocolVersion", "2.1"),
+            ("protocol", "PTP"), ("protocolVersion", "2.0"),
             ("endpointRole:client", "endpoint:ied"), ("endpointRole:server", "endpoint:grandmaster-clock"),
             ("keyExchange", "none"), ("encryption", "none"), ("authentication", "none"),
-            ("protocolVersionsSupported", "2.1"), ("keyExchangeSupported", "none"), ("authenticationSupported", "none"),
+            ("protocolVersionsSupported", "2.0"), ("keyExchangeSupported", "none"), ("authenticationSupported", "none"),
             ("algorithmSelection", "Not applicable"),
             ("integrationConstraints", "No cryptography.")]),
         iface("sto-keys", "Device private key and trust anchors", "storage", [
