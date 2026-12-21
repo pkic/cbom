@@ -101,7 +101,7 @@ Two standards conditions decide much of this:
 
 -   Candidates: IEC 61850 MMS, GOOSE and sampled values with IEC 62351; IEC 60870-5-104 with IEC 62351-3; DNP3 Secure Authentication; Modbus/TCP Security; OPC UA security policies; CIP Security; PROFINET security; IEEE 1588; GDOI and G-IKEv2; IKEv2 and IPsec for conduits; EST and SCEP for enrolment; firmware signing.
 
--   The OT names this document would add to the working group's list of protocol names, such as IEC 60870-5-104, DNP3, OPC UA and CIP Security. GOOSE, SV, R-GOOSE, R-SV, MMS, GDOI, EST and PTP are already in the list (Publication 2, C.2). The list holds the name; this document holds the detail.
+-   The OT names on the working group's list of protocol names (Publication 2, C.2) are GOOSE, SV, R-GOOSE, R-SV, MMS, IEC 60870-5-104, IEC 60870-5-101, DNP3, Modbus/TCP, EtherNet/IP, OPC UA, PROFINET, GDOI, G-IKEv2, EST and PTP. The list holds the name; this document holds the detail.
 
 -   The full table goes in Annex A.
 
