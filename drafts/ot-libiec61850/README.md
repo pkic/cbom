@@ -32,8 +32,8 @@ Both documents validate against the pinned CycloneDX 2.0 schema (`tests/check-cy
 - MMS, GOOSE and SV state `keysStoredIn` as `none`: they use no key, and `pqc-migration-ot#I3` accepts the literal (R2-16).
 - `R-GOOSE` is added to the list of protocol names after Release 1 (R2-17).
 
-## Values to confirm
+## Values and their basis
 
-- The Mbed TLS 3.6 default named groups in `keyExchangeSupported` are taken from the library's
-  defaults. Confirm them against the compiled configuration.
+- The Mbed TLS 3.6 default named groups in `keyExchangeSupported` are the library's defaults. A build
+  with Mbed TLS 3.6.0 and 3.6.8 offers and accepts them (pkic/cbom issue 166).
 - Mbed TLS is identified as `v3.6.0`, the version the libIEC61850 README names.

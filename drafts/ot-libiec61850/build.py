@@ -76,7 +76,7 @@ def iface(ref, name, kind, pairs, state="enabled", refs=None):
 
 
 # Mbed TLS 3.6 default named groups. libIEC61850 configures none of its own
-# (tls_mbedtls.c), so these apply. To be confirmed against the compiled configuration.
+# (tls_mbedtls.c), so these apply. A build with Mbed TLS 3.6.0 and 3.6.8 offers and accepts these groups.
 GROUPS = ["X25519", "ECDH-P256", "ECDH-P384", "X448", "ECDH-P521", "ECDH-brainpoolP256r1",
           "ECDH-brainpoolP384r1", "ECDH-brainpoolP512r1", "FFDHE-2048", "FFDHE-3072", "FFDHE-4096",
           "FFDHE-6144", "FFDHE-8192"]
@@ -91,10 +91,12 @@ def interfaces():
             ("protocol", "TLS"), ("protocolVersion", "1.3"),
             ("endpointRole:client", "endpoint:embedding-application"), ("endpointRole:server", "endpoint:peer"),
             ("keyExchange", "peer-defined"), ("encryption", "peer-defined"), ("authentication", "deployment-defined"),
-            ("protocolVersionsSupported", ["1.2", "1.3"]), ("keyExchangeSupported", GROUPS),
+            ("protocolVersionsSupported", ["1.2", "1.3"]), ("keyExchangeSupported", ["RSA-PKCS1-1.5"] + GROUPS),
             ("algorithmSelection", "Cipher suites through TLSConfiguration_addCipherSuite; minimum and maximum version "
                                    "through TLSConfiguration_setMinTlsVersion and _setMaxTlsVersion. The library has "
                                    "no function for named groups or signature schemes."),
+            ("integrationConstraints", "The brainpool groups (brainpoolP256r1, brainpoolP384r1, brainpoolP512r1) work only in TLS 1.2, and the FFDHE groups ffdhe3072 to ffdhe8192 only in TLS 1.3."),
+            ("integrationConstraints", "The library's own hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). This record describes the Mbed TLS 3.6 stock defaults."),
             ("integrationConstraints", "Default maximum certificate size 8192 bytes "
                                        "(TLSConfiguration_setMaxCertificateSize)."),
             ("integrationConstraints", "Default minimum key length 1024 bits (TLSConfiguration_setMinimumKeyLength)."),

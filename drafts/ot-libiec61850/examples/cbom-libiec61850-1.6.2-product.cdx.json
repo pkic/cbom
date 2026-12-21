@@ -159,6 +159,10 @@
             },
             {
               "name": "pkic:profile:keyExchangeSupported",
+              "value": "RSA-PKCS1-1.5"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
               "value": "X25519"
             },
             {
@@ -212,6 +216,14 @@
             {
               "name": "pkic:profile:algorithmSelection",
               "value": "Cipher suites through TLSConfiguration_addCipherSuite; minimum and maximum version through TLSConfiguration_setMinTlsVersion and _setMaxTlsVersion. The library has no function for named groups or signature schemes."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The brainpool groups (brainpoolP256r1, brainpoolP384r1, brainpoolP512r1) work only in TLS 1.2, and the FFDHE groups ffdhe3072 to ffdhe8192 only in TLS 1.3."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The library's own hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). This record describes the Mbed TLS 3.6 stock defaults."
             },
             {
               "name": "pkic:profile:integrationConstraints",

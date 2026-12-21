@@ -4,8 +4,7 @@ The control-centre link of the reference substation, written for the operational
 document (chapter 12). The subject is [lib60870](https://github.com/mz-automation/lib60870) v2.4.1
 (15 July 2026), the open-source (GPLv3) IEC 60870-5-101 and IEC 60870-5-104 library from MZ
 Automation, built with Mbed TLS 3.6. The working group wrote the record from the project's public
-source at the `v2.4.1` tag. The library was not built or run, and the maintainers have not reviewed
-the record.
+source at the `v2.4.1` tag. The maintainers have not reviewed the record.
 
 ## Files
 
@@ -45,13 +44,13 @@ The same pattern as libIEC61850. Both documents validate against the pinned Cycl
   since v2.4.0. A build that follows the README, or uses CMake with both versions present, gets 2.28.
 - Application-layer authentication (IEC 60870-5-7, IEC 62351-5) is a commercial add-on. Without it, IEC 104
   outside TLS and IEC 101 have no cryptography at all.
-- The library's own Mbed TLS 3.6 configuration file appears not to be used by the build: it contains an
-  `#error` line, and Mbed TLS resolves the configuration file name to its own default first. If so, the
+- The library's own Mbed TLS 3.6 configuration file is not used by the build: it contains an
+  `#error` line, and Mbed TLS resolves the configuration file name to its own default first. The
   Mbed TLS defaults apply, with TLS 1.3 enabled.
 
-## Values to confirm
+## Values and their basis
 
 - The named groups in `keyExchangeSupported`, and TLS 1.3 support, follow from the Mbed TLS 3.6 default
-  configuration. Confirm both against a build.
+  configuration. A build with Mbed TLS 3.6.0 and 3.6.8 offers and accepts them (pkic/cbom issue 166).
 - Mbed TLS is identified as `mbedtls-3.6.8`, the current 3.6 release. The project does not pin a patch release.
 - `protocolVersion` for IEC 104 and IEC 101 is the edition year of the standard (2006, 2003).
