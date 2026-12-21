@@ -1,0 +1,200 @@
+instrument:
+  id: ca-bforum-tls-br-2-3-2
+  title: "Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates, version 2.3.2 (adopted by Ballot SC105)"
+  jurisdiction: international
+  kind: industry standard
+  published: 2026-12-03
+  appliesTo: "Certification authorities that issue publicly-trusted TLS server certificates, and their subordinate certification authorities. The requirements are flowed down from the root certification authority through successive subordinate certification authorities."
+  source: https://cabforum.org/working-groups/server/baseline-requirements/documents/
+  sourceAccess: >
+    The markdown source is github.com/cabforum/servercert/blob/main/docs/BR.md
+    (version 2.3.2, dated 3 December 2026, adopted by Ballot SC105; the
+    committee's documents page listed the same version as current on
+    2026-12-21, the date the text was read). Each clause below was checked
+    against that text.
+  summary: >
+    The Baseline Requirements set what a publicly-trusted TLS server certificate
+    may be and how the CA that issues it manages it. The algorithm rules permit
+    only two families: RSA key pairs with a modulus of at least 2048 bits, and
+    ECDSA key pairs on NIST P-256, P-384 or P-521 (6.1.5), with the
+    SubjectPublicKeyInfo encodings restricted to rsaEncryption and id-ecPublicKey
+    with namedCurve (7.1.3.1). The CA's signatures on certificates,
+    precertificates, CRLs and OCSP responses are limited to RSASSA-PKCS1-v1_5
+    and RSASSA-PSS with SHA-256, SHA-384 or SHA-512, and ECDSA with the hash
+    matching the curve (7.1.3.2); SHA-1 use ends on 2026-09-15 (1.2.2 and
+    7.1.3.2.1). No other algorithm or key size is permitted, so no
+    post-quantum algorithm is allowed at this version. Subscriber certificate
+    validity is capped at 398 days before 2026-03-15, 200 days from
+    2026-03-15, 100 days from 2027-03-15 and 47 days from 2029-03-15 (6.3.2).
+    The CA private key must be held in a system or device validated to at least
+    FIPS 140-2 level 3, FIPS 140-3 level 3, or an appropriate Common Criteria
+    Protection Profile or Security Target, EAL 4 or higher (6.2.7).
+
+questions:
+  - id: TLSBR-6.1.5-certificate-algorithms
+    clause: "Section 6.1.5 Key sizes, with Section 6.1.1.3 item 1 and Section 7.1.3.2: RSA modulus at least 2048 bits and evenly divisible by 8; ECDSA key a valid point on NIST P-256, P-384 or P-521; no other algorithms or key sizes are permitted"
+    checked: primary
+    question: >
+      Which algorithm and key size or curve does each certificate presented on a
+      TLS interface use, for its public key and for the signature that signs it,
+      and is each one among those permitted?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I5]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
+    rationale: >
+      The baseline requires the authentication algorithm of every interface other
+      than a storage interface. On a TLS interface it is the signature algorithm
+      of the certificate: its signature scheme, from the certificate's subject
+      public key, and the signature algorithm that signs the certificate. Both are
+      named as the CycloneDX cryptography registry names them, and a full registry
+      name carries the parameter set: ECDSA-P-256-SHA-256 names the P-256
+      curve, and RSA-PSS-SHA-256-MGF1-32-2048 names the modulus. A policy compares
+      each name with RSA of at least 2048 bits and ECDSA on P-256, P-384 or P-521,
+      and refuses any other algorithm. Where a name omits the key length or curve
+      (R2-32 of the question register), the size is indeterminate from the name
+      and the policy reads it from the certificate component, which records the
+      certificate's signature algorithm and its subject public key.
+
+  - id: TLSBR-7.1.3.1-spki
+    clause: "Section 7.1.3.1 SubjectPublicKeyInfo: RSA keys use rsaEncryption with an explicit NULL parameter; ECDSA keys use id-ecPublicKey with namedCurve secp256r1, secp384r1 or secp521r1; no other encodings are permitted"
+    checked: primary
+    question: >
+      Is the AlgorithmIdentifier and parameters in the SubjectPublicKeyInfo of each
+      certificate one of the encodings the section permits?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I5]
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The authentication algorithm of a TLS interface names the certificate's key
+      algorithm and curve. The section fixes the encoded AlgorithmIdentifier
+      byte for byte: rsaEncryption with an explicit NULL, or id-ecPublicKey with
+      namedCurve secp256r1, secp384r1 or secp521r1. No CBOM attribute records DER
+      encodings, so the CBOM identifies the algorithm and curve but cannot say
+      whether the certificate's encoding is the required one.
+    gap: >
+      The DER encoding of SubjectPublicKeyInfo and its AlgorithmIdentifier is not a
+      CBOM attribute. A policy reads the certificate bytes or a certificate parser
+      for the encoding; the CBOM answers which algorithm and curve it is.
+
+  - id: TLSBR-7.1.3.2-ca-signatures
+    clause: "Section 7.1.3.2 Signature AlgorithmIdentifier (7.1.3.2.1 RSA; 7.1.3.2.2 ECDSA), with Section 1.2.2 (SHA-1 use ends 2026-09-15): RSASSA-PKCS1-v1_5 or RSASSA-PSS with SHA-256, SHA-384 or SHA-512; ECDSA with the hash matching the curve; no other signature algorithm"
+    checked: primary
+    question: >
+      Which signature algorithm does the CA use on each certificate, CRL and OCSP
+      response it signs, and is each one among those the section permits (with no
+      SHA-1 after 2026-09-15)?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I5]
+      - profile: pkic.example.pqc-migration
+        rules: [I3]
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The baseline requires the authentication algorithm of every interface other
+      than a storage interface; a certificate component linked to an interface
+      reaches its signatureAlgorithmRef, which is the signature the CA made on the
+      certificate. The PQC migration profile requires the authentication algorithms
+      an interface supports (I3). Neither records the signature algorithm of the
+      CA's own signing key, which the CA's key pair uses and which produces every
+      signature on certificates, CRLs and OCSP responses; the CA's signing key is
+      held in a storage interface, where the baseline's authentication rule does
+      not apply and the migration profile's is guarded off. The PKI and trust
+      services draft proposes these facts on the storage interface of the CA key
+      (CA1 for the signature algorithm, CA2 for the key types it certifies, in the
+      proposed CA profile, chapter 8.2).
+    gap: >
+      No published profile requires the signature algorithm of a CA signing key on
+      its storage interface, nor the signature on CRLs and OCSP responses. The CA
+      profile proposed in the PKI and trust services draft (rules CA1 and CA2)
+      would record them there. The DER encoding of the AlgorithmIdentifier is
+      outside the CBOM as well: a CBOM names algorithms, not their encoding.
+
+  - id: TLSBR-6.1.6-parameters
+    clause: "Section 6.1.6 Public key parameters generation and quality checking: RSA public exponent odd and at least 3 (SHOULD be between 2^16 + 1 and 2^256 - 1), modulus SHOULD be odd, not a power of a prime and have no factor smaller than 752; ECDSA SHOULD confirm validity with the Full or Partial Public Key Validation Routine (NIST SP 800-56A Revision 2, 5.6.2.3.2 and 5.6.2.3.3)"
+    checked: primary
+    question: >
+      Did the CA confirm the RSA public exponent and modulus properties, and
+      validate each ECDSA public key, as the section requires?
+    evidence: []
+    levels: {expressible: "no", required: "no", evaluable: "no"}
+    verdict: out-of-scope
+    rationale: >
+      The result of a check on key values is a fact about the CA's process. A CBOM
+      names the algorithm and parameter set of a key; it carries no key value (a
+      public exponent, a modulus or a curve point) and records no validation
+      result.
+
+  - id: TLSBR-6.2.7-module
+    clause: "Section 6.2.7 Private key storage on cryptographic module: the CA SHALL protect its Private Key in a system or device validated as meeting at least FIPS 140-2 level 3, FIPS 140-3 level 3, or an appropriate Common Criteria Protection Profile or Security Target, EAL 4 or higher"
+    checked: primary
+    question: >
+      In which module is each CA private key held, under which validation scheme,
+      and is that validation at FIPS 140-2 level 3, FIPS 140-3 level 3 or Common
+      Criteria EAL 4 or higher?
+    evidence:
+      - profile: pkic.example.pqc-migration
+        rules: [I6, I10, I11]
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The PQC migration profile requires, for every interface, where key operations
+      run (executionEnvironment, I6), the validation scheme of the module that
+      implements it (moduleValidationScheme, I10), and the certificate or approval
+      reference under that scheme (moduleValidationRef, I11). The profile applies
+      to a product at implemented; the deployment profile that a CA as operated
+      would use does not require these attributes. The scheme vocabulary has
+      fips-140-2 and fips-140-3 but not the validation level, and a Common Criteria
+      protection profile is named in the reference, not in the CBOM; a policy
+      resolves the reference to read the level.
+    gap: >
+      The validation level and the Common Criteria protection profile are not CBOM
+      attributes; read them from the certificate or protection profile that
+      moduleValidationRef names. A CA as operated is a deployment record, to which
+      no published profile requires I6, I10 or I11.
+
+  - id: TLSBR-6.3.2-validity
+    clause: "Section 6.3.2 Certificate operational periods and key pair usage periods: Subscriber Certificates MUST NOT have a Validity Period greater than 200 days (issued 2026-03-15 to 2027-03-15), 100 days (issued 2027-03-15 to 2029-03-15) and 47 days (issued on or after 2029-03-15)"
+    checked: primary
+    question: >
+      How long are the certificates the CA issues valid, and is each within the
+      maximum for the date it was issued?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I13]
+    levels: {expressible: "yes", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The baseline defines credentialLifetime on an interface whose intrinsic data
+      is not none, at MAY, as the longest lifetime of a credential it carries or
+      issues; a CA record may state there the longest validity of the certificates
+      it issues, and a conforming record that leaves it out gives no answer. The
+      certificate component also records its own validity as notValidBefore and
+      notValidAfter. The maximum steps down on three dates, and the date a
+      certificate was issued is not a CBOM attribute; the policy reads it from the
+      certificate or compares against the limit in force at the issue date.
+    gap: >
+      credentialLifetime is MAY in the baseline; the PKI draft proposes raising it
+      to MUST on the certificate request interfaces (CA7 in its CA profile). The
+      issue date against which the limit steps down is not a CBOM attribute.
+
+  - id: TLSBR-6.1.1-ceremony
+    clause: "Sections 6.1.1.1 and 6.1.1.3: CA Key Pair Generation under a Key Generation Script with a Qualified Auditor who witnesses or records it and issues a report; the CA rejects a certificate request whose key pair does not meet 6.1.5 or 6.1.6 or is known weak or compromised (items 1 to 5)"
+    checked: primary
+    question: >
+      Did the CA generate its CA key pairs under the audited ceremony the section
+      requires, and reject certificate requests whose keys are weak, compromised
+      or outside 6.1.5 and 6.1.6?
+    evidence: []
+    levels: {expressible: "no", required: "no", evaluable: "no"}
+    verdict: out-of-scope
+    rationale: >
+      Whether a ceremony was witnessed and a report issued, and whether a request
+      was rejected, are facts about the CA's process. The CBOM supplies the
+      algorithm and key size facts that the rejection rule compares (see
+      TLSBR-6.1.5-certificate-algorithms), and cannot show that the ceremony or
+      the rejection happened.
