@@ -531,3 +531,18 @@ Proposed. Signing belongs to the carrier (CycloneDX signatures) or to the supply
 Sigstore or in-toto), not to a profile of disclosed facts. The question for the working group is only whether
 the procurement profile asks for a signature at SHOULD, using the carrier's mechanism. No attestation profile is
 added.
+
+**R2-55 — What an active probe establishes about key exchange.**
+From: issue #170, 21 December 2026. Settled: an observed record states what was seen during the observation
+window (Publication 2, 5.6), and Deployment Disclosure I2 asks how each value was obtained, with `active-probe`
+as one of the values. A note that the observed key exchange is the server's choice among the groups the probe
+offered is proposed for I2 and for 5.6, and does not wait for this question. Left: a probe that offers each group
+on its own learns which groups the endpoint accepts, and an observed interface has no agreed way to state that.
+Without it, a reader cannot tell an endpoint that refuses X25519MLKEM768 from one that accepts it but prefers
+X25519. In Publication 2, 10.4, those two cases lead to different action.
+Proposed. Allow an observed interface to state the groups the endpoint accepted, for example as
+`keyExchangeSupported` with its own observation method value. A group that was not offered, or whose handshake
+failed or timed out, is `unknown`, not absent. Where no configured record is supplied, 10.4 could then use the
+value as evidence of what the deployment permits. Decide this together with R2-46, which asks whether a CBOM
+records the collection method, and with CycloneDX/specification#1297, which proposes a field for the groups a
+ClientHello offered.
