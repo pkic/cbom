@@ -444,3 +444,105 @@ open-source components and the licence does not say who can answer. For case 1, 
 product states the facts about the components in it, including the open-source ones. For case 2, an author who
 is not the supplier uses `unknown` and never `withheld`. For case 3, the record identifies the exact release
 or build that it describes, and a product that embeds the component has its own record.
+
+**R2-48 — Whether a policy can tell permitting, preferring and enforcing a target apart.**
+From: the chair's question on evaluating interfaces that offer quantum-safe and classical options, 20 December
+2026. Settled: the readiness-gap method places each interface and purpose in one class, and the policy names the
+target for each purpose (Publication 2, 10.4). Decision 0028 deferred `classicalFallback` until the examples
+record the fact. Left: three cases that the method does not cover.
+1. An interface that permits both the target and a classical value, and whose observed sessions all met the
+   target, is classed `target-met`. A policy that requires exclusive use should fail it.
+2. A policy cannot say that a requirement changes on a date, for example from "prefer" to "exclusively use". An
+   interface that cannot refuse a classical-only peer meets the first requirement and, by design, fails the
+   second.
+3. Where the protocol does not authenticate the negotiation, an active attacker can force a classical value
+   today. Such an interface needs enforcement earlier than one that uses TLS 1.3 or IKEv2, where the handshake
+   transcript is authenticated.
+Proposed. Add `classicalFallback` (`can-refuse`, `cannot-refuse`, `unknown`) to pqc-migration at MAY. This meets
+the revival trigger in decision 0028, because a policy method now needs the fact. Give each purpose in the policy
+format a `requirement` (`permit`, `prefer`, `enforce`, `exclusive`) with an `effectiveFrom` date. Add two
+readiness-gap classes: `permitted-not-enforced`, and `not-enforceable` for an interface whose `classicalFallback`
+is `cannot-refuse`. Do not add a separate result vocabulary.
+
+**R2-49 — Resolved profiles for tools, and a closed top level in the rules-file schema.**
+From: an external suggestion on a formal schema and "compiled" output for the rules files, 20 December 2026.
+Settled: `profile.schema.json` is published (decision 0017), a rule id is local to its profile and cited as
+`profileTag#ruleId` (decision 0011), and `requiredWhen` is the conditional form, closed in the schema. Left: a
+tool that reads a profile has to reimplement `extends` and `overrides`, and the schema accepts any top-level key,
+so a mistyped vocabulary name passes. The draft CBOM checker page loads Pyodide partly for this reason.
+Proposed.
+1. `tools/build_resolved_profiles.py` writes `docs/methodology/resolved/<profileTag>.resolved.json` for each
+   published profile, using `validate_cbom.load_profile`. A resolved file holds every rule in effect with its
+   qualified id and the profile that introduced it, one `vocabularies` object with the vocabularies its rules
+   reference, and the SHA-256 digest of every source file. It states that the source rules files are the
+   authority. It is published with a closed `resolved-profile.schema.json`.
+2. A test fails if a committed resolved file differs from a fresh build (as decision 0018 does for the
+   demonstration). If `validate_cbom.py` learns to accept a resolved file, a second test checks that every
+   example gives the same report against the resolved file as against its source.
+3. `profile.schema.json` sets `additionalProperties: false` at the top level, with `patternProperties` for
+   `$comment` keys and keys ending in `Vocabulary`. No profile is renamed.
+4. Moving the source vocabularies into one block waits for the next change of the rules-file format version.
+A decision record (0029) states that resolved profiles are generated and never edited by hand. Resolved files
+remove the need to reimplement inheritance, not evaluation.
+
+**R2-50 — Structured fields in the validator's JSON report.**
+From: an external suggestion on machine-readable output, 20 December 2026. Settled: `validate_cbom.py --json`
+reports each rule by qualified id, attribute, disclosure state and a detail string, and the detail names the
+supplier when the author cannot state a fact (R2-34). Left: a tool has to parse the detail string to find where
+the failure is, who can act and which values are allowed.
+Proposed. Add three fields to each row: the interface's `bom-ref` with the property name, which identify the
+place in both the 1.x and the 2.0 carrier (a JSON path does not survive conversion); `canAct`, with the values
+`supplier`, `producer` and `operator`; and `allowed`, with the vocabulary's values where the rule has an
+`enumRef`. Keep `--json`. A converter to SARIF can live in `tools/` if someone needs one. SARIF is designed for
+findings in source files, and a CBOM finding has no line.
+
+**R2-51 — A schema and a version for the answers file.**
+From: an external suggestion on scanner enrichment, 20 December 2026. Settled: `scanner-to-profile.md` describes
+the answers file, and the Entry profile is the first step for anyone starting from a scanner's output. Left: a
+third party has to read the script to produce an answers file, and the file carries no format version.
+Proposed. Publish `answers.schema.json` and give the file a format identifier and version, as the policy, claim
+and classification formats have. Keep the name "answers file". "Overlay" already means a derived CBOM (DR-12),
+and decision 0021 gives each word one meaning. Once the format is versioned, the chair asks the cdxgen and CBOMkit
+maintainers whether they would accept it natively.
+
+**R2-52 — Scanner fixtures checked against their own schema, and refreshed by a written procedure.**
+From: an external suggestion on CycloneDX 1.6 and 1.7, 20 December 2026. Settled: 1.6 and 1.7 are read as legacy
+carriers, `cdx17_to_20.py` states every field it drops, and CI runs trimmed CBOMkit (1.6) and cdxgen (1.7) output.
+Left: a 1.x document is never validated against a 1.x schema, so a scanner fault cannot be told apart from a
+converter fault, and nothing says how the fixtures are kept current.
+Proposed. Validate each scanner fixture against its own CycloneDX schema before conversion, using the
+`cyclonedx-python-lib` the tests already install. Write down how a fixture is refreshed when a scanner releases a
+new version. Add a pqcscan fixture if its licence allows a trimmed copy. Do not pull live scanner output in CI,
+because the result would depend on the network and on other projects' releases.
+
+**R2-53 — A reference from the implementing library to the PQC Capabilities Matrix.**
+From: an external suggestion, 20 December 2026. Settled: the related-work page notes that the PQC Capabilities
+Matrix overlaps with the methodology. Left: whether a CBOM can point from `implementingLibrary` to the matching
+PQCCM entry, so that an operator can compare a supplier's statement with a second source. PQCCM records what
+products are reported to support, so it is a second source, not an independent verification.
+Proposed. Wait until PQCCM entries have stable identifiers that a CBOM can cite. Then add the reference as an
+external reference on the library component, at MAY.
+
+**R2-54 — Whether the procurement profile asks for a signed CBOM.**
+From: an external suggestion on signed CBOMs and attestation, 20 December 2026. Settled: a conformance claim pins
+every CBOM it covers by SHA-256 digest (decision 0015), and R2-46 proposes recording how the facts were
+collected. Left: whether a buyer can ask that the CBOM itself be signed.
+Proposed. Signing belongs to the carrier (CycloneDX signatures) or to the supply-chain layer (for example
+Sigstore or in-toto), not to a profile of disclosed facts. The question for the working group is only whether
+the procurement profile asks for a signature at SHOULD, using the carrier's mechanism. No attestation profile is
+added.
+
+**R2-55 — What an active probe establishes about key exchange.**
+From: issue #170, 21 December 2026. Settled: an observed record states what was seen during the observation
+window (Publication 2, 5.6), and Deployment Disclosure I2 asks how each value was obtained, with `active-probe`
+as one of the values. A note that the observed key exchange is the server's choice among the groups the probe
+offered is proposed for I2 and for 5.6, and does not wait for this question. Left: a probe that offers each group
+on its own learns which groups the endpoint accepts, and an observed interface has no agreed way to state that.
+Without it, a reader cannot tell an endpoint that refuses X25519MLKEM768 from one that accepts it but prefers
+X25519. In Publication 2, 10.4, those two cases lead to different action.
+Proposed. Allow an observed interface to state the groups the endpoint accepted, for example as
+`keyExchangeSupported` with its own observation method value. A group that was not offered, or whose handshake
+failed or timed out, is `unknown`, not absent. Where no configured record is supplied, 10.4 could then use the
+value as evidence of what the deployment permits. Decide this together with R2-46, which asks whether a CBOM
+records the collection method, and with CycloneDX/specification#1297, which proposes a field for the groups a
+ClientHello offered.
