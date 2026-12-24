@@ -42,7 +42,8 @@ will need revisiting when 2.0 is released.
   annotations[]                               annotations[]; subjects, timestamp and text are
                                               unchanged; an annotator named as a service
                                               becomes a component of type 'service'; an
-                                              annotation's signature is dropped
+                                              annotation's signature is dropped, and the command
+                                              line names each annotation that had one
   metadata.properties pkic:example:comment    $comment
   vulnerabilities, formulation, declarations, dropped; the command line names each one that
   definitions, citations, signature           the document contains
@@ -57,7 +58,8 @@ Usage: python3 cdx17_to_20.py <in-1.x.json> <out-2.0.json>
 Exit code: 0 converted; 1 a 1.x input has no metadata.component (nothing is written);
 2 wrong arguments. A 2.x input is copied unchanged. On stderr the command line names
 each element whose identity evidence for the name is dropped, and says whether it has
-occurrences with a location. It also names each top-level section that is dropped.
+occurrences with a location. It also names each top-level section that is
+dropped, and each annotation whose signature is dropped.
 """
 import copy
 import json
@@ -145,8 +147,19 @@ def dropped_sections_report(bom):
             for k in DROPPED_SECTIONS if bom.get(k)]
 
 
+def dropped_signatures_report(bom):
+    """One line per 1.x annotation whose signature is dropped. The conversion changes what was
+    signed, so the signature would not verify."""
+    if str(bom.get("specVersion", "")).startswith("2."):
+        return []
+    return ["%s: the annotation's signature is dropped; the conversion changes the signed content"
+            % (a.get("bom-ref") or "annotations[%d]" % i)
+            for i, a in enumerate(bom.get("annotations") or []) if a.get("signature")]
+
+
 def convert_annotation(a, comps, asserter):
-    """A 1.x annotation in the 2.0 form. The bom-refs it names are the same in both."""
+    """A 1.x annotation in the 2.0 form. The bom-refs it names are the same in both. A signature
+    is dropped; see dropped_signatures_report()."""
     a = {k: v for k, v in a.items() if k != "signature"}
     who = dict(a.get("annotator") or {})
     if who.get("component"):
@@ -362,7 +375,7 @@ def main(argv):
         print("%s names no subject (metadata.component); CycloneDX 2.0 requires the subject's type and "
               "name. Add metadata.component and convert again." % argv[1], file=sys.stderr)
         return 1
-    dropped = name_evidence_report(bom) + dropped_sections_report(bom)
+    dropped = name_evidence_report(bom) + dropped_sections_report(bom) + dropped_signatures_report(bom)
     with open(argv[2], "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
         fh.write("\n")

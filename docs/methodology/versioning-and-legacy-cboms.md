@@ -151,7 +151,7 @@ Its docstring lists every conversion. The main ones are:
 | `metadata.tools.services[]` | `metadata.tools.components[]`, type `service` |
 | `service.data`, `trustZone` and the other service-only fields | dropped |
 | `compositions[].assemblies` | `compositions[].targets`, kind `components` |
-| `annotations[]` | `annotations[]`; an annotator named as a service becomes a component of type `service`; an annotation's `signature` is dropped |
+| `annotations[]` | `annotations[]`; an annotator named as a service becomes a component of type `service`; an annotation's `signature` is dropped, and the command line names each annotation that had one |
 | `vulnerabilities`, `formulation`, `declarations`, `definitions`, `citations`, `signature` at the top level | dropped; the command line names each one that the document contains |
 | `pkic:profile:subjectIdentifier` | identifier with custom scheme `tag-uri` |
 | property `pkic:example:comment` | top-level `$comment` |
