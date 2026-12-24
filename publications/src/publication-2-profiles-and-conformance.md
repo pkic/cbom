@@ -138,6 +138,8 @@ What a product can do and what a deployment does are kept in different documents
 
 -   A deployment interface may name the interface at the far end of its connection in `connectsTo`. An evaluation that needs a fact about the connection joins the two ends. The connection is not an object of its own.
 
+**What an active probe observes.** The key exchange that an active probe observes is the server's choice among the groups the probe offered. The same server can choose another group when the offer is different. The observation evidence should therefore state which groups were offered, and whether together or one at a time. A group that was not offered, or whose handshake failed or timed out, has not been shown to be refused.
+
 In the Keycloak example, the observed record's database interface names the configured record's database interface, which names the product record's database interface, which states the OpenJDK library. The configured record's ingress interface states `no-product-document`, because the ingress is not part of the Keycloak product.
 
 ![product, configured and observed records · joined by correspondsTo and by citation](media/p2/image1.png){width="6.0in" height="3.089284776902887in"}

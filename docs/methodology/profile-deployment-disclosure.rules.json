@@ -85,7 +85,7 @@
         "attribute": "lifecycleStage",
         "equals": "observed"
       },
-      "note": "How each observed value was obtained. A single source rarely sees every attribute: a database's TLS view gives version and cipher, a passive sensor sees the group in a TLS 1.3 ServerHello, and only an active probe sees a TLS 1.3 server certificate. Naming the methods tells a consumer what the record could and could not have seen."
+      "note": "How each observed value was obtained. A single source rarely sees every attribute: a database's TLS view gives version and cipher, a passive sensor sees the group in a TLS 1.3 ServerHello, and only an active probe sees a TLS 1.3 server certificate. Naming the methods tells a consumer what the record could and could not have seen. For an active probe, the observed key exchange is the server's choice among the groups the probe offered, so the observation evidence (R2) should state the offer. A group that was not offered, or whose handshake failed or timed out, has not been shown to be refused."
     },
     {
       "id": "I3",
@@ -265,6 +265,17 @@
         {
           "kind": "tightening",
           "summary": "Renamed: context issuer-policy → certificate-policy. A record that uses the previous name no longer conforms."
+        }
+      ]
+    },
+    {
+      "version": "0.3",
+      "date": "2026-12-23",
+      "summary": "Says what an active probe's key exchange depends on (issue #170). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "editorial",
+          "summary": "Extended the note of I2: for an active probe, the observed key exchange is the server's choice among the groups the probe offered, and a group that was not offered, or whose handshake failed or timed out, has not been shown to be refused. No verdict changes."
         }
       ]
     }
