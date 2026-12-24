@@ -26,6 +26,8 @@ will need revisiting when 2.0 is released.
                                               the command line names each element whose name
                                               evidence is dropped, and says whether it has
                                               occurrences with a location
+  evidence.callstack                          evidence.callStacks, an array with that one
+                                              call stack; its frames are unchanged
   protocolProperties.cryptoRefArray           protocolProperties.relatedCryptographicAssets
   protocolProperties.type 'other', 'unknown'  dropped; 2.0 has no such value and the type
                                               is optional
@@ -37,7 +39,13 @@ will need revisiting when 2.0 is released.
   algorithmProperties.implementationPlatform  array
   service.data, authenticated, x-trust-boundary, trustZone, provider   dropped
   compositions[].assemblies                   compositions[].targets, kind 'components'
+  annotations[]                               annotations[]; subjects, timestamp and text are
+                                              unchanged; an annotator named as a service
+                                              becomes a component of type 'service'; an
+                                              annotation's signature is dropped
   metadata.properties pkic:example:comment    $comment
+  vulnerabilities, formulation, declarations, dropped; the command line names each one that
+  definitions, citations, signature           the document contains
 
 Properties named pkic:profile:* are carried unchanged. The CycloneDX 1.x
 property 'pkic:profile:subjectIdentifier' becomes an identifier with the custom
@@ -49,7 +57,7 @@ Usage: python3 cdx17_to_20.py <in-1.x.json> <out-2.0.json>
 Exit code: 0 converted; 1 a 1.x input has no metadata.component (nothing is written);
 2 wrong arguments. A 2.x input is copied unchanged. On stderr the command line names
 each element whose identity evidence for the name is dropped, and says whether it has
-occurrences with a location.
+occurrences with a location. It also names each top-level section that is dropped.
 """
 import copy
 import json
@@ -71,6 +79,11 @@ VALIDATION_SCHEMES = {"fips-140-3": "FIPS 140-3", "fips-140-2": "FIPS 140-2",
 # name_evidence_report() for a name.
 IDENTITY_SCHEMES = {"purl": "purl", "cpe": "cpe", "swid": "swid", "swhid": "swhid",
                     "omniborId": "omniborid"}
+
+
+# Top-level 1.x sections that this converter does not carry to 2.0.
+DROPPED_SECTIONS = ("vulnerabilities", "formulation", "declarations", "definitions", "citations",
+                    "signature")
 
 
 def org(entity):
@@ -124,6 +137,27 @@ def name_evidence_report(bom):
     return lines
 
 
+def dropped_sections_report(bom):
+    """One line per top-level 1.x section that has content and is not converted."""
+    if str(bom.get("specVersion", "")).startswith("2."):
+        return []
+    return ["%s: this section is dropped; the converter does not carry it to 2.0" % k
+            for k in DROPPED_SECTIONS if bom.get(k)]
+
+
+def convert_annotation(a, comps, asserter):
+    """A 1.x annotation in the 2.0 form. The bom-refs it names are the same in both."""
+    a = {k: v for k, v in a.items() if k != "signature"}
+    who = dict(a.get("annotator") or {})
+    if who.get("component"):
+        who["component"] = convert_component(who["component"], comps, asserter)
+    service = who.pop("service", None)
+    if service:
+        who["component"] = convert_component(service, comps, asserter, is_service=True)
+    a["annotator"] = who
+    return a
+
+
 def related(refs, comps, default="algorithm"):
     out = []
     for r in refs:
@@ -175,6 +209,13 @@ def convert_component(c, comps, asserter, is_service=False):
                 kept.append(dict(e, scheme=scheme))
         if kept:
             ev["identity"] = kept
+        if not ev:
+            c.pop("evidence")
+    if ev and "callstack" in ev:
+        # 1.x gives one call stack; 2.0 takes an array of them.
+        stack = ev.pop("callstack")
+        if stack:
+            ev["callStacks"] = [stack]
         if not ev:
             c.pop("evidence")
     props = c.get("properties", [])
@@ -300,6 +341,8 @@ def convert(bom):
                           "targets": [INVENTORY_REF]})
     if comps_out:
         out["compositions"] = comps_out
+    if src.get("annotations"):
+        out["annotations"] = [convert_annotation(a, comps, asserter) for a in src["annotations"]]
     if src.get("externalReferences"):
         out["externalReferences"] = src["externalReferences"]
     if src.get("properties"):
@@ -319,7 +362,7 @@ def main(argv):
         print("%s names no subject (metadata.component); CycloneDX 2.0 requires the subject's type and "
               "name. Add metadata.component and convert again." % argv[1], file=sys.stderr)
         return 1
-    dropped = name_evidence_report(bom)
+    dropped = name_evidence_report(bom) + dropped_sections_report(bom)
     with open(argv[2], "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
