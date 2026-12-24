@@ -167,6 +167,7 @@ twenty files and was done with a script each time. That is why the include exist
 | `governance.html` | Governance: lifecycle, signing, provenance, stewardship |
 | `related-work.html` | Relationship to the PQC Maturity Model and other efforts |
 | `files.html` | Files and how to run them |
+| `measured-examples.html` | Records of real open-source software that the working group built, ran and observed. PostgreSQL is the first |
 | `demo.html` | Interactive conformance evaluation |
 | `terms.html` | Terms and definitions (Reference group) |
 

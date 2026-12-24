@@ -174,6 +174,8 @@ nav: lifecycle
   </div>
   <p>The classes say who acts. Example Org acts on the plaintext hop and the management port. The supplier acts on token signing and on Keycloak's own TLS, and the product record names what blocks it. Nobody acts on the product HTTPS listener in this deployment. On the ingress, the limit for key establishment lies with the other endpoint or a fallback path. For authentication, nothing records what the ingress itself can do, so the class is <code>unknown</code>.</p>
 
+  <p>Example Org is invented. <a href="measured-examples.html">Measured examples</a> shows the same gap on a real PostgreSQL server that the working group built and observed.</p>
+
   <h2 id="failure-modes">Failure modes across the lifecycle</h2>
   <p>A standardized algorithm in a validated module can still produce an insecure system. Ten distinct failure modes break cryptographic systems. Only one of them, algorithm strength, is fixed by replacing the algorithm. A migration plan scoped as "replace RSA and elliptic-curve key exchange with ML-KEM" therefore carries the other failure modes forward unchanged.</p>
   <p>Each failure mode starts at a particular lifecycle stage. The evidence that reveals it is produced at a particular stage too, and often by a different party. The table sets out both, and states how much a CBOM in CycloneDX 2.0 can show.</p>

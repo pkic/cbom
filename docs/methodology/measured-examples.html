@@ -1,0 +1,90 @@
+---
+nav: measured
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBOM Profiles — Measured examples</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <div class="hbar">
+    <a class="brand" href="../"><span class="brand-mark">CBOM</span><span class="brand-text">Profiles</span></a>
+    <span class="hsep">/</span><span class="hsection">Methodology</span>
+    <a class="hback" href="../">&#8592; Working group site</a>
+  </div>
+</header>
+
+<div class="shell">
+{% include methodology-nav.html %}
+
+<main>
+  <div class="crumb">EXAMPLES AND TOOLS</div>
+  <h1>Measured examples</h1>
+  <p class="lead">Most deployment records in the examples gallery describe invented organisations. The records on this page describe real open-source software that the working group built, ran and observed. Each one shows what the product can do, what a server was set up to permit, and what was negotiated on the network.</p>
+  <div class="banner">These examples are drafts. The working group wrote them, and the software projects have not reviewed them.</div>
+
+  <h2 id="postgresql">PostgreSQL 18.7</h2>
+  <p>PostgreSQL 18 can protect its connections with the hybrid post-quantum group X25519MLKEM768. TLS is off by default. When you switch it on, the server still does not permit the hybrid group, even when its OpenSSL library prefers it. An administrator can change that with one line of configuration.</p>
+
+  <h3>What we did</h3>
+  <p>On 24 December 2026 we built PostgreSQL 18.7 and OpenSSL 3.5.9 from source and ran one server with two configurations. In the first, we switched TLS on and left every other TLS setting at its default. In the second, we changed one line. We then connected the same clients to each and captured the traffic.</p>
+
+  <h3>What the records show</h3>
+  <div style="overflow:auto">
+  <table>
+    <thead><tr><th>Stage</th><th>Question it answers</th><th>Default TLS settings</th><th>One line changed</th></tr></thead>
+    <tbody>
+      <tr><td><code>implemented</code></td><td>What can the product do?</td><td colspan="2">It supports X25519MLKEM768. Both configurations share this product record.</td></tr>
+      <tr><td><code>configured</code></td><td>What does this server permit?</td><td>X25519 and P-256</td><td>X25519MLKEM768, X25519 and P-256</td></tr>
+      <tr><td><code>observed</code></td><td>What did <code>psql</code> negotiate?</td><td>X25519</td><td>X25519MLKEM768</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><code>psql</code> offered the hybrid group both times. Only the server's configuration made the difference. A reader who had only the product record would think that the default server was ready.</p>
+
+  <h3>If you run PostgreSQL</h3>
+  <p>To permit the hybrid group, you need PostgreSQL 18 with OpenSSL 3.5 or later. Add this line to <code>postgresql.conf</code> and reload the server:</p>
+  <pre><code>ssl_groups = 'X25519MLKEM768:X25519:prime256v1'</code></pre>
+  <p>Then check it from a machine that has OpenSSL 3.5 or later. This command offers only the hybrid group, so the handshake fails if the server does not permit it:</p>
+  <pre><code>openssl s_client -starttls postgres -connect db.example.org:5432 -groups X25519MLKEM768</code></pre>
+  <p>We also found the following:</p>
+  <ul>
+    <li><strong>The default of the library does not apply.</strong> PostgreSQL always gives OpenSSL its own list of groups, so upgrading OpenSSL is not enough.</li>
+    <li><strong>Older clients still connect with classical key exchange.</strong> The line above keeps X25519 and P-256 for them. A client that uses TLS 1.2 can never use the hybrid group.</li>
+    <li><strong>The server does not tell you which group was used.</strong> No PostgreSQL view or log line reports it. You need a test connection or a packet capture.</li>
+    <li><strong>ML-DSA certificates are not ready for normal use.</strong> The TLS handshake works, but <code>psql</code> then cannot log in with a password unless the user sets <code>channel_binding=disable</code>. The PostgreSQL developers have <a href="https://www.postgresql.org/message-id/CAFjYY+JCCQeh03nzVG6Rs9MUgU_kOvhMbNaaS6kn_c4CcAZkTg@mail.gmail.com">known about this since October 2025</a>.</li>
+    <li><strong>A superuser can change the TLS groups over SQL.</strong> Treat a superuser's database connection as a management interface.</li>
+  </ul>
+
+  <h3>If you write CBOMs</h3>
+  <ul>
+    <li><strong>State the product's default, not the library's.</strong> Here the two differ, and only the product's default describes the server.</li>
+    <li><strong>State what the client offered.</strong> An observed X25519 can mean that the server refused the hybrid group or that the client never offered it. The evidence for these records lists the groups that each client offered.</li>
+    <li><strong>Use more than one way to observe.</strong> In TLS 1.3 the certificate is encrypted, so a packet capture cannot show it. We used a capture for the groups and a test connection for the signature algorithm.</li>
+    <li><strong>Look for the management interface in the product, not only in its files.</strong> We had described PostgreSQL as having no management interface. The lab showed that this was wrong (<a href="https://github.com/pkic/cbom/issues/182">issue #182</a>).</li>
+    <li><strong>Test your policies on real records.</strong> Our example readiness-gap policy gave misleading results for password login and for stored data (<a href="https://github.com/pkic/cbom/pull/183">proposed question R2-56</a>).</li>
+  </ul>
+
+  <h3>Limits</h3>
+  <p>The lab used one machine, and only <code>psql</code> and OpenSSL as clients. We described replication and RADIUS from the source code and did not run them. A PostgreSQL package from a Linux distribution can use a different OpenSSL version and different build options.</p>
+
+  <h3>Files</h3>
+  <p>The <a href="https://github.com/pkic/cbom/tree/main/drafts/postgres-lifecycle">example's folder</a> holds the records, the evidence and the scripts. Its README explains how to repeat the lab and lists every verdict.</p>
+
+  <h2 id="next">What comes next</h2>
+  <p>nginx is planned next. It shows the opposite case: with OpenSSL 3.5 the hybrid group is on by default, and an old configuration line can switch it off. strongSwan and OpenBao are proposed after that.</p>
+  <p>If you can measure another open-source product, copy the PostgreSQL folder as a starting point and open a pull request. If you maintain one of these products, please tell us what we got wrong. You can <a href="https://github.com/pkic/cbom/issues/new/choose">open an issue</a>.</p>
+
+  <div class="pagenav">
+    <a href="examples.html">← D · Examples</a>
+    <a class="next" href="demo.html">Next: D · Demo →</a>
+  </div>
+  <div class="foot">PKIC CBOM Profiles Working Group · draft for comment.</div>
+</main>
+</div>
+</body>
+</html>
