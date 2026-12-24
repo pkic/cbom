@@ -281,6 +281,8 @@ The R-session interface is present in any build with Mbed TLS, because the build
 
 The record names Mbed TLS 3.6.0 as the implementing library of `tls-mms` and `svc-rsession`, and libIEC61850 itself for the other three. It states its management interface as absent (`not-applicable-to-subject`). It cites a companion SBOM, the project's GitHub security advisories and its security policy, and states that no vulnerability statements are published.
 
+The record describes the Mbed TLS 3.6 stock defaults, because the library's own Mbed TLS configuration file, `hal/tls/mbedtls3/mbedtls_config.h`, is never used: `build_info.h` includes `"mbedtls_config.h"`, the compiler finds the stock file in the same directory first, and the library's file also contains an `#error` line. A reader should not assume that the library's file applies.
+
 ### 10.3 Verdicts
 
 | Profile                                 | Verdict          | Why                                                                                                                                      |
@@ -304,7 +306,9 @@ MMS, GOOSE and SV use no key at all. The record states their `keysStoredIn` as `
 
 -   The library's build instructions pin the first 3.6 release. The README in `third_party/mbedtls` downloads Mbed TLS v3.6.0, not the current patch of the 3.6 LTS branch, so a build that follows the instructions misses the later 3.6 fixes. The record names 3.6.0 for that reason.
 
--   The default maximum certificate size is 8,192 bytes, and the library checks it for each certificate. An ML-DSA-87 public key and signature take 7,219 bytes, so an ML-DSA-87 certificate comes close to the limit once names, validity and extensions are added; composite certificates exceed it. The whole chain must also fit the TLS library's handshake buffer. This estimate is to be confirmed in the planned build (14.3).
+-   The default maximum certificate size is 8,192 bytes, checked for each certificate the library receives. Mbed TLS 3.6 cannot parse an ML-DSA certificate, because the X.509 parser rejects the signature algorithm, so the limit is not reached today. A build of both libraries with Mbed TLS 3.6.0 and 3.6.8 confirmed this. For planning: an ML-DSA-87 public key and signature take 7,219 bytes, and a real ML-DSA-87 leaf is 7,731 bytes with one SAN and 8,166 bytes with a typical set of extensions. A composite ML-DSA-87 leaf with the same extensions exceeds the limit. The Certificate handshake message must also fit the 16,384-byte record buffer of the Mbed TLS default configuration, which the libraries use. A leaf and one ML-DSA-87 issuing CA fit; a second intermediate does not. Whether these sizes fit was tested with RSA certificates padded to the same sizes, because Mbed TLS cannot load the ML-DSA-87 ones.
+
+-   Both libraries put `TLS_RSA_WITH_AES_128_CBC_SHA256` first in their default cipher suite list, and Mbed TLS follows the server's order. In a TLS 1.2 handshake, a default server whose RSA certificate permits key encipherment therefore picks RSA key transport whenever the client offers that suite, even when the client lists ECDHE suites first. Those sessions have no forward secrecy. With an ECDSA certificate, the only TLS 1.2 suite is `ECDHE-ECDSA-AES256-GCM-SHA384`. This is a finding for a configured record and a policy, not for migration.
 
 -   The default minimum key length is 1,024 bits, and legacy renegotiation (without RFC 5746) is allowed by default. IEC 62351-3 expects secure renegotiation, so the finding is the legacy mode, not renegotiation itself. These are findings for a configured record and a policy, not for migration.
 
@@ -396,7 +400,7 @@ Migration priority, risk scores, target dates and compensating controls belong i
 
 ### 12.1 The control-centre link: lib60870
 
-lib60870 v2.4.1 (July 2026) is the open-source IEC 60870-5-101 and IEC 60870-5-104 library from the maintainer of libIEC61850. The record is written from its public source at the v2.4.1 tag, built with Mbed TLS 3.6. It has three interfaces: TLS after IEC 62351-3, IEC 104 without TLS, and IEC 101 on a serial line. The library was not built, so its named groups and TLS 1.3 support follow from the Mbed TLS 3.6 defaults and are marked to confirm. The verdicts match libIEC61850: the record conforms to the baseline and fails the change core.
+lib60870 v2.4.1 (July 2026) is the open-source IEC 60870-5-101 and IEC 60870-5-104 library from the maintainer of libIEC61850. The record is written from its public source at the v2.4.1 tag, built with Mbed TLS 3.6. It has three interfaces: TLS after IEC 62351-3, IEC 104 without TLS, and IEC 101 on a serial line. A build with Mbed TLS 3.6.0 and 3.6.8 confirmed TLS 1.2 and 1.3 and the named groups, none of them post-quantum. In a TLS 1.2 handshake, a default server whose RSA certificate permits key encipherment selects `TLS_RSA_WITH_AES_128_CBC_SHA256` whenever the client offers it, even when the client lists ECDHE suites first. The verdicts match libIEC61850: the record conforms to the baseline and fails the change core.
 
 Three findings:
 
@@ -464,7 +468,7 @@ These positions are new. The working group takes them up through its question re
 
 -   Ask MZ Automation to review the libIEC61850 and lib60870 records and supply the change-core facts, and ask whether the libraries will integrate Mbed TLS 4.x before 3.6 support ends in March 2027.
 
--   Build libIEC61850 and lib60870 with Mbed TLS 3.6, and confirm the named groups and TLS 1.3 support stated in both records. In the same build, confirm whether an ML-DSA-87 certificate and chain fit the 8,192-byte certificate limit and the handshake buffer (10.4).
+-   Done (#166): libIEC61850 and lib60870 were built with Mbed TLS 3.6.0 and 3.6.8; the build confirmed the named groups and TLS 1.3 support stated in both records, and checked, with RSA certificates padded to the ML-DSA-87 sizes, whether an ML-DSA-87 certificate and chain fit the 8,192-byte certificate limit and the handshake buffer (10.4). Still open: real ML-DSA certificates through both libraries, once Mbed TLS can parse them, and the composite ML-DSA-87 certificate sizes, which are computed (RFC 10073, Appendix A, Table 6) rather than built.
 
 -   Ask a supplier for a real IED record to replace the illustrative one.
 

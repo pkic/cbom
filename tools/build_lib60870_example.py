@@ -4,8 +4,8 @@
 The control-centre link of the reference substation. The working group writes the record from
 public sources: the project README, CHANGELOG, Makefile and source at the v2.4.1 tag
 (lib60870-C/src/hal/tls/mbedtls3/tls_mbedtls.c, lib60870-C/src/hal/inc/tls_config.h), built
-with Mbed TLS 3.6. The library was not built or run: values that depend on the compiled
-configuration are taken from the Mbed TLS 3.6 defaults and marked to confirm.
+with Mbed TLS 3.6. Values that depend on the compiled configuration are the Mbed TLS 3.6 defaults;
+a build with Mbed TLS 3.6.0 and 3.6.8 offers and accepts the named groups and TLS 1.2 and 1.3.
 
 Writes docs/methodology/examples/cbom-lib60870-2.4.1-product.cdx.json and its companion SBOM,
 docs/methodology/examples/context/lib60870-2.4.1-sbom.cdx.json.
@@ -81,7 +81,7 @@ def iface(ref, name, kind, pairs, state="enabled", refs=None):
 
 # Mbed TLS 3.6 default named groups for TLS 1.3 and ECDHE. lib60870 configures none of its own
 # (tls_mbedtls.c), and its own mbedtls_config.h for 3.6 is not used by the build (it holds an
-# #error line), so the Mbed TLS defaults apply. To be confirmed against the compiled configuration.
+# #error line), so the Mbed TLS defaults apply. A build with Mbed TLS 3.6.0 and 3.6.8 offers and accepts these groups.
 GROUPS = ["x25519", "ECDH-P-256", "ECDH-P-384", "x448", "ECDH-P-521", "ECDH-brainpoolP256r1",
           "ECDH-brainpoolP384r1", "ECDH-brainpoolP512r1", "FFDHE-ffdhe2048", "FFDHE-ffdhe3072", "FFDHE-ffdhe4096",
           "FFDHE-ffdhe6144", "FFDHE-ffdhe8192"]
@@ -108,6 +108,8 @@ def interfaces():
             ("integrationConstraints", "Default cipher suites include TLS_RSA_WITH_AES_128_CBC_SHA256, RSA key "
                                        "transport without forward secrecy, which IEC 62351-4:2018 makes mandatory."),
             ("integrationConstraints", "Default minimum TLS version 1.2, no maximum set."),
+            ("integrationConstraints", "The brainpool groups (brainpoolP256r1, brainpoolP384r1, brainpoolP512r1) work only in TLS 1.2, and the FFDHE groups ffdhe3072 to ffdhe8192 only in TLS 1.3."),
+            ("integrationConstraints", "The library's own lib60870-C/src/hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). This record describes the Mbed TLS 3.6 stock defaults."),
             ("integrationConstraints", "Default maximum certificate size 8192 bytes "
                                        "(TLSConfiguration_setMaxCertificateSize)."),
             ("integrationConstraints", "Default minimum key length 1024 bits (TLSConfiguration_setMinimumKeyLength)."),
@@ -135,8 +137,8 @@ def product(sbom_hash):
     bom = {
         "specFormat": "CycloneDX", "specVersion": "2.0",
         "$comment": "EXAMPLE CBOM, lifecycle stage 'implemented'. lib60870 v2.4.1 built with Mbed TLS 3.6, "
-                    "described by the working group from the project's public source. Real values; not built, and "
-                    "not reviewed by the maintainers.",
+                    "described by the working group from the project's public source. Real values; not "
+                    "reviewed by the maintainers.",
         "serialNumber": "urn:uuid:" + SERIAL["product"], "version": 1,
         "metadata": {"timestamp": STAMP, "lifecycles": [{"phase": "build"}],
                      "supplier": {"name": AUTHOR["name"], "url": ["https://pkic.org"]}},
