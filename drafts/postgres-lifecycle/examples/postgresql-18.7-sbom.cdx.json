@@ -1,0 +1,125 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE SBOM for PostgreSQL 18.7 built with OpenSSL 3.5.9. Lists only the library that the CBOM names, so its composition is incomplete.",
+  "serialNumber": "urn:uuid:90571835-0000-4000-8000-0000000000b0",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-24T13:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "app:postgresql",
+        "name": "PostgreSQL",
+        "version": "18.7",
+        "licenses": [
+          {
+            "license": {
+              "id": "PostgreSQL"
+            }
+          }
+        ],
+        "description": "The PostgreSQL server built from the source release with OpenSSL 3.5.9. The build has no GSSAPI, LDAP or PAM support, and the extensions in contrib are not included. Described by the working group from the public source, not by the PostgreSQL project.",
+        "properties": [],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:github/postgres/postgres@REL_18_7"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          },
+          {
+            "bom-ref": "party:supplier",
+            "roles": [
+              {
+                "role": "supplier"
+              }
+            ],
+            "organization": {
+              "name": "PostgreSQL Global Development Group",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://www.postgresql.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:postgresql",
+      "dependsOn": [
+        "lib:openssl"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "incomplete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": []
+}

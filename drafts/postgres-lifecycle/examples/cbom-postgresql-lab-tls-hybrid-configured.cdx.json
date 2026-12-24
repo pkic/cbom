@@ -1,0 +1,453 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab server: TLS switched on, and the hybrid group added to ssl_groups. The values were read from the running server, and the cipher suites were confirmed one at a time.",
+  "serialNumber": "urn:uuid:90571835-0000-4000-8000-c00000000002",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-24T13:28:37Z",
+    "lifecycles": [
+      {
+        "phase": "operations"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "deployment:pg-lab",
+        "name": "PostgreSQL lab server of the working group",
+        "description": "PostgreSQL 18.7 with OpenSSL 3.5.9, built and run by lab/run_lab.sh. TLS switched on, and the hybrid group added to ssl_groups. It holds no real data.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "deployment"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": {
+                  "name": "tag-uri",
+                  "description": "A tag URI (RFC 4151)."
+                },
+                "value": "tag:pkic.org,2026:cbom-lab/postgresql"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-tls",
+          "name": "TLS on db.lab.internal:5432",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.2"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:lab-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ChaCha20-Poly1305"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-AES256-CCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-ARIA256-GCM-SHA384"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-AES128-CCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-ARIA128-GCM-SHA256"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-AES256-SHA384"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-CAMELLIA256-SHA384"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-AES128-SHA256"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-CAMELLIA128-SHA256"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-AES256-SHA"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ECDHE-ECDSA-AES128-SHA"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:90571835-0000-4000-8000-000000000001/1#svc-tls"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-serverkey"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ssl_groups = 'X25519MLKEM768:X25519:prime256v1' (configuration file)."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The minimum version is TLS 1.2, where only the classical groups can be used. TLS 1.2 also permits the older cipher suites listed here."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-login",
+          "name": "Password login of database users",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "PostgreSQL"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:lab-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "SCRAM-SHA-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_7"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-data"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:90571835-0000-4000-8000-000000000001/1#svc-login"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "mgmt-sql",
+          "name": "Administration over SQL by the superuser 'postgres'",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "management"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "PostgreSQL"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:lab-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "SCRAM-SHA-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_7"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-data"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:90571835-0000-4000-8000-000000000001/1#mgmt-sql"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-serverkey",
+          "name": "server.key in the data directory",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:generic/openssl@3.5.9"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:90571835-0000-4000-8000-000000000001/1#sto-serverkey"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-data",
+          "name": "Data directory",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_7"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:90571835-0000-4000-8000-000000000001/1#sto-data"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "deployment:pg-lab",
+      "dependsOn": [
+        "lib:openssl",
+        "svc-tls",
+        "svc-login",
+        "mgmt-sql",
+        "sto-serverkey",
+        "sto-data"
+      ]
+    },
+    {
+      "ref": "lib:openssl",
+      "provides": [
+        "svc-tls"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "complete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:90571835-0000-4000-8000-000000000001/1",
+      "comment": "The product record of the release this server runs.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "29fb8cf1029b8572c78cf27df91d938cbb3592e458d32194877d55e0c94a61cb"
+        }
+      ]
+    },
+    {
+      "type": "configuration",
+      "url": "https://github.com/pkic/cbom/blob/main/drafts/postgres-lifecycle/evidence/tls-hybrid.json",
+      "comment": "The settings and pg_hba.conf this record was read from: evidence/tls-hybrid.json.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "configuration-source"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "42e99f3e634aeb220175ed1aebcf6bc07c45041698bfa1982ffac1b52304e7f0"
+        }
+      ]
+    }
+  ]
+}
