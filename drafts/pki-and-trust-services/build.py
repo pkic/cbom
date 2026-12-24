@@ -9,8 +9,8 @@ facts the working group chair asked the first worked example to state: the editi
 its limits, the software CA-key store, the composite algorithms, and the composite draft
 the documentation cites next to the RFC the release produces.
 
-Sources are public documentation and the project source, read on 2026-12-21. The vendor
-has not reviewed the record. Facts absent from the sources are left out, not guessed.
+Sources are public documentation and the project source, read on 2026-12-21 and
+2026-12-24. The vendor has not reviewed the record. Facts absent from the sources are left out, not guessed.
 
 Usage: python3 drafts/pki-and-trust-services/build.py
 """
@@ -31,6 +31,8 @@ SOURCES = [
      "EJBCA 9.6, Issue Composite Certificates: composite key names, RSA-PSS note, CA and profile steps."),
     ("https://github.com/Keyfactor/ejbca-ce/blob/r9.6.3/README.md",
      "README at r9.6.3: Community Edition is not intended for production use; LGPL-2.1 subset."),
+    ("https://github.com/Keyfactor/ejbca-ce/blob/r9.6.3/lib/x509-common-util-5.11.1.jar",
+     "Library shipped at r9.6.3: its AlgorithmConstants class names the twelve SLH-DSA parameter sets (read 2026-12-24)."),
 ]
 
 
@@ -55,7 +57,7 @@ def record():
         ),
         "properties": [
             {"name": "pkic:profile:subjectType", "value": "product"},
-            {"name": "pkic:profile:coverage", "value": "all"},
+            {"name": "pkic:profile:coverage", "value": "partial"},
             {"name": "pkic:profile:productCertificationScheme", "value": "none"},
         ],
         "identifiers": [
@@ -65,7 +67,7 @@ def record():
         ],
         "parties": [
             {"bom-ref": "party:document-author", "roles": [{"role": "author"}],
-             "organization": {"name": "PKIC Consortium CBOM Profiles Working Group"}},
+             "organization": {"name": "PKI Consortium CBOM Profiles Working Group"}},
             {"bom-ref": "party:supplier", "roles": [{"role": "supplier"}],
              "organization": {"name": "Keyfactor (vendor of the product described)",
                               "url": [{"name": "website", "url": "https://www.keyfactor.com"}]}},
@@ -88,9 +90,8 @@ def record():
     key_types = [
         "ML-DSA-44", "ML-DSA-65", "ML-DSA-87",
         "Falcon-512", "Falcon-1024", "LMS/HSS",
-        "SLH-DSA-SHA2-128s to SLH-DSA-SHAKE-256f",
-        "ML-KEM-512", "ML-KEM-1024",
-    ]
+    ] + [f"SLH-DSA-{h}-{size}" for h in ("SHA2", "SHAKE")
+         for size in ("128s", "128f", "192s", "192f", "256s", "256f")]
 
     ca_key_store = {
         "type": "service",

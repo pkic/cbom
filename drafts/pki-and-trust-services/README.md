@@ -23,16 +23,20 @@ rather than guessed.
 | EJBCA Release Notes, EJBCA Community 9.6 (September 2026) | Community edition; composite keys combine RSA, ECDSA or EdDSA with ML-DSA-44, ML-DSA-65 or ML-DSA-87; implementation is based on **version 13** of the IETF Composite ML-DSA draft (`draft-ietf-lamps-pq-composite-sigs-13`) and is expected to comply with the final RFC; HSM Crypto Tokens require Enterprise Edition since 9.6 |
 | EJBCA 9.6, Post-Quantum Cryptography Keys and Signatures | lists ML-DSA-44/65/87, Falcon-512/1024, LMS/HSS, SLH-DSA… as CA algorithms; ML-KEM-512 and ML-KEM-1024 as KEM keys for client certificates; composite keys as classical RSA/ECDSA/EdDSA plus ML-DSA-44/65/87 |
 | EJBCA 9.6, Issue Composite Certificates | composite key aliases end in `-COMPOSITE`; RSA-based composite keys use RSA-PSS padding; example `MLDSA87-RSA4096-PSS-SHA512`; composite algorithm list selected when creating a CA and a certificate profile |
-| My testbed CI (`pqc-qkd-HybridNetwork`, EJBCA Community Edition 9.6.3 container, 12 December and later) | made ML-DSA hierarchies and RFC 10073 composite hierarchies `MLDSA87-ECDSA-P384-SHA512` and `MLDSA65-ECDSA-P384-SHA512` with their CRLs, and `/ca`'s checks read them |
+| `lib/x509-common-util-5.11.1.jar` at tag `r9.6.3` (read 2026-12-24) | its `AlgorithmConstants` class names the twelve SLH-DSA parameter sets of FIPS 205; the documentation gives them as the range "SLH-DSA-SHA2-128s…to SLH-DSA-SHAKE-256f" |
+| CI of the testbed [`thedaemon-wizard/pqc-qkd-HybridNetwork`](https://github.com/thedaemon-wizard/pqc-qkd-HybridNetwork) (owner: thedaemon-wizard, Quantum Daemons; EJBCA Community Edition 9.6.3 container, 12 December and later) | made ML-DSA hierarchies and RFC 10073 composite hierarchies `MLDSA87-ECDSA-P384-SHA512` and `MLDSA65-ECDSA-P384-SHA512` with their CRLs, and `/ca`'s checks read them |
 
 ## What the record says
 
 - Subject: EJBCA Community Edition 9.6.3, an application product; description states the edition limits
   (Community, not intended for production, no HSM-held CA key since 9.6).
+- Coverage: `partial`, because only one interface is built so far.
 - One interface in this preliminary record: the storage interface of the CA key, a software crypto
   token. `executionEnvironment: software`; `moduleValidationScheme: none`; `keysStoredIn: product-managed`.
   The chair notes this is the case TLSBR-6.2.7 in pkic/cbom#169 cannot pass.
-- Algorithms on that interface: the documented CA algorithms and the composite forms. The 9.6
+- Algorithms on that interface: the documented CA algorithms and the composite forms, each SLH-DSA
+  parameter set as its own value. The ML-KEM keys, which are for client certificates and not CA keys,
+  are only in the constraint text until the CA Product rules exist. The 9.6
   documentation cites draft version 13; the release's CI output uses RFC 10073 composites, which
   verify as RFC 10073 defines. The record states both, and the constraint names them.
 - The other CA product interfaces (certificate request endpoints, management, OCSP/CRL endpoints)

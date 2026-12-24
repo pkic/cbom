@@ -41,7 +41,7 @@
           },
           {
             "name": "pkic:profile:coverage",
-            "value": "all"
+            "value": "partial"
           },
           {
             "name": "pkic:profile:productCertificationScheme",
@@ -68,7 +68,7 @@
               }
             ],
             "organization": {
-              "name": "PKIC Consortium CBOM Profiles Working Group"
+              "name": "PKI Consortium CBOM Profiles Working Group"
             }
           },
           {
@@ -139,15 +139,51 @@
             },
             {
               "name": "pkic:profile:keyTypesSupported",
-              "value": "SLH-DSA-SHA2-128s to SLH-DSA-SHAKE-256f"
+              "value": "SLH-DSA-SHA2-128s"
             },
             {
               "name": "pkic:profile:keyTypesSupported",
-              "value": "ML-KEM-512"
+              "value": "SLH-DSA-SHA2-128f"
             },
             {
               "name": "pkic:profile:keyTypesSupported",
-              "value": "ML-KEM-1024"
+              "value": "SLH-DSA-SHA2-192s"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHA2-192f"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHA2-256s"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHA2-256f"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHAKE-128s"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHAKE-128f"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHAKE-192s"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHAKE-192f"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHAKE-256s"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "SLH-DSA-SHAKE-256f"
             },
             {
               "name": "pkic:profile:integrationConstraints",
@@ -185,6 +221,11 @@
       "type": "documentation",
       "url": "https://github.com/Keyfactor/ejbca-ce/blob/r9.6.3/README.md",
       "comment": "README at r9.6.3: Community Edition is not intended for production use; LGPL-2.1 subset."
+    },
+    {
+      "type": "documentation",
+      "url": "https://github.com/Keyfactor/ejbca-ce/blob/r9.6.3/lib/x509-common-util-5.11.1.jar",
+      "comment": "Library shipped at r9.6.3: its AlgorithmConstants class names the twelve SLH-DSA parameter sets (read 2026-12-24)."
     }
   ]
 }
