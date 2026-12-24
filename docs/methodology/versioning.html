@@ -88,10 +88,13 @@ nav: versioning
       <tr><td><code>cryptoRefArray</code>, <code>algorithmRef</code> and the certificate references</td><td><code>relatedCryptographicAssets[]</code></td></tr>
       <tr><td><code>author</code>, <code>authors</code>, <code>publisher</code> on a component</td><td><code>parties[]</code> with role <code>author</code> (a person) or <code>publisher</code></td></tr>
       <tr><td><code>evidence.identity</code> by <code>field</code></td><td><code>evidence.identity[]</code> by <code>scheme</code>; <code>group</code>, <code>version</code> and <code>hash</code> have no 2.0 scheme and are dropped. Identity evidence for a <code>name</code> is dropped (2.0 has no scheme for a name); the element's 1.x <code>evidence.occurrences[]</code> are carried unchanged; the command line names each element whose name evidence is dropped, and says whether it has occurrences with a location</td></tr>
+      <tr><td><code>evidence.callstack</code></td><td><code>evidence.callStacks[]</code>, with that one call stack as its only entry</td></tr>
       <tr><td>protocol <code>type</code> <code>other</code> or <code>unknown</code></td><td>no <code>type</code>: 2.0 lists named protocol families only and makes the type optional</td></tr>
       <tr><td><code>curve</code> (deprecated in 1.7)</td><td><code>ellipticCurve</code>, enumerated</td></tr>
       <tr><td><code>certificationLevel</code>; module validation as a property</td><td><code>certifications[]</code></td></tr>
       <tr><td><code>compositions[].assemblies</code></td><td><code>compositions[].targets</code>, kind <code>components</code></td></tr>
+      <tr><td><code>annotations[]</code></td><td><code>annotations[]</code>; an annotator named as a service becomes a component of type <code>service</code>; an annotation's <code>signature</code> is dropped</td></tr>
+      <tr><td><code>vulnerabilities</code>, <code>formulation</code>, <code>declarations</code>, <code>definitions</code>, <code>citations</code> and <code>signature</code> at the top level</td><td>dropped; the command line names each one that the document contains</td></tr>
       <tr><td>property <code>pkic:profile:subjectIdentifier</code></td><td>an identifier with the custom scheme <code>tag-uri</code></td></tr>
     </tbody>
   </table>
