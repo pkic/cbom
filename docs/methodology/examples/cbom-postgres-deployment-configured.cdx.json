@@ -1,7 +1,7 @@
 {
   "specFormat": "CycloneDX",
   "specVersion": "2.0",
-  "$comment": "EXAMPLE CBOM, lifecycle stage 'configured'. Example Org's production PostgreSQL cluster, the database Keycloak's int-db interface connects to, recorded by the database team from its own configuration repository. Illustrative values. The server permits the hybrid group X25519MLKEM768 (PostgreSQL 18 ssl_groups, OpenSSL 3.5). The TLS interface names the client end of the connection with connectsTo: Keycloak's int-db interface in the sso-prod configured record, which this record cites by hash. Administration runs through the platform's automation, so there is no administrative listener. PostgreSQL publishes no CBOM, so the interface states 'no-product-document' and names its library here. Conforms to deployment-disclosure v0.3.",
+  "$comment": "EXAMPLE CBOM, lifecycle stage 'configured'. Example Org's production PostgreSQL cluster, the database Keycloak's int-db interface connects to, recorded by the database team from its own configuration repository. Illustrative values. The server permits the hybrid group X25519MLKEM768 (PostgreSQL 18 ssl_groups, OpenSSL 3.5). The TLS interface names the client end of the connection with connectsTo: Keycloak's int-db interface in the sso-prod configured record, which this record cites by hash. The platform's automation administers the server over SQL, on the same port, so the record declares SQL administration as a management interface. PostgreSQL publishes no CBOM, so each interface states 'no-product-document' and names its library here. Conforms to deployment-disclosure v0.3.",
   "serialNumber": "urn:uuid:8b1f0c2a-3d4e-4f50-8a61-72637400db01",
   "version": 1,
   "metadata": {
@@ -41,10 +41,6 @@
           {
             "name": "pkic:profile:coverage",
             "value": "all"
-          },
-          {
-            "name": "pkic:profile:absent:management-interface",
-            "value": "configured-out-of-band"
           }
         ],
         "identifiers": [
@@ -226,6 +222,65 @@
               "value": "workload"
             }
           ]
+        },
+        {
+          "bom-ref": "service:mgmt-sql",
+          "name": "Administration over SQL by the platform's automation",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "management"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "PostgreSQL"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:endpointRole:administrator",
+              "value": "endpoint:platform-automation"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:database"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "no-product-document"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "SCRAM-SHA-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_6"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Carried over crypto:protocol:pg-tls. A superuser can change the TLS settings with ALTER SYSTEM and pg_reload_conf(). pg_hba.conf accepts superuser logins only from the automation's addresses."
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ],
+          "type": "service"
         }
       ]
     }
@@ -233,6 +288,13 @@
   "dependencies": [
     {
       "ref": "deployment:db-prod",
+      "dependsOn": [
+        "crypto:protocol:pg-tls",
+        "service:mgmt-sql"
+      ]
+    },
+    {
+      "ref": "service:mgmt-sql",
       "dependsOn": [
         "crypto:protocol:pg-tls"
       ]
