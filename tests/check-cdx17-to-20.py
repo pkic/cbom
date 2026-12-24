@@ -26,6 +26,11 @@ mappings one by one:
                           each such element and says whether it has occurrences
                           with a location; an occurrence that is not an object
                           raises nothing
+  callstack               evidence.callstack becomes the one entry of
+                          evidence.callStacks, frames unchanged (#179)
+  annotations             annotations are kept with their subjects and text; an
+                          annotator named as a service becomes a component (#180)
+  dropped-sections        the command line names each top-level section it drops
 
 Skips the schema step, as check-cyclonedx.py does, when jsonschema 4.18 or later
 is not installed.
@@ -211,6 +216,54 @@ with tempfile.TemporaryDirectory() as tmp:
     check("identity-name: an occurrence that is not an object raises nothing; the element is reported",
           r.returncode == 0 and "Traceback" not in r.stderr
           and "alg:odd: " + dropped + "it gives no occurrence location" in r.stderr,
+          "exit %d, %s" % (r.returncode, r.stderr.strip()[-300:]))
+
+    # callstack (#179)
+    frames = [{"package": "org.mindrot.jbcrypt", "module": "BCrypt", "function": "hashpw", "line": 12,
+               "column": 8, "fullFilename": "src/main/java/App.java"}]
+    lib = {"type": "library", "bom-ref": "lib", "name": "jbcrypt", "evidence": {"callstack": {"frames": frames}}}
+    o = cdx17_to_20.convert(doc({"component": SUBJECT}, [lib]))
+    check("callstack: evidence.callstack becomes the one entry of evidence.callStacks, frames unchanged",
+          o["inventories"][0]["components"][0].get("evidence") == {"callStacks": [{"frames": frames}]},
+          json.dumps(o["inventories"][0]["components"][0]))
+    built["callstack"] = o
+
+    # annotations (#180)
+    seen = {"type": "library", "bom-ref": "lib", "name": "lib",
+            "evidence": {"occurrences": [{"bom-ref": "occ:1", "location": "src/kex.c", "line": 41}]}}
+    note = {"bom-ref": "note:1", "subjects": ["occ:1"], "timestamp": "2026-12-14T00:00:00Z",
+            "text": "kind=invocation; resolution=resolved"}
+    scanner = {"type": "application", "name": "scanner"}
+    annotators = [{"component": dict(scanner, publisher="Example Org")},
+                  {"service": {"name": "scan service", "provider": {"name": "Example Org"}}},
+                  {"organization": {"name": "Example Org", "url": ["https://example.org"],
+                                    "contact": [{"name": "A. Person"}]}},
+                  {"individual": {"name": "A. Person", "email": "a@example.org"}}]
+    src = doc({"component": SUBJECT}, [seen])
+    src["annotations"] = [dict(note, **{"bom-ref": "note:%d" % i, "annotator": a})
+                          for i, a in enumerate(annotators)]
+    o = cdx17_to_20.convert(src)
+    got = o.get("annotations", [])
+    check("annotations: each one is kept, with its bom-ref, subjects, timestamp and text",
+          [{k: v for k, v in a.items() if k != "annotator"} for a in got]
+          == [dict(note, **{"bom-ref": "note:%d" % i}) for i in range(len(annotators))], json.dumps(got))
+    who = [a.get("annotator", {}) for a in got] + [{}] * 4
+    check("annotations: a component annotator is converted, and a service becomes a component of type 'service'",
+          "publisher" not in who[0].get("component", {"publisher": 1})
+          and who[1] == {"component": {"type": "service", "name": "scan service"}}, json.dumps(who))
+    check("annotations: an organization or a person as annotator is unchanged",
+          who[2:4] == annotators[2:4], json.dumps(who))
+    built["annotations"] = o
+
+    # dropped-sections
+    src["vulnerabilities"] = [{"id": "CVE-2026-0001"}]
+    src["definitions"] = {}
+    p = os.path.join(tmp, "dropped-sections.json")
+    json.dump(src, open(p, "w"))
+    r = run(p, os.path.join(tmp, "out-dropped-sections.json"))
+    check("dropped-sections: a section with content is named, and an empty or converted one is not",
+          r.returncode == 0 and "vulnerabilities: this section is dropped" in r.stderr
+          and "definitions" not in r.stderr and "annotations: " not in r.stderr,
           "exit %d, %s" % (r.returncode, r.stderr.strip()[-300:]))
 
     for name, o in built.items():
