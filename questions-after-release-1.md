@@ -546,3 +546,17 @@ failed or timed out, is `unknown`, not absent. Where no configured record is sup
 value as evidence of what the deployment permits. Decide this together with R2-46, which asks whether a CBOM
 records the collection method, and with CycloneDX/specification#1297, which proposes a field for the groups a
 ClientHello offered.
+
+**R2-56 — Purposes that do not arise, or need no migration, in the readiness-gap policy.**
+From: the PostgreSQL 18.7 lab example, 24 December 2026. Settled: the policy places each interface and purpose in one
+class, and `not-applicable` means that no algorithm is applied for that purpose at that interface (Publication 2,
+10.4). Left: two results of the example policy that would mislead a reader.
+1. A storage interface has no key exchange and no peer to authenticate, so the baseline does not ask for those
+   values. The policy reads the missing values as `not-capable`, which tells the reader that the supplier has to
+   act. The published result for sso-prod says this about `sto-realm-keys`.
+2. SCRAM-SHA-256 authenticates with a password and HMAC, so it has no public-key algorithm to replace. The
+   classification set does not contain it, and the policy's target names only the ML-DSA and SLH-DSA family. The policy
+   therefore reports `capable-not-enabled`, as though the operator could switch on a post-quantum option.
+Proposed. Report `not-applicable` for key establishment and entity authentication on a storage interface. Add
+SCRAM-SHA-256 to the classification set as not quantum-vulnerable, and decide whether a symmetric method meets the
+target or needs a class of its own. Correct the published result in the same change.
