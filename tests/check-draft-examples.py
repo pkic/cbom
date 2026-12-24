@@ -45,6 +45,8 @@ TSA = dr("telecom-service-assurance/profile-telecom-service-assurance.rules.json
 NF = "telecom-network-function/examples/"
 SA = "telecom-service-assurance/examples/"
 SAAS = "saas-services/examples/"
+PGL = "postgres-lifecycle/examples/cbom-postgresql-"
+PG = dr(PGL + "18.7-product.cdx.json")
 SEPP = dr(NF + "cbom-open5gs-sepp-2.8.0-product.cdx.json")
 IED_LIB = [ex("cbom-ot-protection-ied-product.cdx.json"), ex("cbom-lib60870-2.4.1-product.cdx.json")]
 
@@ -68,6 +70,16 @@ CASES = [
     (dr("ot-system/examples/cbom-sas-reference-system-fail-conduit.cdx.json"), OTS, IED_LIB,
      ["ied1:mgmt-enrol/ot-system#I3"]),
     (dr("r2-14-system/examples/cbom-sas-reference-system-configured.cdx.json"), R214, [], []),
+    # PostgreSQL at three lifecycle stages, with deployment values measured on a lab server
+    (PG, m("pqc-migration-extended"), [], []),
+    (PG, m("procurement"), [], []),
+    (PG, m("change-core"), [], ("count", 4)),
+    (dr(PGL + "lab-tls-default-configured.cdx.json"), m("deployment-disclosure"), [PG], []),
+    (dr(PGL + "lab-tls-default-observed.cdx.json"), m("deployment-disclosure"),
+     [PG, dr(PGL + "lab-tls-default-configured.cdx.json")], []),
+    (dr(PGL + "lab-tls-hybrid-configured.cdx.json"), m("deployment-disclosure"), [PG], []),
+    (dr(PGL + "lab-tls-hybrid-observed.cdx.json"), m("deployment-disclosure"),
+     [PG, dr(PGL + "lab-tls-hybrid-configured.cdx.json")], []),
     # SaaS and cloud services
     (dr(SAAS + "cbom-keycloak-service-change-planning.cdx.json"), SCP, [], []),
     (dr(SAAS + "cbom-keycloak-service-key-custody.cdx.json"), SKC, [], []),

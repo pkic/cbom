@@ -1,0 +1,1708 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. PostgreSQL 18.7 built with OpenSSL 3.5.9. Real values from the public source at tag REL_18_7, partly confirmed on a lab server. Not reviewed by the PostgreSQL project. The product can use the hybrid group X25519MLKEM768, and its default configuration does not permit it.",
+  "serialNumber": "urn:uuid:90571835-0000-4000-8000-000000000001",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-24T13:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "app:postgresql",
+        "name": "PostgreSQL",
+        "version": "18.7",
+        "licenses": [
+          {
+            "license": {
+              "id": "PostgreSQL"
+            }
+          }
+        ],
+        "description": "The PostgreSQL server built from the source release with OpenSSL 3.5.9. The build has no GSSAPI, LDAP or PAM support, and the extensions in contrib are not included. Described by the working group from the public source, not by the PostgreSQL project.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "product"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all"
+          },
+          {
+            "name": "pkic:profile:productCertificationScheme",
+            "value": "none"
+          },
+          {
+            "name": "pkic:profile:absent:vulnerability-statements",
+            "value": "not-published"
+          },
+          {
+            "name": "pkic:profile:absent:roadmap",
+            "value": "not-published"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:github/postgres/postgres@REL_18_7"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          },
+          {
+            "bom-ref": "party:supplier",
+            "roles": [
+              {
+                "role": "supplier"
+              }
+            ],
+            "organization": {
+              "name": "PostgreSQL Global Development Group",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://www.postgresql.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-tls",
+          "name": "TLS on the server port (5432)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:database-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.2"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP256r1MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP384r1MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x448"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe2048"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe3072"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe4096"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe6144"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe8192"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp384r1_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp521r1_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa44"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa65"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa87"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "ssl_groups, ssl_tls13_ciphers, ssl_ciphers, ssl_min_protocol_version and ssl_max_protocol_version in postgresql.conf. The key type follows from the certificate in ssl_cert_file."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "configuration"
+            },
+            {
+              "name": "pkic:profile:enablementSetting",
+              "value": "ssl_groups = 'X25519MLKEM768:X25519:prime256v1'"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The default is ssl_groups = 'X25519:prime256v1'. PostgreSQL always passes this list to OpenSSL, so the hybrid default of OpenSSL 3.5 does not apply."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The hybrid group needs TLS 1.3. The default minimum is TLS 1.2, so a TLS 1.2 client still negotiates a classical group."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "With an ML-DSA certificate, the psql and libpq of this release cannot log in with a SCRAM password unless the client sets channel_binding=disable. RFC 5929 does not say which hash to use for such a certificate. Known to the project since October 2025."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "No server view or log line reports the negotiated group."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-serverkey"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "certificate-authority"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://www.postgresql.org/docs/18/ssl-tcp.html",
+              "comment": "Where the operator switches TLS on and supplies the server certificate and key.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-plain",
+          "name": "PostgreSQL protocol without TLS on the server port (5432)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "PostgreSQL"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:database-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_7"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3.0"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "Refused when every TCP entry in pg_hba.conf is of type hostssl."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "By default the server listens on localhost only (listen_addresses)."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-login",
+          "name": "Password login of database users (SCRAM)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:database-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The method of each pg_hba.conf entry, and password_encryption for new passwords."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Carried over svc-tls or svc-plain. Over TLS it is bound to the server certificate."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Unless initdb is told otherwise, it sets the method for local connections to 'trust', which asks for no password."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "MD5 password verifiers are still accepted and are deprecated."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Two other methods are not separate interfaces: client certificates are part of svc-tls, and OAuth needs a validator module that PostgreSQL does not supply."
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "PostgreSQL"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "SCRAM-SHA-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_7"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3.0"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "SCRAM-SHA-256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "MD5"
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-data"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "mgmt-sql",
+          "name": "Administration over SQL by a superuser",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "management"
+            },
+            {
+              "name": "pkic:profile:endpointRole:administrator",
+              "value": "endpoint:database-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The method of each pg_hba.conf entry, and password_encryption for new passwords."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ALTER SYSTEM with pg_reload_conf() changes the TLS settings of the running server, ssl_groups included. allow_alter_system = off stops that command, but the documentation says that it is not a security feature."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Carried over svc-tls or svc-plain, on the same port as other database users."
+            },
+            {
+              "name": "pkic:profile:managesKeys",
+              "value": "no"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "PostgreSQL"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "SCRAM-SHA-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_7"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3.0"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3.2"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "SCRAM-SHA-256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "MD5"
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-data"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "int-replication",
+          "name": "Connection of a standby server to its primary",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "peer"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:standby",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:endpointRole:primary",
+              "value": "endpoint:primary-server"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.2"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP256r1MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP384r1MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x448"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe2048"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe3072"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe4096"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe6144"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe8192"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp384r1_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp521r1_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa44"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa65"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa87"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "primary_conninfo. libpq has no setting for the groups: it offers the OpenSSL defaults, X25519MLKEM768 first, and the primary's ssl_groups decides."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "sslmode defaults to 'prefer': the connection falls back to plaintext if the primary has no TLS, and the certificate is not verified."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Logical replication subscriptions connect in the same way."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "certificate-authority"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "int-radius",
+          "name": "Password check against a RADIUS server",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "interconnect"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "other"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "RFC 2865"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:postgres"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:radius-server"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "MD5 keystream (RFC 2865, 5.2)"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "MD5 with a shared secret (RFC 2865, 3)"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_7"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "RFC 2865"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "MD5 with a shared secret (RFC 2865, 3)"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "None. The algorithm is fixed; radiussecrets in pg_hba.conf holds the shared secret."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "UDP, not TLS. Only the password is hidden; the user name is sent in clear."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-serverkey",
+          "name": "Private key of the server certificate (ssl_key_file)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:generic/openssl@3.5.9"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The operator chooses the format of the key file. ssl_passphrase_command supplies the passphrase of an encrypted one."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The server refuses a key file that other users can read."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://www.postgresql.org/docs/18/runtime-config-connection.html",
+              "comment": "ssl_key_file and ssl_passphrase_command.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-data",
+          "name": "Data directory: tables, write-ahead log and password verifiers",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/postgres/postgres@REL_18_7"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "Not applicable: the server has no encryption of data at rest."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Encryption at rest has to come from the file system or the disk. Page checksums are on by default and detect faults, not changes made on purpose."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "pg_authid holds SCRAM-SHA-256 verifiers with 4096 iterations, not passwords."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:postgresql",
+      "dependsOn": [
+        "lib:openssl",
+        "svc-tls",
+        "svc-plain",
+        "svc-login",
+        "mgmt-sql",
+        "int-replication",
+        "int-radius",
+        "sto-serverkey",
+        "sto-data"
+      ]
+    },
+    {
+      "ref": "lib:openssl",
+      "provides": [
+        "svc-tls",
+        "int-replication"
+      ]
+    },
+    {
+      "ref": "svc-tls",
+      "dependsOn": [
+        "sto-serverkey"
+      ]
+    },
+    {
+      "ref": "svc-login",
+      "dependsOn": [
+        "sto-data"
+      ]
+    },
+    {
+      "ref": "mgmt-sql",
+      "dependsOn": [
+        "sto-data"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "complete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:90571835-0000-4000-8000-0000000000b0/1",
+      "comment": "Companion SBOM: examples/postgresql-18.7-sbom.cdx.json.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "sbom"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "24c872e76bf0fafb720b8dd1fbe2a1dbd35616df87d05a38f05035034f713d3c"
+        }
+      ]
+    },
+    {
+      "type": "advisories",
+      "url": "https://www.postgresql.org/support/security/",
+      "comment": "Security advisories of the PostgreSQL project.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "advisories"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    },
+    {
+      "type": "security-contact",
+      "url": "https://www.postgresql.org/support/security/",
+      "comment": "How to report a security problem.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "security-contact"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    },
+    {
+      "type": "documentation",
+      "url": "https://www.postgresql.org/support/versioning/",
+      "comment": "Supported versions and the date of the last release of each.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "support-lifecycle"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    }
+  ]
+}

@@ -111,6 +111,13 @@ These records belong to application-domain documents that are still drafts. They
 | [`cbom-ot-sas-system-configured.cdx.json`](cbom-ot-sas-system-configured.cdx.json) | ot-system (draft) | conforms |
 | [`cbom-sas-reference-system-fail-conduit.cdx.json`](../../../drafts/ot-system/examples/cbom-sas-reference-system-fail-conduit.cdx.json) | ot-system (draft) | fails `ot-system#I3` |
 | [`cbom-sas-reference-system-configured.cdx.json`](../../../drafts/r2-14-system/examples/cbom-sas-reference-system-configured.cdx.json) | interface-disclosure (draft) | conforms |
+| [`cbom-postgresql-18.7-product.cdx.json`](../../../drafts/postgres-lifecycle/examples/cbom-postgresql-18.7-product.cdx.json) | pqc-migration-extended | conforms |
+| [`cbom-postgresql-18.7-product.cdx.json`](../../../drafts/postgres-lifecycle/examples/cbom-postgresql-18.7-product.cdx.json) | procurement | conforms |
+| [`cbom-postgresql-18.7-product.cdx.json`](../../../drafts/postgres-lifecycle/examples/cbom-postgresql-18.7-product.cdx.json) | change-core | does not conform: gap analysis, 4 failing MUST checks |
+| [`cbom-postgresql-lab-tls-default-configured.cdx.json`](../../../drafts/postgres-lifecycle/examples/cbom-postgresql-lab-tls-default-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-postgresql-lab-tls-default-observed.cdx.json`](../../../drafts/postgres-lifecycle/examples/cbom-postgresql-lab-tls-default-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-postgresql-lab-tls-hybrid-configured.cdx.json`](../../../drafts/postgres-lifecycle/examples/cbom-postgresql-lab-tls-hybrid-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-postgresql-lab-tls-hybrid-observed.cdx.json`](../../../drafts/postgres-lifecycle/examples/cbom-postgresql-lab-tls-hybrid-observed.cdx.json) | deployment-disclosure | conforms |
 | [`cbom-keycloak-service-change-planning.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-change-planning.cdx.json) | service-change-planning (draft) | conforms |
 | [`cbom-keycloak-service-key-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody.cdx.json) | service-key-custody (draft) | conforms |
 | [`cbom-keycloak-service-key-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody.cdx.json) | service-key-custody-restricted (draft) | conforms |
