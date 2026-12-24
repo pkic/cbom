@@ -31,6 +31,8 @@ mappings one by one:
   annotations             annotations are kept with their subjects and text; an
                           annotator named as a service becomes a component (#180)
   dropped-sections        the command line names each top-level section it drops
+  dropped-signatures      the command line names each annotation whose signature it
+                          drops, by bom-ref or by position (#180)
 
 Skips the schema step, as check-cyclonedx.py does, when jsonschema 4.18 or later
 is not installed.
@@ -265,6 +267,27 @@ with tempfile.TemporaryDirectory() as tmp:
           r.returncode == 0 and "vulnerabilities: this section is dropped" in r.stderr
           and "definitions" not in r.stderr and "annotations: " not in r.stderr,
           "exit %d, %s" % (r.returncode, r.stderr.strip()[-300:]))
+
+    # dropped-signatures (#180)
+    signature = {"algorithm": "ES256", "value": "c2lnbmF0dXJl"}
+    src = doc({"component": SUBJECT}, [seen])
+    src["annotations"] = [dict(note, annotator=annotators[3]),
+                          dict(note, **{"bom-ref": "note:signed", "annotator": annotators[3], "signature": signature}),
+                          {k: v for k, v in dict(note, annotator=annotators[2], signature=signature).items()
+                           if k != "bom-ref"}]
+    p = os.path.join(tmp, "dropped-signatures.json")
+    json.dump(src, open(p, "w"))
+    out = os.path.join(tmp, "out-dropped-signatures.json")
+    r = run(p, out)
+    o = json.load(open(out)) if r.returncode == 0 else {}
+    dropped = ": the annotation's signature is dropped"
+    check("dropped-signatures: each signed annotation is kept without its signature and named, and an unsigned one is not",
+          r.returncode == 0 and len(o.get("annotations", [])) == 3 and "signature" not in json.dumps(o["annotations"])
+          and "note:signed" + dropped in r.stderr and "annotations[2]" + dropped in r.stderr
+          and r.stderr.count(dropped) == 2,
+          "exit %d, %s" % (r.returncode, r.stderr.strip()[-300:]))
+    if r.returncode == 0:
+        outs.append(out)
 
     for name, o in built.items():
         path = os.path.join(tmp, "built-%s.json" % name)
