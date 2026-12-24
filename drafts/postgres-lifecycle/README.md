@@ -80,10 +80,10 @@ Everything runs on one machine, over the loopback interface. The certificates ar
 
 ## Findings for the methodology
 
-These are open. The first is issue #182. The second and third are proposed as register entry R2-56.
+The first is corrected (issue #182). The second and third are register entry R2-56, which is open.
 
-1. **The published PostgreSQL example may need a correction.** `cbom-postgres-deployment-configured`
-   gives `configured-out-of-band` as its reason for having no management interface. Finding 6 above shows
+1. **The published PostgreSQL example was wrong on one point.** `cbom-postgres-deployment-configured`
+   gave `configured-out-of-band` as its reason for having no management interface. Finding 6 above shows
    that SQL is a management interface of this product.
 2. **The example readiness-gap policy misjudges password login.** It reports SCRAM-SHA-256 as
    `capable-not-enabled`, as though a post-quantum option were waiting to be switched on. SCRAM uses only

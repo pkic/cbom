@@ -673,10 +673,10 @@ def db_configured(configured_sha):
                     "its own configuration repository. Illustrative values. The server permits the hybrid group "
                     "X25519MLKEM768 (PostgreSQL 18 ssl_groups, OpenSSL 3.5). The TLS interface names the client "
                     "end of the connection with connectsTo: Keycloak's int-db interface in the sso-prod "
-                    "configured record, which this record cites by hash. Administration runs through the "
-                    "platform's automation, so there is no administrative listener. PostgreSQL publishes no "
-                    "CBOM, so the interface states 'no-product-document' and names its library here. Conforms "
-                    "to deployment-disclosure v0.3.",
+                    "configured record, which this record cites by hash. The platform's automation administers "
+                    "the server over SQL, on the same port, so the record declares SQL administration as a "
+                    "management interface. PostgreSQL publishes no CBOM, so each interface states "
+                    "'no-product-document' and names its library here. Conforms to deployment-disclosure v0.3.",
         "metadata": {
             "timestamp": "2026-10-24T17:00:00Z", "lifecycles": [{"phase": "operations"}],
             "tools": {"components": [{"type": "application", "name": "Example Org configuration export",
@@ -688,8 +688,7 @@ def db_configured(configured_sha):
                 "name": "PostgreSQL cluster for sso.example.org (production)",
                 "description": "PostgreSQL 18 with OpenSSL 3.5, operated by Example Org's database team.",
                 "properties": [prop("subjectType", "deployment"), prop("subjectIdentifier", DB_DEPLOYMENT_ID),
-                               prop("coverage", "all"),
-                               prop("absent:management-interface", "configured-out-of-band")]}},
+                               prop("coverage", "all")]}},
         "externalReferences": [
             cite("configured", configured_sha,
                  "The configured record of the sso-prod deployment, which holds the client end of the "
@@ -715,9 +714,21 @@ def db_configured(configured_sha):
                                            "from the internal CA.",
                  "connectsTo": link("configured", "crypto:protocol:int-db")})
     bom["components"].append(iface)
-    bom["dependencies"] = [{"ref": "deployment:db-prod", "dependsOn": ["crypto:protocol:pg-tls"]},
+    # A superuser can change the server's configuration over SQL (issue #182). The login applies
+    # SCRAM of its own, so it is an interface beside the TLS that carries it.
+    bom["services"].append(service(
+        "service:mgmt-sql", "Administration over SQL by the platform's automation", "management", "PostgreSQL", "3.2",
+        {"administrator": "endpoint:platform-automation", "server": "endpoint:database"}, "no-product-document",
+        {"keyExchange": "none", "encryption": "none", "authentication": "SCRAM-SHA-256",
+         "implementingLibrary": "pkg:github/postgres/postgres@REL_18_6",
+         "integrationConstraints": "Carried over crypto:protocol:pg-tls. A superuser can change the TLS settings with "
+                                   "ALTER SYSTEM and pg_reload_conf(). pg_hba.conf accepts superuser logins only from "
+                                   "the automation's addresses.",
+         "connectsTo": "peer-not-recorded"}))
+    bom["dependencies"] = [{"ref": "deployment:db-prod", "dependsOn": ["crypto:protocol:pg-tls", "service:mgmt-sql"]},
+                           {"ref": "service:mgmt-sql", "dependsOn": ["crypto:protocol:pg-tls"]},
                            {"ref": "lib:openssl", "provides": ["crypto:protocol:pg-tls"]}]
-    bom["compositions"] = [{"aggregate": "complete", "assemblies": ["crypto:protocol:pg-tls"]}]
+    bom["compositions"] = [{"aggregate": "complete", "assemblies": ["crypto:protocol:pg-tls", "service:mgmt-sql"]}]
     return bom
 
 
