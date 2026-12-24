@@ -29,7 +29,7 @@ DATA = ROOT / "docs" / "_data" / "methodology_pubmap.yml"
 NAV = ROOT / "docs" / "_data" / "methodology_nav.yml"
 PAGES = ROOT / "docs" / "methodology"
 DOWNLOADS = "../assets/publications/"
-UNMAPPED = {"index"}  # the Overview introduces the section and belongs to no chapter
+UNMAPPED = {"index", "measured"}  # the Overview introduces the section; the measured examples are newer than Release 1
 
 CRUMB = re.compile(r'<div class="crumb">.*?</div>', re.S)
 BANNER = re.compile(r'\n?\s*<div class="pubref">.*?</div>\s*<!-- /pubref -->', re.S)
