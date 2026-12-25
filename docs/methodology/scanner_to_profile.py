@@ -510,7 +510,22 @@ def scanner_reading(base, el):
     target.setdefault("properties", []).append({"name": P + "interfaceType", "value": "probe"})
     found = reading(probe, el["bom-ref"])
     found.pop("disclosure:interfaceType", None)  # the type is always the producer's answer
+    for key, names in offered(base, el).items():
+        if names and key not in found and "disclosure:" + key not in found:
+            found[key] = names
     return found
+
+
+def offered(base, el):
+    """The algorithms the element's cipher suites link to (cipherSuites[].algorithms), as what the interface can
+    offer. The validator reads a suite's TLS groups and signature schemes and not these links; no suite says what is
+    in use (mapping-cyclonedx-spdx.md, "Supported and in use")."""
+    suites = ((el.get("cryptoProperties") or {}).get("protocolProperties") or {}).get("cipherSuites") or []
+    refs = [r for s in suites if isinstance(s, dict) for r in s.get("algorithms") or [] if isinstance(r, str)]
+    comps = {c.get("bom-ref"): c for c in flatten(base["inventories"][0]["components"])}
+    parts = {d.get("ref"): d.get("dependsOn", []) or [] for d in base.get("dependencies", []) or []}
+    return {"keyExchangeSupported": V._algorithms(refs, comps, V.KEX_PRIMS, parts),
+            "authenticationSupported": V._algorithms(refs, comps, V.SIG_PRIMS)}
 
 
 def drop_type_marker(doc, ref):
