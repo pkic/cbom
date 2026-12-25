@@ -10,7 +10,7 @@ The OT use case is the **substation automation system (SAS) of an electricity gr
 
 | Candidate | Case for it | Case against | Verdict |
 |---|---|---|---|
-| Substation automation (IEC 61850, IEC 62351) | Energy is the first sector in NIS2 and the clearest high-risk case under the EU roadmap. Protection traffic is the hardest real-time case in OT. The security standards are published, so capability can be checked against them. The system is assembled by an integrator from several suppliers' products | No open-source product with public crypto documentation as complete as Keycloak's | **Chosen** |
+| Substation automation (IEC 61850, IEC 62351) | Energy is the first sector in NIS2 and the clearest high-risk case under the EU roadmap. Protection traffic has hard real-time limits. The security standards are published, so capability can be checked against them. The system is assembled by an integrator from several suppliers' products | No open-source product with public crypto documentation as complete as Keycloak's | **Chosen** |
 | OPC UA plant cell (open62541) | A real product with public documentation of its security policies | Close to the Keycloak pattern: one product, session security. It would teach the method little that is new | Kept as a possible second component |
 | Water utility telemetry (DNP3, Modbus) | High sector relevance | Mostly no cryptography at all. The planner's answer would be "conduit" for almost everything, which tests too little | Mention only |
 | Secure remote access into OT | Real harvest-now-decrypt-later exposure | An IT product at an OT boundary. Too close to Keycloak | Mention only |

@@ -118,7 +118,7 @@ Two standards conditions decide much of this:
 
 -   Running: the asset owner's site record built from passive monitoring; the integrator's as-built system record; what changed since the last report.
 
--   Showing compliance: NIS2 evidence for essential and important entities (the asset owner); CRA vulnerability handling and reporting for manufacturers (the product supplier), of which the reporting obligations (Article 14) have applied since 11 September 2026 and the rest applies from 11 December 2027 (Article 71); IEC 62443 certification evidence; supervision by a national competent authority. Whether MZ Automation is a manufacturer or an open-source steward under the CRA is for the maintainer to state.
+-   Showing compliance: NIS2 evidence for essential and important entities (the asset owner); CRA vulnerability handling and reporting for manufacturers (the product supplier), of which the reporting obligations (Article 14) have applied since 11 September 2026 and the vulnerability handling requirements (Article 13(8) and Annex I, Part II) apply from 11 December 2027 (Article 71(2)); IEC 62443 certification evidence; supervision by a national competent authority. Whether MZ Automation is a manufacturer or an open-source steward under the CRA is for the maintainer to state.
 
 -   Which device profile applies. A component of an engineered system, such as a protection IED, follows the substation component profile, because certification impact and real-time limits decide its migration. A device model in a fleet, such as a water telemetry RTU, follows IoT Device Estate, because the decision is update, replace, shield or accept per model. A device may be evaluated against both.
 
@@ -154,7 +154,7 @@ Release 1 publishes the component profile as an illustrative example profile, PQ
 |------------------------|--------------------------------------------------------------|---------------|
 | change-core\#I17 | `certificationImpact` on every interface except a peer interface: `none`, `retest`, `recertification`, or `not-applicable` where no capability is planned | MUST   |
 | change-core\#I18 | `impactedCertification` where the impact is a re-test or a re-certification                                                                                                                                                                                         | SHOULD |
-| pqc-migration-ot\#I3 | `keysStoredIn` on every service interface, naming the interface that delivers or holds its keys                                                                                                                                                                    | MUST   |
+| pqc-migration-ot\#I3 | `keysStoredIn` on every service interface, naming the interface that delivers or holds its keys, or one of the values `none`, `out-of-band` and `product-managed` | MUST   |
 | change-core\#I20 | `verifierReplaceable` on every interface that delivers updates: `in-field`, `bootloader-update` or `not-replaceable` | MUST   |
 
 The change core already supplies the update path: `updateMechanism` for the product and each management interface, `updateAuthority` where an interface carries updates, `updateVerificationAlgorithm` where an interface delivers updates, and `keyReplaceable` on storage.
@@ -205,7 +205,7 @@ Writing the rules showed four things. Three of them led to new checks in the ref
 
 The first system record is the reference substation (chapter 11). It cites two product records: the protection IED, and lib60870, which the substation gateway embeds (12.1). It lists their thirteen interfaces. Nine are in use. Sampled values and IEC 60870-5-101 are `not-connected`, and the design turns off the firmware update interface and IEC 60870-5-104 without TLS. Three paths cross from the station bus to the control centre, all through the substation gateway: certificate enrolment, remote engineering and IEC 60870-5-104 over TLS. GOOSE and the GDOI interface name the station server's group key server as their key provider. TLS, MMS, enrolment, engineering and the IEC 104 link name the enrolment service. The record conforms to the baseline, System Disclosure and `ot-system`. Two variants fail: one has no conduit on the enrolment path, and one has no key provider on GOOSE.
 
-The gateway's supplier has published no record, so the integrator joins the gateway's interfaces to the record of the library it embeds. That gives the implementing library, Mbed TLS 3.6, but not the gateway's own update path or key storage. A record from the gateway's supplier would replace the join.
+The gateway's supplier has published no record, so the integrator joins the gateway's interfaces to the record of the library it embeds. That gives the implementing library of the build that the record describes, Mbed TLS 3.6. The gateway's own build may use 2.28 (12.1). The join does not give the gateway's own update path or key storage. A record from the gateway's supplier would replace the join.
 
 ### 8.4 Proposed profiles
 
@@ -229,8 +229,8 @@ Two options were considered: a profile that accepts only `passive-sensor` and `i
 
 | Path                            | Passive monitoring sees                                                                | It does not see                                        |
 |------------------------|----------------------------------------------------|------------------------|
-| TLS 1.2 (IEC 62351-3)           | Version, cipher suite, key exchange group, certificates and their signature algorithms | The certificate on resumed sessions and after renegotiation. Only the initial full handshake shows it, so a sensor installed after a long-lived association has started may never see it, and `observedAt` matters for this reason |
-| TLS 1.3                         | Version, cipher suite, key exchange group                                              | The certificate and its signature, which are encrypted |
+| TLS 1.2 (IEC 62351-3)           | Version, cipher suite, key exchange, certificates and their signature algorithms       | The certificate on resumed sessions and after renegotiation. Only the initial full handshake shows it, so a sensor installed after a long-lived association has started may never see it, and `observedAt` matters for this reason |
+| TLS 1.3                         | Version, cipher suite, key exchange                                                    | The certificate and its signature, which are encrypted |
 | GOOSE and SV with IEC 62351-6   | That the messages carry a MAC, and the key identifier                                  | The key, and where it came from                        |
 | GOOSE and SV without protection | That they carry no cryptography                                                        | A protocol version. The frames that libIEC61850 v1.6.2 builds carry none; the IEC 61850 texts were not read for this |
 | GDOI key distribution           | The IKE exchange and the proposals offered                                             | The group keys                                         |
@@ -240,7 +240,7 @@ Two options were considered: a profile that accepts only `passive-sensor` and `i
 | OPC UA, security policy None    | That the session is unprotected; the UACP `ProtocolVersion` in Hello and Acknowledge (0 in current releases) | —                                  |
 | OPC UA, Basic256Sha256 (SignAndEncrypt) | The UACP `ProtocolVersion`; in OpenSecureChannel, the `SecurityPolicyUri`, the sender's certificate and the thumbprint of the receiver's certificate | The `MessageSecurityMode` and everything after OpenSecureChannel, which are encrypted |
 
-A passively observed TLS 1.3 interface therefore has `authentication` stated as `unknown`. Its record fails the baseline's I5 and conforms to the entry profile, like the Keycloak record that was observed through `pg_stat_ssl` alone. The asset owner pairs it with a configured record read by inspection, and the readiness-gap policy reads both.
+A passively observed TLS 1.3 interface whose ServerHello selects no preshared key (RFC 9846, 4.2.1) therefore has `authentication` stated as `unknown`. Its record fails the baseline's I5 and conforms to the entry profile, like the Keycloak record that was observed through `pg_stat_ssl` alone. The asset owner pairs it with a configured record read by inspection, and the readiness-gap policy reads both.
 
 Where a protocol carries no version on the wire, an observed record states `protocolVersion` as `unknown`. This has a consequence. `protocolVersion` is rule I2 of both the entry profile, Interface Enumeration, and the baseline, and `unknown` fails a MUST rule (Publication 2, 6.6). A passively observed record of Modbus/TCP, DNP3 or IEC 60870-5-104 therefore conforms to no profile at all, unlike the TLS 1.3 record above. Release 1 has no literal for a version that is not on the wire, and the working group decided on 12 December 2026 not to add one: a literal for "not visible" would give the fact two meanings, "not visible" and "not known", which the methodology avoids, and `observationMethod` already tells the reader how the value was sought. Such an observed record is therefore paired with a configured record. The configured record states the edition of the standard that the device implements, for example IEC 60870-5-104:2006. An interface that carries no cryptography anywhere on its path states `terminatedBy` as `none`.
 
@@ -277,7 +277,7 @@ The record describes five interfaces at the stage `implemented`. Where the libra
 | `svc-goose`, `svc-sv` | GOOSE, sampled values (layer 2)         | No cryptography. The library implements no IEC 62351-6 protection for layer-2 messages.                                                                                                                                                                   | The v1.6.2 release source (inferred from the absence of such code)                                              |
 | `svc-rsession`                                  | R-GOOSE and R-SV (labelled beta; built by default when Mbed TLS is present; no MAC and no encryption unless the application configures them) | HMAC-SHA256-128 or HMAC-SHA256-256 and, in session protocol version 2, GCM encryption, chosen by the application. The application provisions the keys; the library has no group key distribution.                                                         | `src/r_session/r_session.c`                                                        |
 
-The R-session interface is present in any build with Mbed TLS, because the build options `CONFIG_IEC61850_R_GOOSE` and `CONFIG_IEC61850_R_SMV` default to on. A new R-session starts with no encryption and no MAC. The record therefore states `defaultState` as `enabled` for `svc-rsession`, and its integration constraints say that a session has no MAC and no encryption until the application adds keys.
+The R-session interface is present in a build with Mbed TLS unless both build options, `CONFIG_IEC61850_R_GOOSE` and `CONFIG_IEC61850_R_SMV`, are turned off. Both default to on. A new R-session starts with no encryption and no MAC. The record therefore states `defaultState` as `enabled` for `svc-rsession`, and its integration constraints say that a session has no MAC and no encryption until the application adds keys.
 
 The record names Mbed TLS 3.6.0 as the implementing library of `tls-mms` and `svc-rsession`, and libIEC61850 itself for the other three. It states its management interface as absent (`not-applicable-to-subject`). It cites a companion SBOM, the project's GitHub security advisories and its security policy, and states that no vulnerability statements are published.
 
@@ -324,7 +324,7 @@ The build script, the record and its SBOM are in the repository under [`drafts/o
 
 -   Done: a record for [lib60870](https://github.com/mz-automation/lib60870), the same maintainer's IEC 60870-5-104 library, which carries the control-centre link over IEC 62351-3 TLS (12.1).
 
-Sources: the libIEC61850 [README](https://github.com/mz-automation/libiec61850), [CHANGELOG](https://github.com/mz-automation/libiec61850/blob/v1.6/CHANGELOG), [TLS integration](https://github.com/mz-automation/libiec61850/blob/v1.6/hal/tls/mbedtls3/tls_mbedtls.c) and [R-session source](https://github.com/mz-automation/libiec61850/tree/v1.6/src/r_session); the Mbed TLS [roadmap](https://mbed-tls.readthedocs.io/en/latest/roadmap/), with the [mailing list, July 2026](https://lists-ec2.trustedfirmware.org/archives/list/mbed-tls@lists.trustedfirmware.org/thread/64SPHA7HRNLHFMIVFWET6YH6HQZK3ACY/) as supporting context, and the Mbed TLS [maintained branches](https://github.com/Mbed-TLS/mbedtls/blob/development/BRANCHES.md).
+Sources: the libIEC61850 [README](https://github.com/mz-automation/libiec61850/blob/v1.6.2/README.md), [CHANGELOG](https://github.com/mz-automation/libiec61850/blob/v1.6.2/CHANGELOG), [TLS integration](https://github.com/mz-automation/libiec61850/blob/v1.6.2/hal/tls/mbedtls3/tls_mbedtls.c) and [R-session source](https://github.com/mz-automation/libiec61850/tree/v1.6.2/src/r_session); the Mbed TLS [roadmap](https://mbed-tls.readthedocs.io/en/latest/roadmap/), with the [mailing list, July 2026](https://lists-ec2.trustedfirmware.org/archives/list/mbed-tls@lists.trustedfirmware.org/thread/64SPHA7HRNLHFMIVFWET6YH6HQZK3ACY/) as supporting context, and the Mbed TLS [maintained branches](https://github.com/Mbed-TLS/mbedtls/blob/development/BRANCHES.md).
 
 11. Worked example: a reference substation
 ------------------------------------------
@@ -343,7 +343,7 @@ A grid operator plans the post-quantum migration of one substation automation sy
 
 The operator also needs to know whether any trust anchor will stay in service longer than its algorithm stays safe. The national competent authority under NIS2 uses the same facts in less detail.
 
-The case was chosen because energy is the first sector listed in NIS2, protection traffic is the hardest real-time case in OT, and the security standards are published, so capability can be checked against them.
+The case was chosen because energy is the first sector listed in NIS2, protection traffic has hard real-time limits (chapter 3), and the security standards are published, so capability can be checked against them.
 
 ### 11.2 The reference system
 

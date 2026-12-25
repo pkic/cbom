@@ -24,7 +24,7 @@ SERIAL = {"product": "61850a1e-0b6c-4f2e-9d1a-161850000001",
           "sbom": "61850a1e-0b6c-4f2e-9d1a-1618500000b0"}
 SUBJECT_PURL = "pkg:github/mz-automation/libiec61850@v1.6.2"
 MBEDTLS_PURL = "pkg:github/mbed-tls/mbedtls@v3.6.0"
-SRC = "https://github.com/mz-automation/libiec61850/blob/v1.6/"
+SRC = "https://github.com/mz-automation/libiec61850/blob/v1.6.2/"
 
 
 def dump(obj):
@@ -134,7 +134,7 @@ def interfaces():
                                        "application through RSession_addKey; the library has no group key "
                                        "distribution (IEC 62351-9). Encryption only in session protocol version 2."),
             ("keysStoredIn", "out-of-band")], state="enabled",
-            refs=guidance("https://github.com/mz-automation/libiec61850/tree/v1.6/src/r_session",
+            refs=guidance("https://github.com/mz-automation/libiec61850/tree/v1.6.2/src/r_session",
                           "Where the application adds keys and chooses the signature and encryption algorithms.")),
     ]
 
