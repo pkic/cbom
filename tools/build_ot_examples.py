@@ -69,8 +69,8 @@ def subject(extra):
 
 
 # Capability per purpose, stated once on each library and inherited by the interfaces it
-# provides (decision 0022, K9). The protection traffic is already symmetric; every asymmetric
-# purpose is blocked by the IEC 62351 profiles, which list no post-quantum algorithms.
+# provides (decision 0022, K9). The protection traffic is already symmetric; key establishment
+# and entity authentication wait for the IEC 62351 profiles, in which no post-quantum option was found.
 CAPABILITY = [
     ("key-establishment", "planned", "standard"),
     ("encryption", "available", None),
@@ -136,8 +136,8 @@ def interfaces():
             ("protocol", "TLS"), ("protocolVersion", "1.3"),
             ("endpointRole:client", "endpoint:station-server"), ("endpointRole:server", "endpoint:ied")] + TLS + [
             ("algorithmSelection", "Groups and signature schemes limited to those IEC 62351-3:2023 profiles"),
-            ("integrationConstraints", "Conformance to IEC 62351-3 permits only the groups and signature schemes it "
-                                       "lists, and it lists no post-quantum ones."),
+            ("integrationConstraints", "Conformance to IEC 62351-3:2023 is claimed against the groups and signature "
+                                       "schemes it lists. That edition predates the ML-KEM groups for TLS."),
             ("keysStoredIn", "sto-keys"), ("certificationImpact", "recertification"),
             ("impactedCertification", "IEC 62443-4-2 (ISASecure CSA)")]),
         iface("svc-mms", "MMS with role-based access tokens (IEC 62351-4, -8)", "service", [
