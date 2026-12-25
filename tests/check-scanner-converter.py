@@ -428,6 +428,8 @@ for label, mutate, needle in (
         ("an interface with no type", lambda a: a["interfaces"][1].pop("interfaceType"), "interfaceType is required"),
         ("an interface with no name", lambda a: a["interfaces"][1].pop("name"), "name is required"),
         ("no producer", lambda a: a.pop("producer"), "producer is required"),
+        ("answers without a producer timestamp", lambda a: a["producer"].pop("timestamp"),
+         "INPUT: producer.timestamp is required"),  # with its prefix: a traceback quotes the source line, too
         ("a producer timestamp that is not a date-time", lambda a: a["producer"].__setitem__("timestamp", "yesterday"),
          "producer.timestamp is required"),
         ("subject.author, which in CycloneDX 2.0 names who created the subject",

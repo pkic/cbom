@@ -891,13 +891,14 @@ def is_v2(bom):
     return str(bom.get("specVersion", "")).startswith("2.")
 
 
-def _flatten(items):
+def _flatten(items, nested="components"):
+    """The items and those nested in them; a 1.x service nests services, everything else components."""
     out = []
     for c in items or []:
         if not isinstance(c, dict) or "ref" in c and len(c) <= 2:
             continue
         out.append(c)
-        out += _flatten(c.get("components"))
+        out += _flatten(c.get(nested), nested)
     return out
 
 
@@ -909,7 +910,7 @@ def document_parts(bom):
         return first.get("subject") or {}, _flatten(first.get("components")), len(inventories)
     entries = _flatten(bom.get("components"))
     services = []
-    for s in _flatten(bom.get("services")):
+    for s in _flatten(bom.get("services"), "services"):
         s = dict(s)
         s["type"] = "service"
         services.append(s)
@@ -1082,7 +1083,9 @@ def _signature_algorithms(refs, comps):
         c = comps.get(r, {})
         if _asset_type(c) == "certificate":
             cert = c["cryptoProperties"].get("certificateProperties", {})
-            sigs = [cert.get("signatureAlgorithmRef")] + _related_refs(cert)
+            # The certificate's own public key authenticates nothing here: I5 asks for the signature on it.
+            sigs = [cert.get("signatureAlgorithmRef")] + [r.get("ref") for r in cert.get("relatedCryptographicAssets") or []
+                                                          if isinstance(r, dict) and r.get("type") != "publicKey"]
             names += [comps[s].get("name") for s in sigs if s in comps and _asset_type(comps[s]) == "algorithm"]
     return _unique(names + _algorithms(refs, comps, SIG_PRIMS))
 
