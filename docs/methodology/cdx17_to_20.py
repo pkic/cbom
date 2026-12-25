@@ -299,10 +299,12 @@ def convert_component(c, comps, asserter, is_service=False):
         cert = cp.get("certificateProperties")
         if cert:
             rel = []
-            for key in ("signatureAlgorithmRef", "subjectPublicKeyRef"):
-                v = cert.pop(key, None)
-                if v:
-                    rel += related([v], comps)
+            sig, key = cert.pop("signatureAlgorithmRef", None), cert.pop("subjectPublicKeyRef", None)
+            if sig:
+                rel += related([sig], comps)
+            if key:
+                # Whatever it names, a key or its algorithm: it does not sign the certificate.
+                rel.append({"type": "publicKey", "ref": key})
             if rel:
                 cert["relatedCryptographicAssets"] = rel + cert.get("relatedCryptographicAssets", [])
     return c

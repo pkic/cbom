@@ -26,6 +26,8 @@ mappings one by one:
                           each such element and says whether it has occurrences
                           with a location; an occurrence that is not an object
                           raises nothing
+  certificate-key         a certificate's subjectPublicKeyRef is kept as its public
+                          key, and is not read as the algorithm that signs it
   callstack               evidence.callstack becomes the one entry of
                           evidence.callStacks, frames unchanged (#179)
   annotations             annotations are kept with their subjects and text; an
@@ -183,6 +185,22 @@ with tempfile.TemporaryDirectory() as tmp:
     read = [[i["interfaceId"] for i in validate_cbom.extract_interfaces(x)] for x in (d, cdx17_to_20.convert(d))]
     check("nested: the validator finds an interface in a nested service, read as 1.x and as converted",
           read == [["svc-inner"]] * 2, json.dumps(read))
+
+    # certificate-key
+    alg = lambda ref: {"type": "cryptographic-asset", "bom-ref": ref, "name": ref, "cryptoProperties": {
+        "assetType": "algorithm", "algorithmProperties": {"primitive": "signature"}}}
+    tls = {"type": "cryptographic-asset", "bom-ref": "tls", "name": "TLS", "cryptoProperties": {
+        "assetType": "protocol", "protocolProperties": {"type": "tls", "version": "1.3", "cryptoRefArray": ["cert"]}},
+           "properties": [{"name": "pkic:profile:interfaceType", "value": "service"}]}
+    for refs, signs in (({"subjectPublicKeyRef": "RSA-2048"}, None),
+                        ({"signatureAlgorithmRef": "ECDSA-P256", "subjectPublicKeyRef": "RSA-2048"}, "ECDSA-P256")):
+        cert = {"type": "cryptographic-asset", "bom-ref": "cert", "name": "cert", "cryptoProperties": {
+            "assetType": "certificate", "certificateProperties": dict(refs)}}
+        d = doc({"component": SUBJECT}, [tls, cert, alg("RSA-2048"), alg("ECDSA-P256")])
+        o = cdx17_to_20.convert(d)
+        read = [validate_cbom.extract_interfaces(x)[0]["authentication"] for x in (d, o)]
+        check("certificate-key: authentication is %s, read as 1.x and as converted" % signs, read == [signs] * 2, json.dumps(read))
+        built["certificate-key-%s" % signs] = o
 
     # identity-name
     name_ev = {"field": "name", "confidence": 1, "concludedValue": "ML-KEM-768",

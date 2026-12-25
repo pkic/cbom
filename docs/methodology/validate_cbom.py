@@ -1083,7 +1083,9 @@ def _signature_algorithms(refs, comps):
         c = comps.get(r, {})
         if _asset_type(c) == "certificate":
             cert = c["cryptoProperties"].get("certificateProperties", {})
-            sigs = [cert.get("signatureAlgorithmRef")] + _related_refs(cert)
+            # The certificate's own public key authenticates nothing here: I5 asks for the signature on it.
+            sigs = [cert.get("signatureAlgorithmRef")] + [r.get("ref") for r in cert.get("relatedCryptographicAssets") or []
+                                                          if isinstance(r, dict) and r.get("type") != "publicKey"]
             names += [comps[s].get("name") for s in sigs if s in comps and _asset_type(comps[s]) == "algorithm"]
     return _unique(names + _algorithms(refs, comps, SIG_PRIMS))
 
