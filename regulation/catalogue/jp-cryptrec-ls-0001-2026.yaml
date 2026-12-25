@@ -1,21 +1,22 @@
 instrument:
-  id: jp-cryptrec-ls-0001-2022r2
-  title: "CRYPTREC Ciphers List (LS-0001-2022R2), the list of ciphers to be referred to for e-Government procurement"
+  id: jp-cryptrec-ls-0001-2026
+  title: "CRYPTREC Ciphers List (LS-0001-2026), the list of ciphers to be referred to for e-Government procurement"
   jurisdiction: JP
   kind: national guideline
-  published: 2026-03-30
+  published: 2026-12-25
   appliesTo: "Procurement for Japanese e-Government systems, and government bodies, whose common security standards set the cryptography of their systems from the list"
-  source: https://www.cryptrec.go.jp/list/cryptrec-ls-0001-2022r2.pdf
+  source: https://www.cryptrec.go.jp/list/cryptrec-ls-0001-2026.pdf
   summary: >
     Published by the Digital Agency, the Ministry of Internal Affairs and
-    Communications and the Ministry of Economy, Trade and Industry (first issued
-    2023-03-30, last updated 2026-03-30). Table 2, added in the last update, lists
-    cryptography confirmed to resist a cryptographically relevant quantum computer:
-    key establishment ML-KEM-768 and ML-KEM-1024, symmetric AES-192 and AES-256, and
-    hash functions SHA-384, SHA-512, SHA3-384 and SHA3-512. It lists no signature
-    algorithm yet, and additions are under consideration (footnote 4). For the time
-    being, the key-length criteria do not apply to the public-key cryptography of
-    Table 2 (footnote 3).
+    Communications and the Ministry of Economy, Trade and Industry on 2026-12-25. It
+    replaces LS-0001-2022R2 of 2026-03-30. Table 2 lists cryptography confirmed to
+    resist a cryptographically relevant quantum computer, each with its security
+    category, and recommends Category 3 or higher. It lists signatures for the first
+    time: ML-DSA-44, ML-DSA-65, ML-DSA-87, and SLH-DSA with SHA2 or SHAKE at 192 and
+    256. Key establishment is ML-KEM-768 and ML-KEM-1024. The other rows are symmetric
+    ciphers, hash functions, modes of operation and message authentication codes. For
+    the time being, the key-length criteria do not apply to the public-key cryptography
+    of Table 2 (footnote 2).
 
 questions:
   - id: CRYPTREC-T2-key-establishment
@@ -51,16 +52,20 @@ questions:
     gap: "A hash function used outside the authentication algorithm is a candidate attribute."
 
   - id: CRYPTREC-T2-signature
-    clause: "Table 2: public-key cryptography, signatures (no algorithm listed yet)"
+    clause: "Table 2: public-key cryptography, signatures"
     checked: primary
     question: >
       Does each interface authenticate with a signature algorithm that Table 2 lists?
-    evidence: []
-    levels: {expressible: "yes", required: "yes", evaluable: "no"}
-    verdict: open
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I5]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
     rationale: >
-      The signature row of Table 2 is empty, and footnote 4 says additions are under
-      consideration. Until an algorithm is listed, no policy can require a post-quantum
-      signature on the basis of this list. The authentication algorithm of each
-      interface (rule I5 of the baseline) will answer the question then.
-    gap: "Revisit when CRYPTREC adds a signature algorithm to Table 2."
+      The baseline requires the authentication algorithm of every interface that has a
+      peer. A policy can hold Table 2 as a list of allowed parameter sets. An implemented
+      record may state that the deployment or the peer chooses the algorithm; the
+      configured record then has the answer. Note 2-3 recommends ML-DSA-65 or ML-DSA-87
+      over ML-DSA-44 where possible, and strongly where data needs long-term protection.
+      A policy can flag ML-DSA-44; whether the data needs that protection has to come
+      from the operator.
