@@ -28,6 +28,8 @@ mappings one by one:
                           raises nothing
   certificate-key         a certificate's subjectPublicKeyRef is kept as its public
                           key, and is not read as the algorithm that signs it
+  no-value                a property without a value (1.x requires only its name) is
+                          kept as it is and raises nothing
   callstack               evidence.callstack becomes the one entry of
                           evidence.callStacks, frames unchanged (#179)
   annotations             annotations are kept with their subjects and text; an
@@ -162,6 +164,14 @@ with tempfile.TemporaryDirectory() as tmp:
           and sid.get("identities") == [{"scheme": "cpe", "value": "cpe:2.3:a:x:app:1:*:*:*:*:*:*:*"}],
           json.dumps(sid))
     built["identifiers"] = o
+
+    # no-value
+    bare = [{"name": "pkic:profile:subjectIdentifier"}, {"name": "pkic:profile:moduleValidationScheme"}]
+    o = cdx17_to_20.convert(doc({"component": dict(SUBJECT, properties=bare), "properties": [{"name": "pkic:example:comment"}]}))
+    check("no-value: a property without a value is kept, and becomes no identifier, certification or comment",
+          subject_of(o).get("properties") == bare and "identifiers" not in subject_of(o)
+          and "certifications" not in subject_of(o) and "$comment" not in o, json.dumps(o))
+    built["no-value"] = o
 
     # nested
     inner = {"type": "library", "bom-ref": "inner", "name": "inner", "purl": "pkg:generic/inner@1",
