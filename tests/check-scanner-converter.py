@@ -11,6 +11,8 @@ Inputs, in tests/fixtures/ unless noted:
   scanner/source-scan-2.0        a static 2.0 document written by hand: a subject the scanner
                                  names with a system party of its own, the TLS element nested in a
                                  library that provides it, and an annotation on the TLS element
+  scanner/suite-links-1.6        written by hand: a TLS element that names its algorithms only
+                                 through cipherSuites[].algorithms (#188)
   scanner/cbomkit-keycloak-1.6   trimmed from CBOMkit's published scan of Keycloak (Apache-2.0)
   cdx17/cdxgen-ssh2-1.7          trimmed from cdxgen 12.9.3 output for mscdex/ssh2
   examples/legacy/cbom-keycloak-scanner-output   the working group's network scanner example
@@ -1012,6 +1014,27 @@ check("the document fails only R1: it points to no SBOM and states no absence, s
 refuses("the same answers declaring the SBOM absent ('sbom' is not a kind a document may declare absent)", LAB,
         edit(LAB_ANSWERS, lambda a: a["absent"].__setitem__("sbom", "not-published")),
         "'sbom' is not a kind the profiles let a document declare absent")
+
+print("18. The algorithms a cipher suite links to are what the interface can offer (#188)")
+SUITES = os.path.join(FIX, "suite-links-1.6.cdx.json")
+OFFERED = {"keyExchangeSupported": ["ML-KEM-768", "X25519"], "authenticationSupported": ["ECDSA-P256-SHA256", "ML-DSA-65"]}
+rc, rep, err, out = convert(SUITES, fans(), "suites.json")
+f, c = facts(out, "svc"), cited(output(out), "svc")
+check("they are recorded as supported, each cited to party:scanner",
+      lambda: (all(sorted(f.get(k) or []) == v and all(c.get(x) == SCANNER for x in v) for k, v in OFFERED.items()), (f, c)))
+check("and not as in use: key exchange, encryption and authentication stay unknown, and I3, I4 and I5 fail",
+      lambda: (all(f.get("disclosure:" + k) == "unknown" for k in ("keyExchange", "encryption", "authentication"))
+               and {"svc/interface-disclosure#I%d" % n for n in (3, 4, 5)} <= set(failed(rep)), (f, failed(rep))))
+rc, rep, err, out = convert(SUITES, fans(uses=["X25519", "AES-256-GCM", "ECDSA-P256-SHA256"]), "suites-used.json")
+f = facts(out, "svc")
+check("what the producer answers is in use, beside what is supported",
+      lambda: ((f.get("keyExchange"), f.get("encryption"), f.get("authentication")) == ("X25519", "AES-256-GCM", "ECDSA-P256-SHA256")
+               and sorted(f["keyExchangeSupported"]) == OFFERED["keyExchangeSupported"], f))
+scan = load(SUITES)
+scan["components"][0]["cryptoProperties"]["protocolProperties"]["cipherSuites"][0]["tlsGroups"] = ["X25519MLKEM768"]
+f = facts(convert(scan, fans(), "suites-groups.json")[3], "svc")
+check("a suite's own TLS groups are read before the links, so no group is written twice under two names",
+      lambda: (f.get("keyExchangeSupported") == ["X25519MLKEM768"], f))
 
 shutil.rmtree(TMP, ignore_errors=True)
 print(("%d check(s) failed" % bad if bad else "all checks passed") +
