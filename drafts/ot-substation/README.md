@@ -52,7 +52,7 @@ Constraints that shape the attributes:
 |---|---|---|
 | GOOSE and SV are authenticated with a MAC: HMAC or GMAC with group keys | The data plane is not a migration target. The key plane is. Keys reach devices through IEC 62351-9 group key distribution (GDOI, RFC 8052) | IEC 62351-6:2020 |
 | GOOSE is a layer-2 multicast message with a 3 ms budget for trip messages | Per-message signatures are not feasible. An ML-DSA-44 signature is 2,420 bytes. This limit is permanent and is stated once, as an integration constraint | IEC 61850-5 performance class P2/P3; FIPS 204 |
-| MMS and IEC 60870-5-104 run over TLS as profiled by IEC 62351-3:2023 | A device can only claim 62351-3 conformance for the groups and signature schemes that profile lists. The profile lists none that are post-quantum, so conformance to the profile is itself a blocker, separate from what the TLS library could do | IEC 62351-3:2023 |
+| MMS and IEC 60870-5-104 run over TLS as profiled by IEC 62351-3:2023 | Conformance to 62351-3 is claimed against the groups and signature schemes that the profile lists. The 2023 edition predates the ML-KEM groups for TLS, so it is not expected to list any; its tables were not read. If a conformant device may offer no others, conformance is itself a blocker, separate from what the TLS library could do | IEC 62351-3:2023 |
 | GDOI as used by RFC 8052 builds on RFC 6407 | No post-quantum key exchange is defined for it. G-IKEv2 (RFC 9838) is the IKEv2-based successor. It mixes preshared keys for quantum resistance but profiles no ML-KEM exchange | RFC 8052, RFC 9838 |
 | A device's firmware is verified by its bootloader or boot ROM | Whether the verification algorithm and anchor can change in the field decides between update and replacement | EU PQC roadmap: products should accept updates signed with quantum-safe algorithms |
 | IEDs are certified per product version | A change to cryptography can trigger re-testing (IEC 61850 conformance), re-certification (IEC 62443-4-2), or the operator's own type approval | ISASecure CSA |
@@ -107,7 +107,7 @@ There are two profiles: one for the component, one for the system.
 | S2 | State `designUse` for every interface of every referenced component | MUST |
 | S3 | Declare zones, and for each inter-zone path name the conduit with `crossesConduit` | MUST |
 | S4 | Name the component that provides the key plane: the GDOI key server and the certificate authority's enrolment interface | MUST |
-| S5 | State the IEC 62443-3-3 security level achieved by the system as delivered | SHOULD |
+| S5 | State the target security level (SL-T, IEC 62443-3-2) of each zone and each conduit | MAY |
 
 **Dependencies:**
 
@@ -136,9 +136,9 @@ The worked example is a reference SAS with generic components and values taken f
 
 | Interface | Type | Protocol | Expected finding |
 |---|---|---|---|
-| `svc-goose` | service | GOOSE, IEC 62351-6 | Integrity by HMAC-SHA256 with a group key. Already quantum-resistant. Its keys come from `int-gdoi` |
+| `svc-goose` | service | GOOSE, IEC 62351-6 | Integrity by a MAC (HMAC-SHA256 or AES-GMAC) with a group key. Already quantum-resistant. Its keys come from `int-gdoi` |
 | `svc-sv` | service | Sampled values, IEC 62351-6 | As `svc-goose` |
-| `tls-mms` | service | TLS 1.2 and 1.3, IEC 62351-3 | ECDHE and ECDSA. `blockedBy: standard`, because 62351-3 lists no PQC groups |
+| `tls-mms` | service | TLS 1.2 and 1.3, IEC 62351-3 | ECDHE and ECDSA. `blockedBy: standard`, because the supplier waits for the IEC 62351-3 profile, whose 2023 edition predates the ML-KEM groups |
 | `svc-mms` | service | MMS, with IEC 62351-8 role-based access tokens | The token signature is the authority. `blockedBy: standard` |
 | `int-gdoi` | interconnect | GDOI over IKEv1 phase 1 | The key plane. `blockedBy: standard`. The successor, G-IKEv2, is published but not profiled for IEC 62351-9 |
 | `mgmt-enrol` | management | Certificate enrolment (EST or SCEP), IEC 62351-9 | Device identity certificates with long validity. Can it enrol an ML-DSA certificate? |
@@ -151,7 +151,7 @@ The worked example is a reference SAS with generic components and values taken f
 
 - **The protection traffic itself is not the migration target.** Its integrity is already symmetric.
 - **The key plane is the long pole.** GDOI, role-based access tokens and certificate enrolment are all blocked by standards.
-- **The control-centre link can be protected now at the conduit.** IKEv2 with ML-KEM is in the RFC Editor queue, and RFC 9370 already allows hybrid exchanges. This holds while the gateway's 62351-3 TLS waits on the standard.
+- **The control-centre link can be protected at the conduit** as soon as the WAN router and its peer at the control centre both support it. Post-quantum preshared keys (RFC 8784) and multiple key exchanges (RFC 9370) are RFCs, and ML-KEM for IKEv2 is in the RFC Editor queue. This holds while the gateway's 62351-3 TLS waits on the standard.
 - **For each device model, `verifierReplaceable` splits the fleet** into those that can be updated and those that must be replaced at refurbishment.
 - **`certificationImpact` turns every one of these actions into a schedule.** No algorithm inventory shows any of this.
 
