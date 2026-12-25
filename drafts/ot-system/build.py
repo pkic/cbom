@@ -140,8 +140,8 @@ DESIGN = {
 
 # The substation gateway's link to the control centre. The gateway's supplier has published no record;
 # the integrator knows it embeds lib60870 v2.4.1 and joins to that record. Values are what the design
-# configures: the control centre's front end accepts only the cipher suite IEC 62351-4:2018 makes
-# mandatory, TLS_RSA_WITH_AES_128_CBC_SHA256 (illustrative).
+# configures: the control centre's front end accepts only the cipher suite
+# TLS_RSA_WITH_AES_128_CBC_SHA256 (illustrative).
 # usage, zone, zonePath, crossesConduit, keysProvidedBy, configured values
 GATEWAY = {
     "tls-104": ("in-use", "station-bus", "crosses-zones", "sys:substation-gateway", "sys:enrolment-service",

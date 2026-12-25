@@ -38,11 +38,12 @@ The same pattern as libIEC61850. Both documents validate against the pinned Cycl
 ## Findings
 
 - The default cipher suites include `TLS_RSA_WITH_AES_128_CBC_SHA256`: RSA key transport, with no forward
-  secrecy, which IEC 62351-4:2018 makes mandatory. A record captured today is open to later decryption
+  secrecy. A comment in the library's source calls it mandatory under IEC 62351-4:2018; whether that
+  holds for IEC 60870-5-104 was not confirmed. A record captured today is open to later decryption
   if that suite is negotiated. This is the strongest harvest-now-decrypt-later finding in the OT examples.
-- The README names only Mbed TLS 2.28, whose support ended at the end of 2024. The code has integrated 3.6
-  since v2.4.0. A build that follows the README, or uses CMake with both versions present, gets 2.28.
-- Application-layer authentication (IEC 60870-5-7, IEC 62351-5) is a commercial add-on. Without it, IEC 104
+- The README names only Mbed TLS 2.28, whose support ended in March 2025. The code has integrated 3.6
+  since v2.3.3. A build that follows the README, or uses CMake with both versions present, gets 2.28.
+- Application-layer authentication (IEC TS 60870-5-7:2013, IEC 62351-5) is a commercial add-on. Without it, IEC 104
   outside TLS and IEC 101 have no cryptography at all.
 - The library's own Mbed TLS 3.6 configuration file is not used by the build: it contains an
   `#error` line, and Mbed TLS resolves the configuration file name to its own default first. The
