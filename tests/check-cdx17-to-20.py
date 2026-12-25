@@ -52,6 +52,7 @@ M = os.path.join(ROOT, "docs", "methodology")
 DIRS = [os.path.join(M, "examples", "legacy"), os.path.join(ROOT, "tests", "fixtures", "cdx17")]
 sys.path.insert(0, M)
 import cdx17_to_20  # noqa: E402
+import validate_cbom  # noqa: E402
 
 bad = 0
 
@@ -177,6 +178,11 @@ with tempfile.TemporaryDirectory() as tmp:
           nsvc.get("bom-ref") == "svc-inner" and nsvc.get("type") == "service" and "authenticated" not in nsvc
           and "services" not in entries[1], json.dumps(entries[1]))
     built["nested"] = o
+    svc["services"][0]["properties"] = [{"name": "pkic:profile:interfaceType", "value": "service"}]
+    d = doc({"component": SUBJECT}, [outer], [svc])
+    read = [[i["interfaceId"] for i in validate_cbom.extract_interfaces(x)] for x in (d, cdx17_to_20.convert(d))]
+    check("nested: the validator finds an interface in a nested service, read as 1.x and as converted",
+          read == [["svc-inner"]] * 2, json.dumps(read))
 
     # identity-name
     name_ev = {"field": "name", "confidence": 1, "concludedValue": "ML-KEM-768",
