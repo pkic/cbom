@@ -219,7 +219,7 @@
             },
             {
               "name": "pkic:profile:integrationConstraints",
-              "value": "Default cipher suites include TLS_RSA_WITH_AES_128_CBC_SHA256, RSA key transport without forward secrecy, which IEC 62351-4:2018 makes mandatory."
+              "value": "Default cipher suites include TLS_RSA_WITH_AES_128_CBC_SHA256, RSA key transport without forward secrecy. A comment in the library's source calls the suite mandatory under IEC 62351-4:2018; whether that holds for IEC 60870-5-104 was not confirmed."
             },
             {
               "name": "pkic:profile:integrationConstraints",
@@ -231,7 +231,7 @@
             },
             {
               "name": "pkic:profile:integrationConstraints",
-              "value": "The library's own lib60870-C/src/hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). This record describes the Mbed TLS 3.6 stock defaults."
+              "value": "The library's own lib60870-C/src/hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). Where the library sets nothing in its own code, this record describes the Mbed TLS 3.6 stock defaults."
             },
             {
               "name": "pkic:profile:integrationConstraints",
@@ -247,7 +247,7 @@
             },
             {
               "name": "pkic:profile:integrationConstraints",
-              "value": "Integrated with Mbed TLS 2.28 and 3.6. The README names only 2.28, whose support ended at the end of 2024. The CMake build takes 2.28 when both are present; the Makefile takes 3.6."
+              "value": "Integrated with Mbed TLS 2.28 and 3.6. The README names only 2.28, whose support ended in March 2025. The CMake build takes 2.28 when both are present; the Makefile takes 3.6."
             },
             {
               "name": "pkic:profile:keysStoredIn",
@@ -323,7 +323,7 @@
             },
             {
               "name": "pkic:profile:integrationConstraints",
-              "value": "Secure authentication (IEC 60870-5-7:2013, the application-layer authentication of IEC 62351-5) is a commercial add-on. The open-source library holds only the integration code for it."
+              "value": "Secure authentication (IEC TS 60870-5-7:2013, the application-layer authentication of IEC 62351-5) is a commercial add-on. The open-source library holds only the integration code for it."
             },
             {
               "name": "pkic:profile:defaultState",
@@ -378,7 +378,7 @@
             },
             {
               "name": "pkic:profile:integrationConstraints",
-              "value": "Secure authentication (IEC 60870-5-7:2013, the application-layer authentication of IEC 62351-5) is a commercial add-on. The open-source library holds only the integration code for it."
+              "value": "Secure authentication (IEC TS 60870-5-7:2013, the application-layer authentication of IEC 62351-5) is a commercial add-on. The open-source library holds only the integration code for it."
             },
             {
               "name": "pkic:profile:defaultState",

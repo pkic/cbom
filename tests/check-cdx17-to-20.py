@@ -26,10 +26,17 @@ mappings one by one:
                           each such element and says whether it has occurrences
                           with a location; an occurrence that is not an object
                           raises nothing
+  certificate-key         a certificate's subjectPublicKeyRef is kept as its public
+                          key, and is not read as the algorithm that signs it
+  no-value                a property without a value (1.x requires only its name) is
+                          kept as it is and raises nothing
   callstack               evidence.callstack becomes the one entry of
                           evidence.callStacks, frames unchanged (#179)
   annotations             annotations are kept with their subjects and text; an
                           annotator named as a service becomes a component (#180)
+  protocol-type           the 1.x protocol types other and unknown state no protocol,
+                          read as 1.x and as converted; pkic:profile:protocol
+                          names one (#189)
   dropped-sections        the command line names each top-level section it drops
   dropped-signatures      the command line names each annotation whose signature it
                           drops, by bom-ref or by position (#180)
@@ -52,6 +59,7 @@ M = os.path.join(ROOT, "docs", "methodology")
 DIRS = [os.path.join(M, "examples", "legacy"), os.path.join(ROOT, "tests", "fixtures", "cdx17")]
 sys.path.insert(0, M)
 import cdx17_to_20  # noqa: E402
+import validate_cbom  # noqa: E402
 
 bad = 0
 
@@ -160,6 +168,14 @@ with tempfile.TemporaryDirectory() as tmp:
           json.dumps(sid))
     built["identifiers"] = o
 
+    # no-value
+    bare = [{"name": "pkic:profile:subjectIdentifier"}, {"name": "pkic:profile:moduleValidationScheme"}]
+    o = cdx17_to_20.convert(doc({"component": dict(SUBJECT, properties=bare), "properties": [{"name": "pkic:example:comment"}]}))
+    check("no-value: a property without a value is kept, and becomes no identifier, certification or comment",
+          subject_of(o).get("properties") == bare and "identifiers" not in subject_of(o)
+          and "certifications" not in subject_of(o) and "$comment" not in o, json.dumps(o))
+    built["no-value"] = o
+
     # nested
     inner = {"type": "library", "bom-ref": "inner", "name": "inner", "purl": "pkg:generic/inner@1",
              "supplier": {"name": "Inner Ltd"}}
@@ -177,6 +193,28 @@ with tempfile.TemporaryDirectory() as tmp:
           nsvc.get("bom-ref") == "svc-inner" and nsvc.get("type") == "service" and "authenticated" not in nsvc
           and "services" not in entries[1], json.dumps(entries[1]))
     built["nested"] = o
+    svc["services"][0]["properties"] = [{"name": "pkic:profile:interfaceType", "value": "service"}]
+    d = doc({"component": SUBJECT}, [outer], [svc])
+    read = [[i["interfaceId"] for i in validate_cbom.extract_interfaces(x)] for x in (d, cdx17_to_20.convert(d))]
+    check("nested: the validator finds an interface in a nested service, read as 1.x and as converted",
+          read == [["svc-inner"]] * 2, json.dumps(read))
+
+    # certificate-key
+    alg = lambda ref: {"type": "cryptographic-asset", "bom-ref": ref, "name": ref, "cryptoProperties": {
+        "assetType": "algorithm", "algorithmProperties": {"primitive": "signature"}}}
+    tls = {"type": "cryptographic-asset", "bom-ref": "tls", "name": "TLS", "cryptoProperties": {
+        "assetType": "protocol", "protocolProperties": {"type": "tls", "version": "1.3", "cryptoRefArray": ["cert"]}},
+           "properties": [{"name": "pkic:profile:interfaceType", "value": "service"}]}
+    for refs, signs in (({"subjectPublicKeyRef": "RSA-2048"}, None),
+                        ({"signatureAlgorithmRef": "ECDSA-P256", "subjectPublicKeyRef": "RSA-2048"}, "ECDSA-P256"),
+                        ({"relatedCryptographicAssets": [{"type": "public-key", "ref": "RSA-2048"}]}, None)):
+        cert = {"type": "cryptographic-asset", "bom-ref": "cert", "name": "cert", "cryptoProperties": {
+            "assetType": "certificate", "certificateProperties": dict(refs)}}
+        d = doc({"component": SUBJECT}, [tls, cert, alg("RSA-2048"), alg("ECDSA-P256")])
+        o = cdx17_to_20.convert(d)
+        read = [validate_cbom.extract_interfaces(x)[0]["authentication"] for x in (d, o)]
+        check("certificate-key: authentication is %s, read as 1.x and as converted" % signs, read == [signs] * 2, json.dumps(read))
+        built["certificate-key-" + "-".join(refs)] = o
 
     # identity-name
     name_ev = {"field": "name", "confidence": 1, "concludedValue": "ML-KEM-768",
@@ -219,6 +257,20 @@ with tempfile.TemporaryDirectory() as tmp:
           r.returncode == 0 and "Traceback" not in r.stderr
           and "alg:odd: " + dropped + "it gives no occurrence location" in r.stderr,
           "exit %d, %s" % (r.returncode, r.stderr.strip()[-300:]))
+
+    # protocol-type
+    for kind, named, want in (("other", None, None), ("unknown", None, None), ("other", "OPC UA", "OPC UA"),
+                              ("unknown", "OPC UA", "OPC UA"), ("tls", None, "TLS")):
+        ptype = {"type": "cryptographic-asset", "bom-ref": "p", "name": "p", "cryptoProperties": {
+            "assetType": "protocol", "protocolProperties": {"type": kind, "version": "1.0"}},
+                 "properties": [{"name": "pkic:profile:interfaceType", "value": "service"}]
+                 + ([{"name": "pkic:profile:protocol", "value": named}] if named else [])}
+        d = doc({"component": SUBJECT}, [ptype])
+        o = cdx17_to_20.convert(d)
+        read = [validate_cbom.extract_interfaces(x)[0]["protocol"] for x in (d, o)]
+        check("protocol-type: %s%s reads as %s, as 1.x and as converted" % (kind, " with the property" if named else "", want),
+              read == [want] * 2, json.dumps(read))
+        built["protocol-type-%s-%s" % (kind, bool(named))] = o
 
     # callstack (#179)
     frames = [{"package": "org.mindrot.jbcrypt", "module": "BCrypt", "function": "hashpw", "line": 12,

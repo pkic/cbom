@@ -256,7 +256,7 @@ def check_answers(a, vocab):
     for k, v in who.items():
         _need(_text(v), "producer.%s must be a non-empty string" % k)
     _need("name" in who, "producer.name is required: who answers")
-    _need(is_date_time(who.get("timestamp")), "producer.timestamp is required: when the answers were given, as an "
+    _need(is_date_time(who.get("timestamp", "")), "producer.timestamp is required: when the answers were given, as an "
           "RFC 3339 date-time that exists (2026-12-12T10:00:00Z)")
     subj = a.get("subject", {})
     _need(isinstance(subj, dict), "subject must be an object")
@@ -510,7 +510,27 @@ def scanner_reading(base, el):
     target.setdefault("properties", []).append({"name": P + "interfaceType", "value": "probe"})
     found = reading(probe, el["bom-ref"])
     found.pop("disclosure:interfaceType", None)  # the type is always the producer's answer
+    stated = {p.get("name") for p in el.get("properties") or []}
+    for key, names in offered(base, el).items():
+        if names and P + key not in stated and "disclosure:" + key not in found:
+            found[key] = V._unique((found.get(key) or []) + names)
     return found
+
+
+def offered(base, el):
+    """The algorithms the element's cipher suites link to (cipherSuites[].algorithms), as what the interface can
+    offer. The validator reads a suite's TLS groups and signature schemes and not these links; no suite says what is
+    in use (mapping-cyclonedx-spdx.md, "Supported and in use"). A suite that gives its own groups or schemes is
+    not read for its links to the same kind."""
+    suites = ((el.get("cryptoProperties") or {}).get("protocolProperties") or {}).get("cipherSuites") or []
+
+    def links(own):
+        return [r for s in suites if isinstance(s, dict) and not s.get(own)
+                for r in s.get("algorithms") or [] if isinstance(r, str)]
+    comps = {c.get("bom-ref"): c for c in flatten(base["inventories"][0]["components"])}
+    parts = {d.get("ref"): d.get("dependsOn", []) or [] for d in base.get("dependencies", []) or []}
+    return {"keyExchangeSupported": V._algorithms(links("tlsGroups"), comps, V.KEX_PRIMS, parts),
+            "authenticationSupported": V._algorithms(links("tlsSignatureSchemes"), comps, V.SIG_PRIMS)}
 
 
 def drop_type_marker(doc, ref):

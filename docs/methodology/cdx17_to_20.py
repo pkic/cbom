@@ -30,7 +30,9 @@ will need revisiting when 2.0 is released.
                                               call stack; its frames are unchanged
   protocolProperties.cryptoRefArray           protocolProperties.relatedCryptographicAssets
   protocolProperties.type 'other', 'unknown'  dropped; 2.0 has no such value and the type
-                                              is optional
+                                              is optional. Neither names a protocol, and the
+                                              validator reads both as "protocol not stated" in
+                                              a 1.x document too (#189)
   relatedCryptoMaterialProperties.algorithmRef  relatedCryptographicAssets
   certificateProperties.signatureAlgorithmRef   relatedCryptographicAssets
   securedBy.algorithmRef (string)             securedBy.algorithmRef (array)
@@ -244,15 +246,16 @@ def convert_component(c, comps, asserter, is_service=False):
         # 2.0 has a reference type for a SWID tag; name, version, tagVersion, patch and
         # the embedded tag text have no 2.0 place and are dropped.
         c.setdefault("externalReferences", []).append({"type": "swid-tag", "url": swid["url"]})
-    tag = [p for p in props if p["name"] == P + "subjectIdentifier"]
+    # A 1.x property needs no value; one without a value states nothing and stays a property.
+    tag = [p for p in props if p["name"] == P + "subjectIdentifier" and "value" in p]
     if tag:
         idents.append({"scheme": {"name": "tag-uri", "description": "A tag URI (RFC 4151)."},
                        "value": tag[0]["value"]})
-        props = [p for p in props if p["name"] != P + "subjectIdentifier"]
+        props = [p for p in props if p not in tag]
     if idents:
         c["identifiers"] = [{"party": asserter, "identities": idents}]
     # Module validation moves to certifications[] when the scheme is a real one.
-    scheme = [p["value"] for p in props if p["name"] == P + "moduleValidationScheme"]
+    scheme = [p["value"] for p in props if p["name"] == P + "moduleValidationScheme" and "value" in p]
     if scheme and scheme[0] != "none":
         cert = {"standard": VALIDATION_SCHEMES.get(scheme[0], scheme[0])}
         for ref in c.get("externalReferences", []):
@@ -299,10 +302,12 @@ def convert_component(c, comps, asserter, is_service=False):
         cert = cp.get("certificateProperties")
         if cert:
             rel = []
-            for key in ("signatureAlgorithmRef", "subjectPublicKeyRef"):
-                v = cert.pop(key, None)
-                if v:
-                    rel += related([v], comps)
+            sig, key = cert.pop("signatureAlgorithmRef", None), cert.pop("subjectPublicKeyRef", None)
+            if sig:
+                rel += related([sig], comps)
+            if key:
+                # Whatever it names, a key or its algorithm: it does not sign the certificate.
+                rel.append({"type": "publicKey", "ref": key})
             if rel:
                 cert["relatedCryptographicAssets"] = rel + cert.get("relatedCryptographicAssets", [])
     return c
@@ -323,7 +328,7 @@ def convert(bom):
     mprops = [p for p in md.get("properties", []) if p.get("name") != "pkic:example:comment"]
     for p in md.get("properties", []):
         if p.get("name") == "pkic:example:comment":
-            note = p["value"]
+            note = p.get("value")
     if note:
         out["$comment"] = note
     for k in ("serialNumber", "version"):

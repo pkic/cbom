@@ -139,7 +139,7 @@ composition. The observed deployment record states `partial`.
 
 | # | Attribute | CycloneDX 2.0 | CycloneDX 1.6 / 1.7 (legacy) | SPDX 3.0.1 |
 |---|---|---|---|---|
-| I1 | `protocol` | protocol component: `protocolProperties.type` (`tls`, `ssh`, etc.). Service: property `pkic:profile:protocol` (for example `OIDC`, `SAML`, `HTTP`) | the same | via linked CycloneDX CBOM |
+| I1 | `protocol` | protocol component: `protocolProperties.type` (`tls`, `ssh`, etc.). Service: property `pkic:profile:protocol` (for example `OIDC`, `SAML`, `HTTP`). On a protocol component, the property names a protocol that has no CycloneDX type | the same, but the types `other` and `unknown` state no protocol ([details](versioning-and-legacy-cboms.md#3-how-a-cyclonedx-17-document-is-read)) | via linked CycloneDX CBOM |
 | I2 | `protocolVersion` | protocol component: `protocolProperties.version`. Service: property `pkic:profile:protocolVersion` | the same | via linked CycloneDX CBOM |
 | I3 | `keyExchange` | the algorithm components with `primitive` `key-agree` or `kem` among the protocol's `protocolProperties.relatedCryptographicAssets`, or among a service's `dependsOn`. A `combiner` among them counts when an algorithm in its own `dependsOn` has `primitive` `key-agree` or `kem`, and is read under its own name, such as `X25519MLKEM768`. Otherwise the property `pkic:profile:keyExchange` with a literal | the same algorithms reached through `protocolProperties.cryptoRefArray`, or through a service's `dependsOn` | via linked CycloneDX CBOM |
 | I4 | `encryption` | algorithm components with `primitive: "ae"` reached as for I3, or the property `pkic:profile:encryption` with a literal | as for I3 | via linked CycloneDX CBOM |
@@ -185,8 +185,10 @@ differently.
 - **Supported:** `protocolProperties.cipherSuites[]` lists what the interface can offer. The
   validator reads `cipherSuites[].tlsGroups` as `keyExchangeSupported` and
   `cipherSuites[].tlsSignatureSchemes` as `authenticationSupported`, as IANA names. These feed
-  the pqc-migration rules I2 and I3. Suites carry no algorithm references, so the two sets
-  cannot mix.
+  the pqc-migration rules I2 and I3. A suite can also link to algorithm components
+  (`cipherSuites[].algorithms`). The validator does not read those links;
+  [`scanner_to_profile.py`](scanner-to-profile.md) records them as supported, never as in use, so
+  the two sets do not mix.
 
 **Shared TLS configurations.** A TLS configuration that several interfaces use is one protocol
 component with `cipherSuites` and no `interfaceType`, so it is not an interface. Each TLS
