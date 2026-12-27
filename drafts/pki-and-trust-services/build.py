@@ -30,7 +30,7 @@ SOURCES = [
     ("https://docs.keyfactor.com/ejbca/9.6/composite-certificates",
      "EJBCA 9.6, Issue Composite Certificates: composite key names, RSA-PSS note, CA and profile steps."),
     ("https://github.com/Keyfactor/ejbca-ce/blob/r9.6.3/README.md",
-     "README at r9.6.3: Community Edition is not intended for production use; LGPL-2.1 subset."),
+     "README at r9.6.3: Community Edition is not intended for production use; LGPL-licensed subset."),
     ("https://github.com/Keyfactor/ejbca-ce/blob/r9.6.3/lib/x509-common-util-5.11.1.jar",
      "Library shipped at r9.6.3: its AlgorithmConstants class names the twelve SLH-DSA parameter sets (read 2026-12-24)."),
 ]
@@ -49,7 +49,7 @@ def record():
         "version": "9.6.3",
         "description": (
             "EJBCA Community Edition 9.6.3 (Keyfactor; GitHub release tag r9.6.3, released 15 September 2026). "
-            "An LGPL-2.1-only subset of EJBCA Enterprise Edition. The project states that Community Edition "
+            "An LGPL-licensed subset of EJBCA Enterprise Edition (source headers: version 2.1 or any later version). The project states that Community Edition "
             "is not intended for production use, and as of EJBCA Community 9.6 the use of HSM Crypto Tokens "
             "requires EJBCA Enterprise Edition: the CA key is therefore held in a software crypto token. "
             "Written by the PKIC CBOM Profiles Working Group from public documentation and the public source, "
@@ -76,7 +76,9 @@ def record():
 
     constraints = (
         "Post-Quantum Cryptography Keys and Signatures (EJBCA 9.6) lists ML-DSA-44, ML-DSA-65 and ML-DSA-87, "
-        "Falcon-512 and Falcon-1024, LMS/HSS, and SLH-DSA as algorithms for CAs; ML-KEM-512 and ML-KEM-1024 "
+        "Falcon-512 and Falcon-1024, LMS/HSS, and SLH-DSA as algorithms for CAs; the 9.6.2 page names only "
+        "ML-DSA and SLH-DSA, and no LMS key could be made in the 9.6.3 image, so LMS/HSS is not listed as a "
+        "key type here; ML-KEM-512 and ML-KEM-1024 "
         "as KEM keys for client certificates. Composite keys combine RSA, ECDSA or EdDSA with ML-DSA-44, "
         "ML-DSA-65 or ML-DSA-87. The Community 9.6 release notes cite version 13 of the IETF Composite "
         "ML-DSA draft, draft-ietf-lamps-pq-composite-sigs-13, and say the implementation is expected to "
@@ -89,7 +91,7 @@ def record():
 
     key_types = [
         "ML-DSA-44", "ML-DSA-65", "ML-DSA-87",
-        "Falcon-512", "Falcon-1024", "LMS/HSS",
+        "Falcon-512", "Falcon-1024",
     ] + [f"SLH-DSA-{h}-{size}" for h in ("SHA2", "SHAKE")
          for size in ("128s", "128f", "192s", "192f", "256s", "256f")]
 

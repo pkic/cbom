@@ -33,7 +33,7 @@
         "bom-ref": "app:ejbca-community",
         "name": "EJBCA Community Edition",
         "version": "9.6.3",
-        "description": "EJBCA Community Edition 9.6.3 (Keyfactor; GitHub release tag r9.6.3, released 15 September 2026). An LGPL-2.1-only subset of EJBCA Enterprise Edition. The project states that Community Edition is not intended for production use, and as of EJBCA Community 9.6 the use of HSM Crypto Tokens requires EJBCA Enterprise Edition: the CA key is therefore held in a software crypto token. Written by the PKIC CBOM Profiles Working Group from public documentation and the public source, read on 2026-12-21; not reviewed by the vendor.",
+        "description": "EJBCA Community Edition 9.6.3 (Keyfactor; GitHub release tag r9.6.3, released 15 September 2026). An LGPL-licensed subset of EJBCA Enterprise Edition (source headers: version 2.1 or any later version). The project states that Community Edition is not intended for production use, and as of EJBCA Community 9.6 the use of HSM Crypto Tokens requires EJBCA Enterprise Edition: the CA key is therefore held in a software crypto token. Written by the PKIC CBOM Profiles Working Group from public documentation and the public source, read on 2026-12-21; not reviewed by the vendor.",
         "properties": [
           {
             "name": "pkic:profile:subjectType",
@@ -135,10 +135,6 @@
             },
             {
               "name": "pkic:profile:keyTypesSupported",
-              "value": "LMS/HSS"
-            },
-            {
-              "name": "pkic:profile:keyTypesSupported",
               "value": "SLH-DSA-SHA2-128s"
             },
             {
@@ -187,7 +183,7 @@
             },
             {
               "name": "pkic:profile:integrationConstraints",
-              "value": "Post-Quantum Cryptography Keys and Signatures (EJBCA 9.6) lists ML-DSA-44, ML-DSA-65 and ML-DSA-87, Falcon-512 and Falcon-1024, LMS/HSS, and SLH-DSA as algorithms for CAs; ML-KEM-512 and ML-KEM-1024 as KEM keys for client certificates. Composite keys combine RSA, ECDSA or EdDSA with ML-DSA-44, ML-DSA-65 or ML-DSA-87. The Community 9.6 release notes cite version 13 of the IETF Composite ML-DSA draft, draft-ietf-lamps-pq-composite-sigs-13, and say the implementation is expected to comply with the final RFC. In CI the release produced RFC 10073 composite hierarchies MLDSA87-ECDSA-P384-SHA512 and MLDSA65-ECDSA-P384-SHA512 with their CRLs; those forms verify as RFC 10073 defines. Issue Composite Certificates names MLDSA87-RSA4096-PSS-SHA512 as an example, says composite key aliases end in -COMPOSITE, and that RSA-based composites use RSA-PSS padding. As of Community 9.6, HSM Crypto Tokens require EJBCA Enterprise Edition, so no CA key is held in an HSM."
+              "value": "Post-Quantum Cryptography Keys and Signatures (EJBCA 9.6) lists ML-DSA-44, ML-DSA-65 and ML-DSA-87, Falcon-512 and Falcon-1024, LMS/HSS, and SLH-DSA as algorithms for CAs; the 9.6.2 page names only ML-DSA and SLH-DSA, and no LMS key could be made in the 9.6.3 image, so LMS/HSS is not listed as a key type here; ML-KEM-512 and ML-KEM-1024 as KEM keys for client certificates. Composite keys combine RSA, ECDSA or EdDSA with ML-DSA-44, ML-DSA-65 or ML-DSA-87. The Community 9.6 release notes cite version 13 of the IETF Composite ML-DSA draft, draft-ietf-lamps-pq-composite-sigs-13, and say the implementation is expected to comply with the final RFC. In CI the release produced RFC 10073 composite hierarchies MLDSA87-ECDSA-P384-SHA512 and MLDSA65-ECDSA-P384-SHA512 with their CRLs; those forms verify as RFC 10073 defines. Issue Composite Certificates names MLDSA87-RSA4096-PSS-SHA512 as an example, says composite key aliases end in -COMPOSITE, and that RSA-based composites use RSA-PSS padding. As of Community 9.6, HSM Crypto Tokens require EJBCA Enterprise Edition, so no CA key is held in an HSM."
             }
           ]
         }
@@ -220,7 +216,7 @@
     {
       "type": "documentation",
       "url": "https://github.com/Keyfactor/ejbca-ce/blob/r9.6.3/README.md",
-      "comment": "README at r9.6.3: Community Edition is not intended for production use; LGPL-2.1 subset."
+      "comment": "README at r9.6.3: Community Edition is not intended for production use; LGPL-licensed subset."
     },
     {
       "type": "documentation",
