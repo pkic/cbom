@@ -256,7 +256,7 @@ def check_answers(a, vocab):
     for k, v in who.items():
         _need(_text(v), "producer.%s must be a non-empty string" % k)
     _need("name" in who, "producer.name is required: who answers")
-    _need(is_date_time(who.get("timestamp")), "producer.timestamp is required: when the answers were given, as an "
+    _need(is_date_time(who.get("timestamp", "")), "producer.timestamp is required: when the answers were given, as an "
           "RFC 3339 date-time that exists (2026-12-12T10:00:00Z)")
     subj = a.get("subject", {})
     _need(isinstance(subj, dict), "subject must be an object")
