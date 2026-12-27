@@ -89,7 +89,7 @@ GROUPS = ["x25519", "ECDH-P-256", "ECDH-P-384", "x448", "ECDH-P-521", "ECDH-brai
 NONE3 = [("keyExchange", "none"), ("encryption", "none"), ("authentication", "none"),
          ("implementingLibrary", SUBJECT_PURL), ("keysStoredIn", "none")]
 
-SECURE_AUTH = ("integrationConstraints", "Secure authentication (IEC 60870-5-7:2013, the application-layer "
+SECURE_AUTH = ("integrationConstraints", "Secure authentication (IEC TS 60870-5-7:2013, the application-layer "
                "authentication of IEC 62351-5) is a commercial add-on. The open-source library holds only the "
                "integration code for it.")
 
@@ -106,17 +106,19 @@ def interfaces():
                                    "TLSConfiguration_setMinTlsVersion and _setMaxTlsVersion. The library has no "
                                    "function for named groups or signature schemes."),
             ("integrationConstraints", "Default cipher suites include TLS_RSA_WITH_AES_128_CBC_SHA256, RSA key "
-                                       "transport without forward secrecy, which IEC 62351-4:2018 makes mandatory."),
+                                       "transport without forward secrecy. A comment in the library's source calls "
+                                       "the suite mandatory under IEC 62351-4:2018; whether that holds for "
+                                       "IEC 60870-5-104 was not confirmed."),
             ("integrationConstraints", "Default minimum TLS version 1.2, no maximum set."),
             ("integrationConstraints", "The brainpool groups (brainpoolP256r1, brainpoolP384r1, brainpoolP512r1) work only in TLS 1.2, and the FFDHE groups ffdhe3072 to ffdhe8192 only in TLS 1.3."),
-            ("integrationConstraints", "The library's own lib60870-C/src/hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). This record describes the Mbed TLS 3.6 stock defaults."),
+            ("integrationConstraints", "The library's own lib60870-C/src/hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). Where the library sets nothing in its own code, this record describes the Mbed TLS 3.6 stock defaults."),
             ("integrationConstraints", "Default maximum certificate size 8192 bytes "
                                        "(TLSConfiguration_setMaxCertificateSize)."),
             ("integrationConstraints", "Default minimum key length 1024 bits (TLSConfiguration_setMinimumKeyLength)."),
             ("integrationConstraints", "TLS 1.2 renegotiation enabled, legacy renegotiation allowed; session "
                                        "resumption on, with a 6-hour interval."),
             ("integrationConstraints", "Integrated with Mbed TLS 2.28 and 3.6. The README names only 2.28, whose "
-                                       "support ended at the end of 2024. The CMake build takes 2.28 when both are "
+                                       "support ended in March 2025. The CMake build takes 2.28 when both are "
                                        "present; the Makefile takes 3.6."),
             ("keysStoredIn", "out-of-band")],
             refs=guidance(SRC + "src/hal/inc/tls_config.h",
