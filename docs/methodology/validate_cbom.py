@@ -1222,7 +1222,9 @@ def extract_interfaces(bom, registry=None):
             if _asset_type(el) == "protocol" else None
         if pp is not None:
             arefs = _related_refs(pp)
-            protocol = (pp.get("type") or "").upper() or None
+            # "other" and "unknown" (CycloneDX 1.x) name no protocol, so they state none. 2.0 has neither value.
+            kind = str(pp.get("type") or "").upper()
+            protocol = None if kind in ("", "OTHER", "UNKNOWN") else kind
             version = pp.get("version")
         else:
             arefs = list(deps.get(ref, []))

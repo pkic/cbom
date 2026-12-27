@@ -84,6 +84,40 @@ record from both. The rules are written once and see only that record.
 | Module validation | `certifications[]` on the library | property and `certification-report` reference |
 | Deployment identifier | identity with custom scheme `tag-uri` | property `pkic:profile:subjectIdentifier` |
 
+**The protocol types `other` and `unknown` state no protocol.** CycloneDX 1.6 and 1.7 allow both
+values in `protocolProperties.type`. The value `other` says that the protocol is not one of the
+listed types, and `unknown` says that the type is not known. Neither tells the reader which protocol
+the interface uses. CycloneDX 2.0 has neither value.
+
+The validator therefore treats both values as "protocol not stated". It gives the same result
+whether it reads the 1.x document directly or reads the 2.0 document that `cdx17_to_20.py` writes:
+
+| What the interface says | Protocol the validator reads | Baseline rule I1 |
+|---|---|---|
+| `type` is `tls` | `TLS` | met |
+| `type` is `other` or `unknown`, and nothing else names the protocol | none | not met |
+| `type` is `other` or `unknown`, and the property `pkic:profile:protocol` is `OPC UA` | `OPC UA` | met |
+
+If CycloneDX has no type for your protocol, name the protocol in the property
+`pkic:profile:protocol` on the same component:
+
+```json
+"cryptoProperties": {
+  "assetType": "protocol",
+  "protocolProperties": { "type": "other", "version": "1.05" }
+},
+"properties": [
+  { "name": "pkic:profile:interfaceType", "value": "service" },
+  { "name": "pkic:profile:protocol", "value": "OPC UA" }
+]
+```
+
+Use a name from Publication 2, Annex C.2, where the list has one. An application protocol is better
+declared as a service, as the [mapping](mapping-cyclonedx-spdx.md) explains, and a service names its
+protocol in the same property. Before this rule was settled in December 2026 (issue #189), the
+validator read `other` in a 1.x document as the protocol name "OTHER" and accepted it for I1. A 1.6
+or 1.7 document that relied on that now fails I1 until its producer names the protocol.
+
 **The band changes the report, not the verdict.** The Keycloak product record is published twice
 with the same facts. `examples/legacy/cbom-keycloak-product-1.7.cdx.json` conforms to the same
 five profiles as the 2.0 record: interface-enumeration v0.4, the baseline v0.10, pqc-migration
@@ -145,7 +179,7 @@ Its docstring lists every conversion. The main ones are:
 | `author`, `authors`, `publisher` on a component | `parties[]` with role `author` (a person) or `publisher` |
 | `evidence.identity` by `field` | `evidence.identity[]` by `scheme`; `group`, `version`, `hash` dropped (no 2.0 scheme); identity evidence for a `name` is dropped (2.0 has no scheme for a name); the element's 1.x `evidence.occurrences[]` are carried unchanged; the command line names each element whose name evidence is dropped, and says whether it has occurrences with a location |
 | `evidence.callstack` | `evidence.callStacks[]`, with that one call stack as its only entry |
-| protocol `type` `other` or `unknown` | no `type` (2.0 lists named protocol families only; the type is optional) |
+| protocol `type` `other` or `unknown` | no `type` (2.0 lists named protocol families only; the type is optional). The protocol is then not stated, as in the 1.x document (section 3) |
 | `curve` | `ellipticCurve` |
 | `certificationLevel`; `moduleValidationScheme` with a `certification-report` | `certifications[]` |
 | `metadata.tools.services[]` | `metadata.tools.components[]`, type `service` |

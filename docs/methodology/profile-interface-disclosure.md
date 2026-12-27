@@ -261,7 +261,7 @@ profile, reuses these names unchanged and adds the suffixed forms alongside them
 
 | # | Attribute | Level | Allowed values / notes |
 |---|---|---|---|
-| I1 | `protocol` | **MUST** | present, for example `TLS`, `SSH`, `IPsec`, `OIDC`, `SAML`. Not required of a storage interface |
+| I1 | `protocol` | **MUST** | present, for example `TLS`, `SSH`, `IPsec`, `OIDC`, `SAML`. The CycloneDX 1.x protocol types `other` and `unknown` name no protocol and do not satisfy the rule; name the protocol in `pkic:profile:protocol`. Not required of a storage interface |
 | I2 | `protocolVersion` | **MUST** | present. Not required of a storage interface |
 | I3 | `keyExchange` | **MUST** | registry algorithm identifier, or a literal (§5.3). Not required of a storage interface |
 | I4 | `encryption` | **MUST** | bulk or AEAD algorithm identifier, or a literal (§5.3) |

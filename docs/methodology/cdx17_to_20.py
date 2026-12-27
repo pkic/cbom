@@ -30,7 +30,9 @@ will need revisiting when 2.0 is released.
                                               call stack; its frames are unchanged
   protocolProperties.cryptoRefArray           protocolProperties.relatedCryptographicAssets
   protocolProperties.type 'other', 'unknown'  dropped; 2.0 has no such value and the type
-                                              is optional
+                                              is optional. Neither names a protocol, and the
+                                              validator reads both as "protocol not stated" in
+                                              a 1.x document too (#189)
   relatedCryptoMaterialProperties.algorithmRef  relatedCryptographicAssets
   certificateProperties.signatureAlgorithmRef   relatedCryptographicAssets
   securedBy.algorithmRef (string)             securedBy.algorithmRef (array)

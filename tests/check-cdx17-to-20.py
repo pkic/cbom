@@ -30,6 +30,9 @@ mappings one by one:
                           evidence.callStacks, frames unchanged (#179)
   annotations             annotations are kept with their subjects and text; an
                           annotator named as a service becomes a component (#180)
+  protocol-type           the 1.x protocol types other and unknown state no protocol,
+                          read as 1.x and as converted; pkic:profile:protocol
+                          names one (#189)
   dropped-sections        the command line names each top-level section it drops
   dropped-signatures      the command line names each annotation whose signature it
                           drops, by bom-ref or by position (#180)
@@ -52,6 +55,7 @@ M = os.path.join(ROOT, "docs", "methodology")
 DIRS = [os.path.join(M, "examples", "legacy"), os.path.join(ROOT, "tests", "fixtures", "cdx17")]
 sys.path.insert(0, M)
 import cdx17_to_20  # noqa: E402
+import validate_cbom  # noqa: E402
 
 bad = 0
 
@@ -219,6 +223,20 @@ with tempfile.TemporaryDirectory() as tmp:
           r.returncode == 0 and "Traceback" not in r.stderr
           and "alg:odd: " + dropped + "it gives no occurrence location" in r.stderr,
           "exit %d, %s" % (r.returncode, r.stderr.strip()[-300:]))
+
+    # protocol-type
+    for kind, named, want in (("other", None, None), ("unknown", None, None), ("other", "OPC UA", "OPC UA"),
+                              ("unknown", "OPC UA", "OPC UA"), ("tls", None, "TLS")):
+        ptype = {"type": "cryptographic-asset", "bom-ref": "p", "name": "p", "cryptoProperties": {
+            "assetType": "protocol", "protocolProperties": {"type": kind, "version": "1.0"}},
+                 "properties": [{"name": "pkic:profile:interfaceType", "value": "service"}]
+                 + ([{"name": "pkic:profile:protocol", "value": named}] if named else [])}
+        d = doc({"component": SUBJECT}, [ptype])
+        o = cdx17_to_20.convert(d)
+        read = [validate_cbom.extract_interfaces(x)[0]["protocol"] for x in (d, o)]
+        check("protocol-type: %s%s reads as %s, as 1.x and as converted" % (kind, " with the property" if named else "", want),
+              read == [want] * 2, json.dumps(read))
+        built["protocol-type-%s-%s" % (kind, bool(named))] = o
 
     # callstack (#179)
     frames = [{"package": "org.mindrot.jbcrypt", "module": "BCrypt", "function": "hashpw", "line": 12,
