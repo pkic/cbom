@@ -560,3 +560,21 @@ class, and `not-applicable` means that no algorithm is applied for that purpose 
 Proposed. Report `not-applicable` for key establishment and entity authentication on a storage interface. Add
 SCRAM-SHA-256 to the classification set as not quantum-vulnerable, and decide whether a symmetric method meets the
 target or needs a class of its own. Correct the published result in the same change.
+
+**R2-57 — Whether a CBOM states how strong each finding is.**
+From: discussion #134, 13 to 24 December 2026. Settled: a CBOM should record the tool, its version, its inputs and
+the stage (Publication 3, 15.4), and R2-46 proposes adding the method that collected the facts. Left: the method
+does not say what a single finding establishes. An algorithm name in the source of a dependency does not show that
+the product uses the algorithm. A default that a scanner filled in can read as a value that it found. A scan of
+source code that says nothing about execution can be misread as evidence that nothing ran.
+Proposed. Define three separate dimensions for a finding, with the vocabularies from the discussion as the
+starting point.
+1. Kind: `reference`, `implementation`, `configuration` or `invocation`.
+2. Resolution of the algorithm or parameter set: `resolved`, `candidates`, `assumed` (a default that the tool
+   filled in) or `unknown`.
+3. Runtime observation: `observed`, `not-observed` or `not-assessed`.
+Define the meaning in the methodology first. An annotation on the occurrence can carry the values without a schema
+change, and `cdx17_to_20.py` keeps annotations. Test the definitions on the six example CBOMs from the discussion,
+which were checked against what each program ran. Still to decide: whether a profile asks for this on every
+finding or only on findings from a dependency, and at which level. Decide this together with R2-46, and follow
+CycloneDX/specification discussion 1312, which asks whether the field belongs in CycloneDX 2.0.
