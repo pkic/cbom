@@ -13,6 +13,8 @@ behaviour, so the defect cannot come back without a test failing.
         (review of #126, point 3).
   #143  Malformed or missing input is a usage error (exit 2) with a short
         message, not a traceback and exit 1.
+  #195  A 2.0 document of the newer draft, which has refId in place of bom-ref,
+        is refused, not judged.
 """
 import hashlib
 import json
@@ -332,5 +334,16 @@ report(proc.returncode == 2 and proc.stderr.strip() and "Traceback" not in proc.
        and "claim is not a JSON object" in proc.stderr,
        "#143 a claim that is not a JSON object exits 2 with a short message",
        "exit %d, stderr %r" % (proc.returncode, proc.stderr[-400:]))
+
+# ----------------------------------------------------------------- #195 ---
+with open(PRODUCT, encoding="utf-8") as fh:
+    renamed = fh.read().replace('"bom-ref"', '"refId"')
+newer = os.path.join(tmp, "newer-draft.cdx.json")
+with open(newer, "w", encoding="utf-8") as fh:
+    fh.write(renamed)
+proc = run("validate_cbom.py", newer, "profile-interface-disclosure.rules.json")
+report(proc.returncode == 4 and "refId" in proc.stdout and "23 October 2026" in proc.stdout,
+       "#195 a 2.0 document with refId is refused, and the message names the draft that is read",
+       "exit %d, stdout %r" % (proc.returncode, proc.stdout[-600:]))
 
 sys.exit(1 if failures else 0)

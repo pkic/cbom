@@ -34,6 +34,9 @@ not schema validation: only with jsonschema is the document, as `cdx17_to_20.py`
 validated against the CycloneDX 2.0 schema (see The output); a 1.x document is never validated
 against a 1.x schema.
 
+A 2.0 document that uses `refId` is refused too. The 2.0 draft has had `refId` in place of `bom-ref`
+since 30 October 2026, and the tools read the draft of 23 October 2026.
+
 ## Who said what
 
 Every value the answers add is cited in `citations[]` to `party:producer` (role `asserter`), with

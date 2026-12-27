@@ -435,6 +435,7 @@ def as_v2(scanner):
     _need(isinstance(scanner, dict), "the scanner's document is not a JSON object")
     _need(scanner.get("specVersion") in SPEC_VERSIONS,
           "the scanner's document is CycloneDX %r; 1.6, 1.7 or 2.0 is required" % (scanner.get("specVersion"),))
+    _need(not V.newer_draft(scanner), "the scanner's document is refused: " + V.NEWER_DRAFT)
     check_structure(scanner)
     base = cdx17_to_20.convert(scanner)
     if not base.get("inventories"):

@@ -793,6 +793,17 @@ def subject_types(profile):
 # The claim format names one refused band. The two refusal reasons stay distinct in
 # the report, where the detail says which applies.
 CLAIM_BAND = {"unsupported-format": "unsupported", "unsupported-version": "unsupported"}
+NEWER_DRAFT = ("this CycloneDX 2.0 document names its parts with 'refId', as the draft does since 30 October "
+               "2026; the draft read here is that of 23 October 2026, which uses 'bom-ref'")
+
+
+def newer_draft(bom):
+    """Whether a 2.0 document uses 'refId', which replaced 'bom-ref' after the draft these tools read."""
+    def uses(node):
+        if isinstance(node, dict):
+            return "refId" in node or any(uses(v) for v in node.values())
+        return isinstance(node, list) and any(uses(v) for v in node)
+    return str(bom.get("specVersion")) == "2.0" and uses(bom)
 
 
 def check_format(bom, profile):
@@ -803,6 +814,8 @@ def check_format(bom, profile):
     if fmt != "CycloneDX" or "cyclonedx" not in applies:
         return {"ok": False, "status": "unsupported-format",
                 "detail": "bomFormat=%r not supported by this profile" % fmt}
+    if newer_draft(bom):
+        return {"ok": False, "status": "unsupported-version", "detail": NEWER_DRAFT}
 
     rng = applies["cyclonedx"]
     v, vmin, vtested = ver_tuple(spec), ver_tuple(rng["min"]), ver_tuple(rng["tested"])
