@@ -203,6 +203,30 @@ candidate feedback to CycloneDX.
 Services and other protocols have no `cipherSuites`. They declare the supported sets as repeated
 properties `pkic:profile:keyExchangeSupported` and `pkic:profile:authenticationSupported`.
 
+### How to write a hybrid key exchange
+
+A hybrid group combines a classical and a post-quantum key exchange, and the protocol negotiates it
+as one group. Write it as one algorithm component:
+
+- Set the `primitive` to `kem`.
+- Use the group's name from the protocol's own registry, because the CycloneDX registry has no entry
+  for hybrid groups. For TLS this is the IANA name, such as `X25519MLKEM768`.
+- Link the interface to this component only. If you also link the interface to the parts, the
+  validator reads three key exchanges instead of one.
+
+If you want to record the parts, add ML-KEM-768 and X25519 as components of their own, and list them
+in the `dependsOn` of the hybrid component.
+
+Some tools write a hybrid group with the primitive `combiner`. The validator accepts this form if the
+component's `dependsOn` lists at least one part that is a key exchange. Without the parts, it reads no
+key exchange, and rule I3 is not met. The `kem` form is preferred because it does not depend on the
+parts being listed.
+
+This section does not cover a protocol that runs two key exchanges one after the other, such as IKEv2
+with RFC 9370. Register item R2-42
+([questions raised after Release 1](https://github.com/pkic/cbom/blob/main/questions-after-release-1.md))
+covers how to name that case.
+
 ## Native locations
 
 The following attributes are carried by CycloneDX fields and not by properties. The validator
