@@ -567,14 +567,19 @@ the stage (Publication 3, 15.4), and R2-46 proposes adding the method that colle
 does not say what a single finding establishes. An algorithm name in the source of a dependency does not show that
 the product uses the algorithm. A default that a scanner filled in can read as a value that it found. A scan of
 source code that says nothing about execution can be misread as evidence that nothing ran.
-Proposed. Define three separate dimensions for a finding, with the vocabularies from the discussion as the
-starting point.
+Proposed. Define three separate dimensions for a finding at the profile level first, with the vocabularies from
+the discussion as the starting point.
 1. Kind: `reference`, `implementation`, `configuration` or `invocation`.
 2. Resolution of the algorithm or parameter set: `resolved`, `candidates`, `assumed` (a default that the tool
    filled in) or `unknown`.
 3. Runtime observation: `observed`, `not-observed` or `not-assessed`.
-Define the meaning in the methodology first. An annotation on the occurrence can carry the values without a schema
-change, and `cdx17_to_20.py` keeps annotations. Test the definitions on the six example CBOMs from the discussion,
-which were checked against what each program ran. Still to decide: whether a profile asks for this on every
-finding or only on findings from a dependency, and at which level. Decide this together with R2-46, and follow
-CycloneDX/specification discussion 1312, which asks whether the field belongs in CycloneDX 2.0.
+Choose the final words so that they cannot be confused with the disclosure state `unknown` or the lifecycle stage
+`observed`. Test the definitions on the six example CBOMs from the discussion, which were checked against what
+each program ran.
+Before choosing where to write the values, compare them with CycloneDX 2.0. Its maintainers say that behaviors can
+state that an application performs an operation, and that a field for the analysis technique is planned
+(CycloneDX/specification discussion 1312). Use the CycloneDX field wherever one exists. For the rest, an
+annotation on the occurrence is possible, but its text is free, so the profile would also have to fix how the
+values are written.
+Still to decide: whether a profile asks for this on every finding or only on findings from a dependency, and at
+which level. Decide this together with R2-46.
