@@ -185,8 +185,10 @@ differently.
 - **Supported:** `protocolProperties.cipherSuites[]` lists what the interface can offer. The
   validator reads `cipherSuites[].tlsGroups` as `keyExchangeSupported` and
   `cipherSuites[].tlsSignatureSchemes` as `authenticationSupported`, as IANA names. These feed
-  the pqc-migration rules I2 and I3. Suites carry no algorithm references, so the two sets
-  cannot mix.
+  the pqc-migration rules I2 and I3. A suite can also link to algorithm components
+  (`cipherSuites[].algorithms`). The validator does not read those links;
+  [`scanner_to_profile.py`](scanner-to-profile.md) records them as supported, never as in use, so
+  the two sets do not mix.
 
 **Shared TLS configurations.** A TLS configuration that several interfaces use is one protocol
 component with `cipherSuites` and no `interfaceType`, so it is not an interface. Each TLS
