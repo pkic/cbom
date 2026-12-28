@@ -26,31 +26,50 @@ result. The results for KX-01 and KX-03 are the same as those published in issue
    with every client that offers it. PostgreSQL 18 behaves differently, because it always sets its own list.
 3. **An old configuration line switches the hybrid group off.** `X25519:prime256v1` was a normal value before
    the hybrid groups existed.
-4. **The second and third cases can also cost a round trip.** A client that offers both groups, but sends a key
-   share only for the hybrid one, gets a HelloRetryRequest and ends with X25519. This was run once for each case.
+4. **All three cases can cost a round trip, with opposite clients.** A TLS 1.3 client sends key shares for only some
+   of the groups that it lists. If the server ranks another group higher, it asks for that one with a
+   HelloRetryRequest. The default server does this to a client that sends a share for X25519 only, and ends with
+   X25519MLKEM768. The other two servers do it to a client that sends a share for the hybrid group only, and end
+   with X25519.
 5. **nginx can log the negotiated group.** The variable `$ssl_curve` in `log_format` records it for each
    request. A failed handshake does not appear in the access log.
 6. **TLS 1.2 stays classical in all three cases.**
+7. **Writing the hybrid group first is not enough to prefer it.** In `ssl_ecdh_curve`, a colon puts groups on the same
+   level and a slash ranks them. The client in this table lists both groups:
+
+   | `ssl_ecdh_curve` | `ssl_prefer_server_ciphers` | Share for X25519 only | Shares for both, X25519 first |
+   |---|---|---|---|
+   | no such line | off (default) | X25519MLKEM768, after a retry | X25519MLKEM768 |
+   | `X25519MLKEM768:X25519:prime256v1` | off (default) | X25519 | X25519 |
+   | `X25519MLKEM768:X25519:prime256v1` | on | X25519 | X25519MLKEM768 |
+   | `X25519MLKEM768/X25519:prime256v1` | off (default) | X25519MLKEM768, after a retry | X25519MLKEM768 |
+
+   Each result comes from three OpenSSL handshakes (`evidence/key-shares.json`). The reviews of #205 and #207
+   suggested this test.
 
 ## How it was measured
 
 The group was read in three independent ways for every connection: from a packet capture, from the client's own
-report, and from nginx's access log. All 48 connections agree. The evidence files list what each client
-offered beside what was negotiated.
+report, and from nginx's access log. The three agree for all 42 connections that negotiated a group. The other six
+are the refused P2 handshakes on `hybrid-off`, which show an alert and have no entry in the log. The evidence files
+list what each client offered beside what was negotiated.
 
 | File | What it is |
 |---|---|
-| `evidence/*.json` | One file for each case, with 16 connections each |
+| `evidence/<case>.json` | One file for each case, with 16 connections each |
+| `evidence/key-shares.json` | The 72 handshakes behind item 7 |
 | `lab/build_software.sh` | Builds OpenSSL 3.5.9 and nginx 1.30.6 from the release archives and checks their SHA-256 |
 | `lab/run_lab.sh` | Runs the three servers and the clients, and captures the traffic |
+| `lab/run_shares.sh` | Runs the key share test |
 | `lab/goclient.go` | The second client, built with Go 1.27.5 |
 | `lab/parse_capture.py`, `lab/evidence.py` | Turn the capture into the evidence files |
 
-To repeat it on a Linux machine, run the second script as root, because it captures packets:
+To repeat it on a Linux machine, run the second and third scripts as root, because they capture packets:
 
 ```
 bash lab/build_software.sh <work directory>
 bash lab/run_lab.sh <work directory> evidence
+bash lab/run_shares.sh <work directory> evidence
 ```
 
 ## Limits
