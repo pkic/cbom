@@ -449,7 +449,7 @@ or build that it describes, and a product that embeds the component has its own 
 From: the chair's question on evaluating interfaces that offer quantum-safe and classical options, 20 December
 2026. Settled: the readiness-gap method places each interface and purpose in one class, and the policy names the
 target for each purpose (Publication 2, 10.4). Decision 0028 deferred `classicalFallback` until the examples
-record the fact. Left: three cases that the method does not cover.
+record the fact. Left: four cases that the method does not cover.
 1. An interface that permits both the target and a classical value, and whose observed sessions all met the
    target, is classed `target-met`. A policy that requires exclusive use should fail it.
 2. A policy cannot say that a requirement changes on a date, for example from "prefer" to "exclusively use". An
@@ -458,11 +458,39 @@ record the fact. Left: three cases that the method does not cover.
 3. Where the protocol does not authenticate the negotiation, an active attacker can force a classical value
    today. Such an interface needs enforcement earlier than one that uses TLS 1.3 or IKEv2, where the handshake
    transcript is authenticated.
+4. No attribute states which of the permitted values an endpoint prefers, so a policy that asks for "prefer" has no
+   fact to check. The measurements of issue #190 show the effect. One nginx server permits X25519MLKEM768 and
+   prefers it. Another permits it and prefers X25519. Both are classed `enabled-not-negotiated`. Up to version 0.6
+   the policy explains that class with "The limit is the other endpoint or a fallback path", which is wrong for the
+   second server: it chose X25519 although the client offered both groups, and its operator can change that.
 Proposed. Add `classicalFallback` (`can-refuse`, `cannot-refuse`, `unknown`) to pqc-migration at MAY. This meets
 the revival trigger in decision 0028, because a policy method now needs the fact. Give each purpose in the policy
 format a `requirement` (`permit`, `prefer`, `enforce`, `exclusive`) with an `effectiveFrom` date. Add two
 readiness-gap classes: `permitted-not-enforced`, and `not-enforceable` for an interface whose `classicalFallback`
 is `cannot-refuse`. Do not add a separate result vocabulary.
+For case 4, proposed on 28 December 2026:
+1. Add `keyExchangePreferred` to Deployment Disclosure at MAY. It names the permitted group that the endpoint
+   chooses first when the peer offers every permitted group and, in TLS 1.3, sends a key share for each. It takes
+   more than one value where the endpoint treats groups as equal, and the literal `peer-decides` where the order of
+   the peer decides, as the order of the client does in SSH (RFC 4253, 7.1).
+2. Add the readiness-gap class `permitted-not-preferred`, for an interface that permits the target and prefers
+   another value. The operator acts, by configuration. An interface that does not state its preference keeps the
+   class it has today.
+3. Correct the explanation of `enabled-not-negotiated`, so that it no longer says that the limit is always the other
+   endpoint or a fallback path. This does not wait for the attribute (policy 0.7, #208).
+The order of the values in `keyExchange` should not carry this meaning. The existing records were not written with
+an order in mind, and a list cannot show that two groups are equal. The attribute does not replace R2-55: a
+preference is read from the configuration, and only an observation that states what the peer offered shows whether
+the endpoint follows it.
+The condition on key shares comes from the review of #207. A TLS 1.3 client lists the groups that it supports and
+sends a key share for some of them. Where the client lists both groups and sends a share for X25519 only, servers
+that put the hybrid group first behave differently. nginx with `X25519MLKEM768:X25519` takes X25519. nginx with
+`X25519MLKEM768/X25519`, Go 1.27.5 and rustls 0.23.49 ask for a hybrid share with a HelloRetryRequest. An observed
+X25519 is therefore no proof of a preference. An observation has to state the groups that the client listed, the
+key shares of the first ClientHello in their order, and any HelloRetryRequest. Left open: whether a record also
+states that an endpoint asks for a retry to reach its preferred group.
+Test the attribute on the three nginx configurations of issue #190 before it enters a
+publication. Do not add the same for signatures or ciphers until an example needs it.
 
 **R2-49 — Resolved profiles for tools, and a closed top level in the rules-file schema.**
 From: an external suggestion on a formal schema and "compiled" output for the rules files, 20 December 2026.
@@ -543,9 +571,10 @@ X25519. In Publication 2, 10.4, those two cases lead to different action.
 Proposed. Allow an observed interface to state the groups the endpoint accepted, for example as
 `keyExchangeSupported` with its own observation method value. A group that was not offered, or whose handshake
 failed or timed out, is `unknown`, not absent. Where no configured record is supplied, 10.4 could then use the
-value as evidence of what the deployment permits. Decide this together with R2-46, which asks whether a CBOM
-records the collection method, and with CycloneDX/specification#1297, which proposes a field for the groups a
-ClientHello offered.
+value as evidence of what the deployment permits. Decide this together with R2-48,
+whose case 4 is about the preference of the endpoint, with R2-46, which asks whether a CBOM records the
+collection method, and with CycloneDX/specification#1297, which proposes a field for the groups a ClientHello
+offered.
 
 **R2-56 — Purposes that do not arise, or need no migration, in the readiness-gap policy.**
 From: the PostgreSQL 18.7 lab example, 24 December 2026. Settled: the policy places each interface and purpose in one
