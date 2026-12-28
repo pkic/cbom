@@ -1,0 +1,41 @@
+{
+  "id": "T1",
+  "synthetic": true,
+  "issued": "2026-12-28T08:40:00Z",
+  "scope": "ML-KEM-768 functional checks on each named executable only",
+  "build": "B1",
+  "buildProvenanceSHA256": "aae67330741203f0bc2e9bbd2f45e549d84163148941055432d0f525bcb997eb",
+  "runs": [
+    {
+      "id": "T1-C1",
+      "executable": {
+        "id": "C1",
+        "sha256": "f9e3a267860a680acf9fd93aebd9d7fec39158e9265e62f7676eaa6021f3cf65"
+      },
+      "checks": {
+        "key generation": "pass",
+        "encapsulation": "pass",
+        "decapsulation": "pass",
+        "key checks": "pass"
+      }
+    },
+    {
+      "id": "T1-S1",
+      "executable": {
+        "id": "S1",
+        "sha256": "315df935bfd3ba427326f0f43ed57d91c4dce9896f22a446c91247b65d9c410f"
+      },
+      "checks": {
+        "key generation": "pass",
+        "encapsulation": "pass",
+        "decapsulation": "pass",
+        "key checks": "pass"
+      }
+    }
+  ],
+  "excluded": [
+    "service rebuild",
+    "protocol negotiation",
+    "source-only findings"
+  ]
+}
