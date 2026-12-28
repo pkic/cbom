@@ -931,6 +931,13 @@ refuses("answers that repeat a key in one object", fpath, T("a-dup.json"), "appe
 for version in ("1.5", "2.9"):
     refuses("a CycloneDX %s document" % version, edit(SCAN, lambda s: s.__setitem__("specVersion", version)), ANSWERS,
             "1.6, 1.7 or 2.0 is required")
+with open(os.path.join(M, "examples", "cbom-keycloak-product.cdx.json"), encoding="utf-8") as fh:
+    renamed = fh.read().replace('"bom-ref"', '"refId"')
+with open(T("refid-scan.json"), "w", encoding="utf-8") as fh:
+    fh.write(renamed)
+# The words are the converter's own, not jsonschema's, so the refusal does not depend on that package.
+refuses("a 2.0 document of the newer draft, with refId in place of bom-ref (#195),", T("refid-scan.json"), ANSWERS,
+        "the draft read here is that of 23 October 2026")
 rc, _, err, _ = convert(SCAN, ANSWERS, os.path.join("no-such-dir", "out.json"))
 check("an output that cannot be written: exit 2", lambda: (rc == 2 and "cannot write output" in err, err[-200:]))
 
