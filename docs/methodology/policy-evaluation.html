@@ -93,7 +93,7 @@ nav: policyeval
     <thead><tr><th>Artefact</th><th>File (in <code>docs/methodology/</code>)</th><th>What it is</th></tr></thead>
     <tbody>
       <tr><td>Policy format</td><td><code>policy.schema.json</code></td><td>The structure of a policy: identifier, version, status, source, method, its status and interpretation, a classification of algorithm names or a shared classification set pinned by digest, and either a dated schedule or a set of targets per purpose.</td></tr>
-      <tr><td>Readiness-gap policy</td><td><code>policies/policy-readiness-gap.policy.json</code></td><td>Example policy <code>pkic.example.policy.readiness-gap</code>, version 0.6, method <code>readiness-gap</code>.</td></tr>
+      <tr><td>Readiness-gap policy</td><td><code>policies/policy-readiness-gap.policy.json</code></td><td>Example policy <code>pkic.example.policy.readiness-gap</code>, version 0.7, method <code>readiness-gap</code>.</td></tr>
       <tr><td>Algorithm-transition policy</td><td><code>policies/policy-algorithm-transition.policy.json</code></td><td>Example policy <code>pkic.example.policy.algorithm-transition</code>, version 0.7, method <code>algorithm-transition</code>.</td></tr>
       <tr><td>Edge-posture policy</td><td><code>policies/policy-edge-posture.policy.json</code></td><td>Example policy <code>pkic.example.policy.edge-posture</code>, version 0.6, method <code>edge-posture</code>.</td></tr>
       <tr><td>Classification format</td><td><code>classification.schema.json</code></td><td>The structure of a shared classification set: the family, security strength and quantum vulnerability of each algorithm name. Facts only; no judgement.</td></tr>
@@ -132,7 +132,7 @@ nav: policyeval
     <thead><tr><th>Class</th><th>Meaning</th><th>Who acts</th></tr></thead>
     <tbody>
       <tr><td><code>target-met</code></td><td>Every value observed (or, without an observation, every value configured) meets the target.</td><td>Nobody.</td></tr>
-      <tr><td><code>enabled-not-negotiated</code></td><td>The deployment permits a target value, and at least one session still negotiated a classical value.</td><td>The other endpoint or a fallback path is the limit.</td></tr>
+      <tr><td><code>enabled-not-negotiated</code></td><td>The deployment permits a target value, and at least one session still negotiated a classical value.</td><td>The other endpoint, whoever controls the fallback path, or the operator, if this endpoint prefers a classical value. The class does not say which.</td></tr>
       <tr><td><code>capable-not-enabled</code></td><td>The product can do it, and the deployment does not permit it.</td><td>The operator, by configuration.</td></tr>
       <tr><td><code>capable</code></td><td>The product can do it. No deployment record was supplied.</td><td>Not evidenced: without a deployment record, nobody knows whether it is enabled.</td></tr>
       <tr><td><code>not-capable</code></td><td>The product cannot do it. The product record says what blocks it.</td><td>The supplier, or the operator by upgrading or replacing the product.</td></tr>
