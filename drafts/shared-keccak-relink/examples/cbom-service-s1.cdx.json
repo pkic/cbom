@@ -2,7 +2,7 @@
   "specFormat": "CycloneDX",
   "specVersion": "2.0",
   "$comment": "Synthetic draft. Partial inventory for a linked-object example.",
-  "serialNumber": "urn:uuid:2455834f-49cc-49de-893b-78695f900a4a",
+  "serialNumber": "urn:uuid:bd5e3bb6-afe3-4ce9-ae34-fdf2ee52c3db",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-28T09:00:00Z",
@@ -76,7 +76,29 @@
           }
         },
         {
-          "ref": "urn:cdx:40c970de-f74c-4b89-9ca2-7809de863682/1#keccak.o"
+          "type": "file",
+          "bom-ref": "keccak.o",
+          "name": "keccak.o",
+          "version": "K1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "00a88db11c01d8c17873d5d1274ab909eb04d5c19bd4cb2db019f7c8bbd007af"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "bom",
+              "url": "urn:cdx:d71d3bce-8f6e-4656-af67-ffc607c82318/1#keccak.o",
+              "comment": "examples/cbom-keccak-d1.cdx.json",
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "e274a35d330325abe9849ffca0035294f04ed720617b873041d5e233b0202cf1"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "service",
@@ -105,18 +127,21 @@
       "ref": "service",
       "provides": [
         "algorithm"
+      ],
+      "dependsOn": [
+        "keccak.o"
       ]
     }
   ],
   "externalReferences": [
     {
       "type": "bom",
-      "url": "urn:cdx:40c970de-f74c-4b89-9ca2-7809de863682/1",
+      "url": "urn:cdx:d71d3bce-8f6e-4656-af67-ffc607c82318/1",
       "comment": "examples/cbom-keccak-d1.cdx.json",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e61acac83abafc0a848aaf84b796afaa884170ee588f4e8bc9084770924ce067"
+          "content": "e274a35d330325abe9849ffca0035294f04ed720617b873041d5e233b0202cf1"
         }
       ],
       "properties": [
@@ -133,7 +158,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "723d7d47b8d832614886ef027c292623408c8f550f94faab02bfde6c605772dd"
+          "content": "aae67330741203f0bc2e9bbd2f45e549d84163148941055432d0f525bcb997eb"
         }
       ],
       "properties": [
@@ -150,7 +175,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "78cb0b458241f5075bf9bfda2c6032a76860bbfdd9d8c3065f533bb899bd0a87"
+          "content": "6f25725b0d6783f7dca439b192c888d1519fb848bf08d5757be0337543314e2e"
         }
       ]
     }

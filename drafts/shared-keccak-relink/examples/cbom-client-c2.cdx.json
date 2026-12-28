@@ -2,8 +2,8 @@
   "specFormat": "CycloneDX",
   "specVersion": "2.0",
   "$comment": "Synthetic draft. Partial inventory for a linked-object example.",
-  "serialNumber": "urn:uuid:cbffb685-0821-4e4d-82bb-a2a4387ef999",
-  "version": 2,
+  "serialNumber": "urn:uuid:f68fe6ab-51cf-4661-8fd7-e525ea0b652e",
+  "version": 1,
   "metadata": {
     "timestamp": "2026-12-28T11:00:00Z",
     "lifecycles": [
@@ -76,7 +76,29 @@
           }
         },
         {
-          "ref": "urn:cdx:40c970de-f74c-4b89-9ca2-7809de863682/2#keccak.o"
+          "type": "file",
+          "bom-ref": "keccak.o",
+          "name": "keccak.o",
+          "version": "K2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1630f0ebbe10b035825fc34951b3a2baec981bd17611182eabf486952516de59"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "bom",
+              "url": "urn:cdx:11cecaee-1bbb-48fe-8e0e-79787fe9a178/1#keccak.o",
+              "comment": "examples/cbom-keccak-d2.cdx.json",
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "2a0a2df4803da262b6f425adfeffeab52d61461b704c478787c59c527fef4170"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "service",
@@ -105,18 +127,21 @@
       "ref": "client",
       "provides": [
         "algorithm"
+      ],
+      "dependsOn": [
+        "keccak.o"
       ]
     }
   ],
   "externalReferences": [
     {
       "type": "bom",
-      "url": "urn:cdx:40c970de-f74c-4b89-9ca2-7809de863682/2",
+      "url": "urn:cdx:11cecaee-1bbb-48fe-8e0e-79787fe9a178/1",
       "comment": "examples/cbom-keccak-d2.cdx.json",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bed927ddb073261d4371f93f0b154a1a0f3b3c15d27fd5530e0fb2cffd6ee0bd"
+          "content": "2a0a2df4803da262b6f425adfeffeab52d61461b704c478787c59c527fef4170"
         }
       ],
       "properties": [

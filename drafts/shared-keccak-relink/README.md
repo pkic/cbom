@@ -35,17 +35,23 @@ source, such as an unused alternative code path, also earns no result for a bina
 
 ## Proposed mapping
 
-| Document series | First revision | Second revision |
+| Artefact | K1 build | K2 build |
 |---|---|---|
 | Shared object | [D1](examples/cbom-keccak-d1.cdx.json) | [D2](examples/cbom-keccak-d2.cdx.json) |
 | Client product | [C1](examples/cbom-client-c1.cdx.json) | [C2](examples/cbom-client-c2.cdx.json) |
 | Service executable, also a product | [S1](examples/cbom-service-s1.cdx.json) | [S2](examples/cbom-service-s2.cdx.json) |
 
+Each of the six compiled artefacts keeps its own immutable CBOM serial number at
+version 1. C1 and S1 still describe the original builds after C2 and S2 appear.
+
+Each executable declares `dependsOn: ["keccak.o"]` using a local `bom-ref`.
+The local file component carries the object hash. Its `externalReferences` entry
+selects `#keccak.o` in D1 or D2 by BOM-Link and pins that CBOM's SHA-256.
+The document-level citation pins the same CBOM without the fragment.
+
 **Question for the working group.** Should a product be able to use `cited-document`
 to pin the CBOM of a library linked into it? Release 1 defines that rule for deployment,
 service and system records. Its use on a product here is a proposed extension.
-A component BOM-Link selects `#keccak.o`. A document-level `bom` reference pins the
-whole dependency record by SHA-256. The subject hash identifies the object itself.
 
 The `attestation` mapping for `build-provenance` is illustrative. The functional
 `test-report` does not claim the prospective `protocol-testing` context. The evidence

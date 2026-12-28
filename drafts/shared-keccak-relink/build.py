@@ -7,9 +7,12 @@ import sys
 ROOT = Path(__file__).resolve().parent
 DAY = "2026-12-28"
 SERIAL = {
-    "D": "40c970de-f74c-4b89-9ca2-7809de863682",
-    "C": "cbffb685-0821-4e4d-82bb-a2a4387ef999",
-    "S": "2455834f-49cc-49de-893b-78695f900a4a",
+    "D1": "d71d3bce-8f6e-4656-af67-ffc607c82318",
+    "D2": "11cecaee-1bbb-48fe-8e0e-79787fe9a178",
+    "C1": "74c61425-7bb0-45a7-8c08-04d248f7f3de",
+    "C2": "f68fe6ab-51cf-4661-8fd7-e525ea0b652e",
+    "S1": "bd5e3bb6-afe3-4ce9-ae34-fdf2ee52c3db",
+    "S2": "ae551d87-0687-4f05-beb7-24764e35e472",
 }
 NAMES = {"D": "keccak.o", "C": "client", "S": "service"}
 CHECKS = ["key generation", "encapsulation", "decapsulation", "key checks"]
@@ -27,7 +30,7 @@ def save(name, data):
 
 
 def link(record):
-    return f"urn:cdx:{SERIAL[record[0]]}/{record[1]}"
+    return f"urn:cdx:{SERIAL[record]}/1"
 
 
 def path(record):
@@ -59,10 +62,10 @@ def reference(kind, target, url, context=None):
 
 
 def record(key, time):
-    role, revision = key
+    role, generation = key
     obj = role == "D"
     name = NAMES[role]
-    label = "K" + revision if obj else key
+    label = "K" + generation if obj else key
     subject = {
         "type": "file" if obj else "application", "bom-ref": name,
         "name": name, "version": label,
@@ -83,14 +86,20 @@ def record(key, time):
     bom = {
         "specFormat": "CycloneDX", "specVersion": "2.0",
         "$comment": "Synthetic draft. Partial inventory for a linked-object example.",
-        "serialNumber": "urn:uuid:" + SERIAL[role], "version": int(revision),
+        "serialNumber": "urn:uuid:" + SERIAL[key], "version": 1,
         "metadata": {"timestamp": DAY + "T" + time + ":00Z", "lifecycles": [{"phase": "build"}]},
         "inventories": [{"bom-ref": "inventory", "subject": subject, "components": components}],
         "dependencies": [{"ref": name, "provides": ["algorithm"]}],
     }
     if not obj:
-        dep = "D" + revision
-        components.append({"ref": link(dep) + "#keccak.o"})
+        dep = "D" + generation
+        obj_file = json.loads(FILES[path(dep)])["inventories"][0]["subject"]
+        # The edge uses a local ID. The BOM-Link identifies the object in its own CBOM.
+        local = {k: obj_file[k] for k in ("type", "bom-ref", "name", "version", "hashes")}
+        target = link(dep) + "#" + obj_file["bom-ref"]
+        local["externalReferences"] = [reference("bom", path(dep), target)]
+        components.append(local)
+        bom["dependencies"][0]["dependsOn"] = [local["bom-ref"]]
         # This synthetic interface provides a scope control. T1 does not test TLS.
         components.append({
             "type": "service", "bom-ref": "tls", "name": "Example TLS interface",
@@ -98,7 +107,7 @@ def record(key, time):
                            prop("protocol", "TLS"), prop("protocolVersion", "1.3")],
         })
         refs = [reference("bom", path(dep), link(dep), "cited-document")]
-        if revision == "1":
+        if generation == "1":
             url = "https://example.org/shared-keccak-relink/"
             refs += [reference("attestation", PROVENANCE, url + PROVENANCE, "build-provenance"),
                      reference("test-report", REPORT, url + REPORT)]
