@@ -20,6 +20,7 @@ title: Overview
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="{{ '/methodology/introduction.html' | relative_url }}">Read the methodology</a>
+      <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}">See real examples</a>
       <a class="btn btn-ghost" href="{{ '/checker/' | relative_url }}">Check your CBOM</a>
       <a class="btn btn-ghost" href="#publications">Download the publications</a>
       <a class="btn btn-ghost" href="{{ site.wg.charter }}">Read the charter</a>
@@ -61,6 +62,18 @@ title: Overview
          and the use cases, profile families and related work, with the supporting tools.</p>
       <span class="card-cta">Download (Word) &#8595;</span>
     </a>
+  </div>
+</section>
+
+<section class="band" id="real-examples">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Real examples</h2>
+      <p>CBOMs of real open-source software that we built, ran and measured. Copy one to start your own.</p>
+    </div>
+    <div class="card-grid">
+      {% include example-cards.html %}
+    </div>
   </div>
 </section>
 
@@ -209,6 +222,13 @@ title: Overview
       <p>The deliverable itself — profiles, the relationship model, format mappings and
          governance — with a worked Keycloak example and a conformance check you can run.</p>
       <span class="card-cta">Read the methodology &#8594;</span>
+    </a>
+    <a class="feature-card" href="{{ '/examples/' | relative_url }}">
+      <span class="card-kicker">{{ site.data.examples.examples | size }} products measured</span>
+      <h3>Real examples</h3>
+      <p>What real software can do, what a server permits and what it negotiates, with the records to
+         copy and the commands to check your own server.</p>
+      <span class="card-cta">See the examples &#8594;</span>
     </a>
     <a class="feature-card" href="{{ '/use-cases/' | relative_url }}">
       <span class="card-kicker">3 worked · 2 drafted</span>

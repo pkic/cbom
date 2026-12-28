@@ -420,6 +420,40 @@ for x in faq_qs:
 if not faq_problems:
     ok("%d FAQ questions have a known area, known readers and working site links" % len(faq_qs))
 
+# ---------------------------------------------------------- real examples ----
+
+import json
+
+real = load("examples.yml")
+with open(os.path.join(ROOT, "docs", "methodology", "gallery", "index.json"), encoding="utf-8") as fh:
+    gallery = {e["id"] for e in json.load(fh)["examples"]}
+before = len(failures)
+for e in real["examples"]:
+    label = "real example %s" % e.get("id")
+    for field in ("name", "version", "kind", "measured", "folder", "finding", "records"):
+        if not e.get(field):
+            bad(label, "has no %s:" % field)
+    page = os.path.join(ROOT, "docs", "examples", "%s.html" % e.get("id"))
+    if not os.path.isfile(page):
+        bad(label, "has no page docs/examples/%s.html" % e.get("id"))
+    else:
+        with open(page, encoding="utf-8") as fh:
+            if not re.search(r"^example:\s*%s\s*$" % re.escape(e["id"]), fh.read(), re.M):
+                bad(label, "its page does not set 'example: %s'" % e["id"])
+    for r in e.get("records") or []:
+        if r.get("stage") not in ("product", "configured", "observed", "sbom"):
+            bad(label, "%s has an unknown stage %r" % (r.get("file"), r.get("stage")))
+        if not os.path.isfile(os.path.join(ROOT, e["folder"], "examples", r["file"])):
+            bad(label, "record %s does not exist" % r["file"])
+        gid = "%s--examples--%s" % (e["folder"].replace("/", "--"), r["file"].replace(".cdx.json", ""))
+        if r.get("stage") != "sbom" and gid not in gallery:
+            bad(label, "record %s is not in the examples gallery" % r["file"])
+    listed = {r["file"] for r in e.get("records") or []}
+    for f in sorted(set(os.listdir(os.path.join(ROOT, e["folder"], "examples"))) - listed):
+        bad(label, "%s is in the folder but not listed" % f)
+if len(failures) == before:
+    ok("%d real examples have a page, and every record they list exists" % len(real["examples"]))
+
 # ----------------------------------------------------------------- report ----
 
 if notes:
