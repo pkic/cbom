@@ -3,7 +3,7 @@
 Working draft, 28 December 2026. Use this kit to describe a real product in CBOMs and measure how it behaves. You fill
 in one file, `facts.yml`, and one command writes the records and checks them. You do not need to write any Python.
 
-The [nginx](../nginx-lifecycle) and [PostgreSQL](../postgres-lifecycle) examples are made with this kit. You can read
+The [OpenSSH](../openssh-lifecycle), [nginx](../nginx-lifecycle) and [PostgreSQL](../postgres-lifecycle) examples are made with this kit. You can read
 the results on the [Real examples](https://pkic.github.io/cbom/examples/) page.
 
 ## Choose how far to go
@@ -96,6 +96,7 @@ open an issue. The kit does not cover that case yet.
 | `${lab.acceptedGroups \| groups}` | The groups that the server permits, with the names that CBOMs use |
 | `${lab.acceptedCipherSuites \| ciphers}` | The ciphers that the server permits. TLS 1.2 suites without AES-GCM or ChaCha20-Poly1305 keep their full name |
 | `${lab \| seen-groups}`, `seen-versions`, `seen-ciphers` | What the measured connections negotiated |
+| `${lab.connections \| each cipher}` | The values of one field in a list, in order and without repeats. Use it for evidence of another protocol, as `drafts/openssh-lifecycle` does |
 
 To compare two settings of one server, add a second entry under `configurations` and measure again with that name.
 `drafts/nginx-lifecycle/facts.yml` compares three.
@@ -103,6 +104,7 @@ To compare two settings of one server, add a second entry under `configurations`
 ## Limits
 
 - `measure_tls.py` measures TLS only. For another protocol, write your own evidence file and refer to it in the same way.
+  The [OpenSSH example](../openssh-lifecycle) shows how.
 - It shows what the server does with test clients. It does not show what real clients negotiate.
 - It reads what the client reports. The nginx and PostgreSQL labs also captured the traffic, which is stronger evidence.
   Their scripts are in the `lab/` folder of each example.

@@ -15,6 +15,25 @@
 # stage     product, configured, observed or sbom
 
 examples:
+  - id: openssh
+    name: OpenSSH
+    version: "10.7p1"
+    kind: Remote login
+    measured: 2026-12-28
+    folder: drafts/openssh-lifecycle
+    finding: "Post-quantum key exchange and server authentication are on by default. The client decides, and old host keys stay classical."
+    records:
+      - { file: cbom-openssh-10.7p1-product.cdx.json, stage: product, what: "What the OpenSSH server can do: four interfaces" }
+      - { file: cbom-openssh-lab-default-configured.cdx.json, stage: configured, what: "What the server permits: default settings, new host keys" }
+      - { file: cbom-openssh-lab-default-observed.cdx.json, stage: observed, what: "What was negotiated: default settings, new host keys" }
+      - { file: cbom-openssh-lab-classical-first-configured.cdx.json, stage: configured, what: "What the server permits: X25519 listed first" }
+      - { file: cbom-openssh-lab-classical-first-observed.cdx.json, stage: observed, what: "What was negotiated: X25519 listed first" }
+      - { file: cbom-openssh-lab-classical-only-configured.cdx.json, stage: configured, what: "What the server permits: classical key exchange methods only" }
+      - { file: cbom-openssh-lab-classical-only-observed.cdx.json, stage: observed, what: "What was negotiated: classical key exchange methods only" }
+      - { file: cbom-openssh-lab-old-host-keys-configured.cdx.json, stage: configured, what: "What the server permits: old host keys only" }
+      - { file: cbom-openssh-lab-old-host-keys-observed.cdx.json, stage: observed, what: "What was negotiated: old host keys only" }
+      - { file: openssh-10.7p1-sbom.cdx.json, stage: sbom, what: "The SBOM that the product record cites" }
+
   - id: nginx
     name: nginx
     version: "1.30.6"
@@ -49,7 +68,6 @@ examples:
 
 # Products we would like to see, each because it teaches something the others do not.
 wanted:
-  - { name: OpenSSH, why: "In SSH, the order of the client's list decides which key exchange is used." }
   - { name: strongSwan, why: "A VPN. Each end can start the connection, so neither is only a server." }
   - { name: OpenBao, why: "Key management: keys that are stored and used for others, not only TLS." }
   - { name: Apache Kafka, why: "A Java server, which normally uses Java's own TLS and not OpenSSL." }

@@ -1,0 +1,320 @@
+# OpenSSH 10.7p1 at three lifecycle stages. drafts/real-example-kit/build.py writes the records in examples/
+# from this file and from evidence/. The product facts come from the public source at tag V_10_7_P1.
+#
+#   python3 drafts/real-example-kit/build.py drafts/openssh-lifecycle
+
+written: "2026-12-28T17:30:00Z"
+
+lists:
+  # ssh -Q kex. The first eight are the server's default list, in its order.
+  kex: &kex
+    [mlkem768x25519-sha256, sntrup761x25519-sha512, sntrup761x25519-sha512@openssh.com, ecdh-sha2-nistp384,
+     ecdh-sha2-nistp521, curve25519-sha256, curve25519-sha256@libssh.org, ecdh-sha2-nistp256,
+     mlkem768nistp256-sha256, diffie-hellman-group14-sha256, diffie-hellman-group16-sha512,
+     diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha1,
+     diffie-hellman-group-exchange-sha1, diffie-hellman-group1-sha1]
+  # The plain key types of KEX_DEFAULT_PK_ALG in myproposal.h, in its order. Most also exist as a certificate.
+  signatures: &signatures
+    [ssh-mldsa44-ed25519, ssh-mldsa87-p384, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, ssh-ed25519,
+     ecdsa-sha2-nistp256, sk-ecdsa-sha2-nistp384@openssh.com, webauthn-sk-ecdsa-sha2-nistp384@openssh.com,
+     sk-ssh-ed25519@openssh.com, sk-ecdsa-sha2-nistp256@openssh.com, webauthn-sk-ecdsa-sha2-nistp256@openssh.com,
+     rsa-sha2-512, rsa-sha2-256]
+
+product:
+  id: openssh
+  name: OpenSSH (portable)
+  version: "10.7p1"
+  purl: &product pkg:github/openssh/openssh-portable@V_10_7_P1
+  licence: BSD-2-Clause
+  description: >-
+    The OpenSSH server, sshd, built from the portable source release with OpenSSL 3.5.9. The build has no PAM,
+    Kerberos or GSSAPI support. The client programs are not described. Described by the working group from the
+    public source, not by the OpenSSH developers.
+  supplier:
+    name: OpenSSH project
+    url: https://www.openssh.com
+  subject:
+    coverage: all-external
+    productCertificationScheme: none
+    absent:management-interface: configured-out-of-band
+    absent:vulnerability-statements: not-published
+    absent:support-lifecycle: not-published
+    absent:roadmap: not-published
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. OpenSSH 10.7p1, server only, built with OpenSSL 3.5.9. Real
+    values from the public source at tag V_10_7_P1, partly confirmed on a lab server. Not reviewed by the OpenSSH
+    developers. Post-quantum hybrid methods come first in the default lists for key exchange and for signatures.
+
+library:
+  id: openssl
+  name: OpenSSL
+  version: "3.5.9"
+  purl: &library pkg:generic/openssl@3.5.9
+  provides: []
+
+interface-defaults:      # the same for every interface of this product
+  executionEnvironment: software
+  moduleValidationScheme: none
+  certificationImpact: not-applicable
+
+interfaces:
+
+  svc-ssh:
+    name: SSH transport layer (sshd, port 22), with the authentication of the server
+    type: service
+    protocol: SSH
+    protocolVersion: "2.0"
+    endpointRole:client: endpoint:ssh-client
+    endpointRole:server: endpoint:sshd
+    keyExchange: peer-defined
+    encryption: peer-defined
+    authentication: deployment-defined
+    implementingLibrary: *product
+    protocolVersionsSupported: "2.0"
+    keyExchangeSupported: *kex
+    authenticationSupported: *signatures
+    algorithmSelection: >-
+      KexAlgorithms, Ciphers, MACs and HostKeyAlgorithms in sshd_config, and the host key files that exist.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        The client decides. For each kind of algorithm, SSH uses the first entry of the client's list that the
+        server also has (RFC 4253, 7.1). The order in sshd_config has no effect.
+      - >-
+        A server can only permit or refuse a method. To refuse classical key exchange, remove the classical methods
+        from KexAlgorithms. A client without a hybrid method then cannot connect.
+      - >-
+        The server signs with ML-DSA only if it has an ML-DSA host key. 'ssh-keygen -A' makes the types that are
+        missing, ssh-mldsa44-ed25519 and ssh-mldsa87-p384 included. A server that keeps only its older host keys
+        stays classical.
+      - >-
+        The client of this release tries first the host key types that it already knows for a server. A user who
+        trusts the Ed25519 key of a server therefore verifies that key, also when the server has an ML-DSA key.
+      - >-
+        Finite-field Diffie-Hellman is not in the default list of the server. The list of supported methods
+        includes it because an operator can add it.
+      - >-
+        The implementations of ML-KEM and ML-DSA (libcrux), sntrup761, X25519 and Ed25519 are part of the OpenSSH
+        source. OpenSSL supplies AES, ChaCha20, SHA-2, RSA and the NIST curves.
+    keysStoredIn: sto-hostkeys
+    trustServiceDependencies: random-bit-generator
+    terminatedBy: workload
+    capable: tls         # the same five purposes arise in SSH
+    defaultState: enabled
+    uses: [sto-hostkeys]
+    guidance:
+      url: https://man.openbsd.org/sshd_config
+      comment: HostKey, HostKeyAlgorithms, KexAlgorithms, Ciphers and MACs.
+
+  svc-userkey:
+    name: Public key login of users
+    type: service
+    protocol: SSH user authentication (RFC 4252)
+    protocolVersion: "2.0"
+    endpointRole:client: endpoint:ssh-client
+    endpointRole:server: endpoint:sshd
+    keyExchange: none
+    encryption: none
+    authentication: peer-defined
+    implementingLibrary: *product
+    protocolVersionsSupported: "2.0"
+    keyExchangeSupported: none
+    authenticationSupported: *signatures
+    algorithmSelection: >-
+      The type of the user's key, PubkeyAcceptedAlgorithms, and the files named by AuthorizedKeysFile and
+      TrustedUserCAKeys.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - Carried over svc-ssh, which encrypts it.
+      - >-
+        ssh-keygen without -t makes an ECDSA P-384 key in this release. A user has to ask for a post-quantum key
+        with -t mldsa44-ed25519 or -t mldsa87-p384.
+    keysStoredIn: out-of-band
+    trustServiceDependencies: none
+    terminatedBy: workload
+    capable: [entity-authentication, data-integrity]
+    defaultState: enabled
+    guidance:
+      url: https://man.openbsd.org/ssh-keygen
+      comment: How a user makes a key, and the key types.
+
+  svc-password:
+    name: Password login of users
+    type: service
+    protocol: SSH user authentication (RFC 4252)
+    protocolVersion: "2.0"
+    endpointRole:client: endpoint:ssh-client
+    endpointRole:server: endpoint:sshd
+    keyExchange: none
+    encryption: none
+    authentication: deployment-defined
+    implementingLibrary: *product
+    protocolVersionsSupported: "2.0"
+    keyExchangeSupported: none
+    authenticationSupported: password, crypt() of the C library
+    algorithmSelection: The format of the password entry in the system's user database.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - The client sends the password itself. svc-ssh protects it on the network.
+      - PasswordAuthentication is on by default.
+    keysStoredIn: out-of-band
+    trustServiceDependencies: none
+    terminatedBy: workload
+    capable: entity-authentication
+    defaultState: enabled
+    guidance:
+      url: https://man.openbsd.org/sshd_config
+      comment: PasswordAuthentication and PermitRootLogin.
+
+  sto-hostkeys:
+    name: Host private keys (/etc/ssh/ssh_host_*_key)
+    type: storage
+    encryption: none
+    keyWrapping: none
+    keyWrappingSupported: none
+    implementingLibrary: *product
+    algorithmSelection: >-
+      Not applicable: 'ssh-keygen -A' writes host keys without a passphrase, because sshd starts without a user.
+    integrationConstraints:
+      - sshd refuses a host key file that other users can read.
+      - With HostKeyAgent, an ssh-agent holds the keys instead of these files.
+    enablementMethod: not-available
+    transitionMode: unknown
+    keysStoredIn: product-managed
+    trustServiceDependencies: random-bit-generator
+    capable: none
+    defaultState: enabled
+
+references:
+  - type: advisories
+    url: https://www.openssh.com/security.html
+    context: advisories
+    comment: OpenSSH security advisories.
+  - type: security-contact
+    url: https://www.openssh.com/report.html
+    context: security-contact
+    comment: How to report a security problem to the OpenSSH developers.
+
+# ---------------------------------------------------------------------- the lab server
+# ${...} takes a value from the configuration or from its evidence file.
+deployment:
+  id: openssh-lab
+  name: OpenSSH lab server of the working group
+  description: >-
+    OpenSSH 10.7p1 with OpenSSL 3.5.9, built and run by the scripts in lab/. Configuration: ${title}. It holds
+    no real data.
+  tag: tag:pkic.org,2026:cbom-lab/openssh
+
+evidence:
+  lab: ${name}           # evidence/<configuration>.json, from lab/run_lab.sh
+
+configurations:
+  default:
+    title: no KexAlgorithms line, and every host key that 'ssh-keygen -A' makes
+    effect: The server permits the hybrid methods, and has two ML-DSA host keys.
+  classical-first:
+    title: KexAlgorithms lists curve25519-sha256 before the hybrid method
+    effect: >-
+      The server lists X25519 first, but this has no effect. A client that prefers the hybrid method negotiated it.
+  classical-only:
+    title: KexAlgorithms set to classical methods only
+    effect: >-
+      The server does not permit a hybrid key exchange. A client that offers only the hybrid method cannot connect.
+      The server still signs with ML-DSA.
+  old-host-keys:
+    title: no KexAlgorithms line, and only the host keys that OpenSSH 9.6 made (RSA, ECDSA P-256 and Ed25519)
+    effect: The server permits the hybrid key exchange methods, but it has no ML-DSA host key and signs classically.
+
+configured:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab server: ${title}. The lists are those that the
+    server sends to every client, read with ssh-keyscan and from a packet capture.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "The settings and the lists of the server: evidence/${name}.json."
+  subject:
+    absent:management-interface: configured-out-of-band
+  interfaces:
+    svc-ssh:
+      name: SSH on 127.0.0.1:2222
+      type: service
+      protocol: SSH
+      protocolVersion: "2.0"
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:sshd
+      keyExchange: ${lab.serverLists.keyExchange}
+      encryption: ${lab.serverLists.ciphers}
+      authentication: ${lab.serverLists.hostKeyAlgorithms}
+      implementingLibrary: *product
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-hostkeys
+      integrationConstraints:
+        - The order of the client's list decides which of these methods is used, not the order here.
+        - ${effect}
+      terminatedBy: workload
+    svc-userkey:
+      name: Public key login of users
+      type: service
+      protocol: SSH user authentication (RFC 4252)
+      protocolVersion: "2.0"
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:sshd
+      keyExchange: none
+      encryption: none
+      authentication: *signatures
+      implementingLibrary: *product
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: out-of-band
+      integrationConstraints: >-
+        The default PubkeyAcceptedAlgorithms apply (checked with sshd -T), which also permit certificates of these
+        types. The type of the user's key decides which one is used.
+      terminatedBy: workload
+    sto-hostkeys:
+      name: Host key files
+      type: storage
+      encryption: none
+      keyWrapping: none
+      implementingLibrary: *product
+      correspondsTo: product
+
+observed:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The same lab server, seen from the network: ${title}. The key
+    exchange, the ciphers and the type of the host key come from a packet capture. SSH sends its lists, the host key
+    and the signature on it in clear.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "Each connection, with what the client offered: evidence/${name}.json."
+  subject:
+    absent:management-interface: not-reached
+  interfaces:
+    svc-ssh:
+      name: SSH on 127.0.0.1:2222
+      type: service
+      protocol: SSH
+      protocolVersion: "2.0"
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:sshd
+      keyExchange: ${lab.connections | each keyExchange}
+      encryption: ${lab.connections | each cipher}
+      authentication: ${lab.connections | each hostKeyAlgorithm}
+      implementingLibrary: *product
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      observationMethod: passive-sensor
+      observedAt: ${lab.observedAt}
+      integrationConstraints:
+        - >-
+          The OpenSSH 10.7 client with its default settings negotiated ${lab.connections.0.keyExchange}, and the
+          server signed with ${lab.connections.0.hostKeyAlgorithm}.
+        - >-
+          The same client with X25519 listed before the hybrid method negotiated
+          ${lab.connections.1.keyExchange}.
+        - >-
+          Every connection came from a test client. The evidence states what each one offered.
+      terminatedBy: workload

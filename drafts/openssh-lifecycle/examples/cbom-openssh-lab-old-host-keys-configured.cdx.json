@@ -1,0 +1,419 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab server: no KexAlgorithms line, and only the host keys that OpenSSH 9.6 made (RSA, ECDSA P-256 and Ed25519). The lists are those that the server sends to every client, read with ssh-keyscan and from a packet capture.",
+  "serialNumber": "urn:uuid:4b95c889-def5-52b9-b8e6-644a2080df30",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-28T15:52:26Z",
+    "lifecycles": [
+      {
+        "phase": "operations"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "deployment:openssh-lab",
+        "name": "OpenSSH lab server of the working group",
+        "description": "OpenSSH 10.7p1 with OpenSSL 3.5.9, built and run by the scripts in lab/. Configuration: no KexAlgorithms line, and only the host keys that OpenSSH 9.6 made (RSA, ECDSA P-256 and Ed25519). It holds no real data.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "deployment"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all"
+          },
+          {
+            "name": "pkic:profile:absent:management-interface",
+            "value": "configured-out-of-band"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": {
+                  "name": "tag-uri",
+                  "description": "A tag URI (RFC 4151)."
+                },
+                "value": "tag:pkic.org,2026:cbom-lab/openssh"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-ssh",
+          "name": "SSH on 127.0.0.1:2222",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "SSH"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:lab-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:sshd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "mlkem768x25519-sha256"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "sntrup761x25519-sha512"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "sntrup761x25519-sha512@openssh.com"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "ecdh-sha2-nistp384"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "ecdh-sha2-nistp521"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "curve25519-sha256"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "curve25519-sha256@libssh.org"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "ecdh-sha2-nistp256"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "chacha20-poly1305@openssh.com"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "aes128-gcm@openssh.com"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "aes256-gcm@openssh.com"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "aes128-ctr"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "aes192-ctr"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "aes256-ctr"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ecdsa-sha2-nistp256"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ssh-ed25519"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "rsa-sha2-512"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "rsa-sha2-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:82c06b66-daea-5d89-9b2c-5635b60cd98f/1#svc-ssh"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-hostkeys"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The order of the client's list decides which of these methods is used, not the order here."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The server permits the hybrid key exchange methods, but it has no ML-DSA host key and signs classically."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-userkey",
+          "name": "Public key login of users",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "SSH user authentication (RFC 4252)"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:lab-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:sshd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ssh-mldsa44-ed25519"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ssh-mldsa87-p384"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ecdsa-sha2-nistp384"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ecdsa-sha2-nistp521"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ssh-ed25519"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ecdsa-sha2-nistp256"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "sk-ecdsa-sha2-nistp384@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "webauthn-sk-ecdsa-sha2-nistp384@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "sk-ssh-ed25519@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "sk-ecdsa-sha2-nistp256@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "webauthn-sk-ecdsa-sha2-nistp256@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "rsa-sha2-512"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "rsa-sha2-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:82c06b66-daea-5d89-9b2c-5635b60cd98f/1#svc-userkey"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The default PubkeyAcceptedAlgorithms apply (checked with sshd -T), which also permit certificates of these types. The type of the user's key decides which one is used."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-hostkeys",
+          "name": "Host key files",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:82c06b66-daea-5d89-9b2c-5635b60cd98f/1#sto-hostkeys"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "deployment:openssh-lab",
+      "dependsOn": [
+        "lib:openssl",
+        "svc-ssh",
+        "svc-userkey",
+        "sto-hostkeys"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "complete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:82c06b66-daea-5d89-9b2c-5635b60cd98f/1",
+      "comment": "The product record of the release this server runs.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a4596b90c8e8e5c9883be720f8ba0b954f96eb4b3793f5a527a016b2ffcd8736"
+        }
+      ]
+    },
+    {
+      "type": "configuration",
+      "url": "https://github.com/pkic/cbom/blob/main/drafts/openssh-lifecycle/evidence/old-host-keys.json",
+      "comment": "The settings and the lists of the server: evidence/old-host-keys.json.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "configuration-source"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1d81801feb3544a07a11cf0dd27208690f6e22e351fd0c88a09d60217679ad25"
+        }
+      ]
+    }
+  ]
+}

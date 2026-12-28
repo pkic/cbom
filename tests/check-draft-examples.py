@@ -49,6 +49,8 @@ PGL = "postgres-lifecycle/examples/cbom-postgresql-"
 PG = dr(PGL + "18.7-product.cdx.json")
 NGL = "nginx-lifecycle/examples/cbom-nginx-"
 NGX = dr(NGL + "1.30.6-product.cdx.json")
+SSHL = "openssh-lifecycle/examples/cbom-openssh-"
+SSHP = dr(SSHL + "10.7p1-product.cdx.json")
 SEPP = dr(NF + "cbom-open5gs-sepp-2.8.0-product.cdx.json")
 IED_LIB = [ex("cbom-ot-protection-ied-product.cdx.json"), ex("cbom-lib60870-2.4.1-product.cdx.json")]
 
@@ -95,6 +97,22 @@ CASES = [
     (dr(NGL + "lab-hybrid-not-preferred-configured.cdx.json"), m("deployment-disclosure"), [NGX], []),
     (dr(NGL + "lab-hybrid-not-preferred-observed.cdx.json"), m("deployment-disclosure"),
      [NGX, dr(NGL + "lab-hybrid-not-preferred-configured.cdx.json")], []),
+    # OpenSSH at three lifecycle stages, in four configurations measured on a lab server
+    (SSHP, m("pqc-migration-extended"), [], []),
+    (SSHP, m("procurement"), [], []),
+    (SSHP, m("change-core"), [], ("count", 2)),
+    (dr(SSHL + "lab-default-configured.cdx.json"), m("deployment-disclosure"), [SSHP], []),
+    (dr(SSHL + "lab-default-observed.cdx.json"), m("deployment-disclosure"),
+     [SSHP, dr(SSHL + "lab-default-configured.cdx.json")], []),
+    (dr(SSHL + "lab-classical-first-configured.cdx.json"), m("deployment-disclosure"), [SSHP], []),
+    (dr(SSHL + "lab-classical-first-observed.cdx.json"), m("deployment-disclosure"),
+     [SSHP, dr(SSHL + "lab-classical-first-configured.cdx.json")], []),
+    (dr(SSHL + "lab-classical-only-configured.cdx.json"), m("deployment-disclosure"), [SSHP], []),
+    (dr(SSHL + "lab-classical-only-observed.cdx.json"), m("deployment-disclosure"),
+     [SSHP, dr(SSHL + "lab-classical-only-configured.cdx.json")], []),
+    (dr(SSHL + "lab-old-host-keys-configured.cdx.json"), m("deployment-disclosure"), [SSHP], []),
+    (dr(SSHL + "lab-old-host-keys-observed.cdx.json"), m("deployment-disclosure"),
+     [SSHP, dr(SSHL + "lab-old-host-keys-configured.cdx.json")], []),
     # SaaS and cloud services
     (dr(SAAS + "cbom-keycloak-service-change-planning.cdx.json"), SCP, [], []),
     (dr(SAAS + "cbom-keycloak-service-key-custody.cdx.json"), SKC, [], []),
