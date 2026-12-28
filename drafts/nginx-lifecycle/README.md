@@ -1,7 +1,11 @@
-# Draft measurement: nginx 1.30.6, three ways to configure the key exchange groups
+# Draft example: nginx 1.30.6, three ways to configure the key exchange groups
 
-Working draft, 28 December 2026. This folder holds measurements and the scripts that made them. It holds
-no CBOM records yet.
+Working draft, 28 December 2026. This example describes one open-source product at three lifecycle stages:
+implemented, configured and observed. The values of the deployment records were measured on a real server that
+the working group built and ran.
+
+The working group wrote the product record from the public source at tag `release-1.30.6`. The nginx project has
+not reviewed it.
 
 nginx decides which key exchange groups it accepts from one line of configuration, `ssl_ecdh_curve`. We ran
 the same nginx build with three values of that line and connected the same clients to each. The third case was
@@ -31,26 +35,73 @@ result. The results for KX-01 and KX-03 are the same as those published in issue
 5. **nginx can log the negotiated group.** The variable `$ssl_curve` in `log_format` records it for each
    request. A failed handshake does not appear in the access log.
 6. **TLS 1.2 stays classical in all three cases.**
+7. **An ML-DSA-65 server certificate works.** It was tested with `openssl s_client`. nginx can also verify and
+   staple an OCSP answer that is signed with ML-DSA-65.
+8. **Towards an upstream server, nginx offers the hybrid group by default but does not verify the certificate.**
+   `proxy_ssl_verify` is off unless the operator switches it on. The lab server accepted a self-signed certificate.
+
+## The records
+
+| File in `examples/` | What it is |
+|---|---|
+| `cbom-nginx-1.30.6-product.cdx.json` | Product record, eight interfaces |
+| `nginx-1.30.6-sbom.cdx.json` | Companion SBOM, which the product record cites |
+| `cbom-nginx-lab-<case>-configured.cdx.json` | What each server permits, one file for each case |
+| `cbom-nginx-lab-<case>-observed.cdx.json` | What was negotiated with it, one file for each case |
+
+All eight documents are valid CycloneDX 2.0.
+
+| Record | Profile | Verdict |
+|---|---|---|
+| Product | Interface Enumeration, the baseline, PQC Migration, PQC Migration Extended, Procurement | conforms |
+| Product | Change core | does not conform: how updates reach the product and whether its two storage keys can be replaced are not stated |
+| Three configured and three observed records | Deployment Disclosure | conforms |
+
+## Findings for the methodology
+
+1. **A record has no place for the server's preference.** `keyExchange` lists the groups that a server permits. The
+   methodology does not say that their order has a meaning, and no attribute states which group the server prefers.
+   These records state it in `integrationConstraints`, which a policy cannot read.
+2. **The example readiness-gap policy therefore gives two different servers the same result.** For key establishment
+   it reports:
+
+   | Case | Result |
+   |---|---|
+   | `default` | `enabled-not-negotiated` |
+   | `hybrid-off` | `capable-not-enabled` |
+   | `hybrid-not-preferred` | `enabled-not-negotiated` |
+
+   The policy explains `enabled-not-negotiated` with "The limit is the other endpoint or a fallback path". That is right
+   for the default server, where only the limited test clients used a classical group. It is wrong for the third
+   server, which chose X25519 itself although the client offered both groups. The operator of that server can act.
+3. **The finding of R2-56 appears again.** The policy reports `not-capable` for the private key at rest, where neither
+   purpose applies.
 
 ## How it was measured
 
-The group was read in three independent ways for every connection: from a packet capture, from the client's own
-report, and from nginx's access log. All 48 connections agree. The evidence files list what each client
+For the 48 connections of `run_lab.sh`, the group was read in three independent ways: from a packet capture, from the client's own
+report, and from nginx's access log. The three agree for every connection. The evidence files list what each client
 offered beside what was negotiated.
 
 | File | What it is |
 |---|---|
-| `evidence/*.json` | One file for each case, with 16 connections each |
+| `evidence/<case>.json` | The connections, 16 for each case |
+| `evidence/probe-<case>.json` | The signature of the server, and the groups and cipher suites it accepts, tested one at a time |
+| `evidence/mldsa.json`, `ocsp.json`, `upstream.json` | Three further experiments |
+| `build.py` | Writes every record. It reads the deployment values from `evidence/` |
 | `lab/build_software.sh` | Builds OpenSSL 3.5.9 and nginx 1.30.6 from the release archives and checks their SHA-256 |
 | `lab/run_lab.sh` | Runs the three servers and the clients, and captures the traffic |
+| `lab/run_probes.sh` | Makes the probes and the three experiments |
 | `lab/goclient.go` | The second client, built with Go 1.27.5 |
 | `lab/parse_capture.py`, `lab/evidence.py` | Turn the capture into the evidence files |
 
-To repeat it on a Linux machine, run the second script as root, because it captures packets:
+To repeat it on a Linux machine, run the second and third scripts as root, because they capture packets:
 
 ```
 bash lab/build_software.sh <work directory>
 bash lab/run_lab.sh <work directory> evidence
+bash lab/run_probes.sh <work directory> evidence
+python3 build.py
 ```
 
 ## Limits
@@ -61,3 +112,8 @@ bash lab/run_lab.sh <work directory> evidence
   client offers for P1 and P2. The scripts and the capture parser are our own.
 - nginx and OpenSSL were built from source. A distribution package can use other versions or defaults.
 - No browser was tested.
+- The probes ran a few minutes after the captures, on the same builds and with the same settings.
+- HTTP Basic login, session tickets and TLS client certificates are described from the source. They were not run.
+- The groups SecP256r1MLKEM768, SecP384r1MLKEM1024 and the pure ML-KEM groups are in the capability list because
+  OpenSSL 3.5.9 has them. The default server does not permit them, and no server that does was tested.
+- The status `not-planned` is the working group's reading of the public source, not a statement by the project.

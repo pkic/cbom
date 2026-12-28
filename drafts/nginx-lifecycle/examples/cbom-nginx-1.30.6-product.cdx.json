@@ -1,0 +1,1763 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. nginx 1.30.6 built with OpenSSL 3.5.9. Real values from the public source at tag release-1.30.6, partly confirmed on a lab server. Not reviewed by the nginx project. The default TLS configuration permits the hybrid group X25519MLKEM768 and prefers it.",
+  "serialNumber": "urn:uuid:90571836-0000-4000-8000-000000000001",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-28T14:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "app:nginx",
+        "name": "nginx",
+        "version": "1.30.6",
+        "licenses": [
+          {
+            "license": {
+              "id": "BSD-2-Clause"
+            }
+          }
+        ],
+        "description": "The nginx web server built from the source release with OpenSSL 3.5.9 and the HTTP SSL module. The build has no HTTP/2, HTTP/3, gRPC, mail or stream modules. Described by the working group from the public source, not by the nginx project.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "product"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all"
+          },
+          {
+            "name": "pkic:profile:productCertificationScheme",
+            "value": "none"
+          },
+          {
+            "name": "pkic:profile:absent:management-interface",
+            "value": "configured-out-of-band"
+          },
+          {
+            "name": "pkic:profile:absent:vulnerability-statements",
+            "value": "not-published"
+          },
+          {
+            "name": "pkic:profile:absent:roadmap",
+            "value": "not-published"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:github/nginx/nginx@release-1.30.6"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          },
+          {
+            "bom-ref": "party:supplier",
+            "roles": [
+              {
+                "role": "supplier"
+              }
+            ],
+            "organization": {
+              "name": "nginx project (F5, Inc.)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://nginx.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-tls",
+          "name": "TLS on a listener with the ssl parameter (HTTPS)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:web-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:nginx"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.2"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP256r1MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP384r1MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x448"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe2048"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe3072"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe4096"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe6144"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe8192"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp384r1_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp521r1_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa44"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa65"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa87"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "ssl_ecdh_curve, ssl_ciphers, ssl_protocols and ssl_conf_command. The key type follows from the certificate in ssl_certificate; more than one certificate can be given."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The default is ssl_ecdh_curve auto. nginx then sets no group list, so the default of OpenSSL applies. In OpenSSL 3.5 that default starts with X25519MLKEM768."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "A configuration that sets ssl_ecdh_curve to classical groups only, such as X25519:prime256v1, switches the hybrid group off."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ssl_ecdh_curve can also permit the hybrid group and prefer a classical one, for example X25519/X25519MLKEM768:prime256v1."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The hybrid group needs TLS 1.3. TLS 1.2 is permitted by default, so a TLS 1.2 client still negotiates a classical group."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The variable $ssl_curve in a log_format records the negotiated group of each request."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-serverkey"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "certificate-authority"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+              "comment": "Where the operator supplies the server certificate and key.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-plain",
+          "name": "HTTP on a listener without the ssl parameter",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "HTTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.1"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:web-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:nginx"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/nginx/nginx@release-1.30.6"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.0"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The listen directives. The nginx.conf that the release installs listens on port 80 only, and its HTTPS server is commented out."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Protecting this traffic means adding a listener with the ssl parameter (svc-tls)."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-basic",
+          "name": "HTTP Basic login (auth_basic)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "HTTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.1"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:web-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:nginx"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/nginx/nginx@release-1.30.6"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.0"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "password, apr1 (salted MD5)"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "password, SSHA (salted SHA-1)"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "password, SHA (unsalted SHA-1)"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "password, PLAIN (stored without a hash)"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "password, crypt() of the C library"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The format of each entry in the file named by auth_basic_user_file."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The client sends the password itself. Only svc-tls protects it on the network."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The strongest formats are those of crypt() in the C library of the platform."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://nginx.org/en/docs/http/ngx_http_auth_basic_module.html",
+              "comment": "The password file and its formats.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "int-upstream-tls",
+          "name": "TLS to an upstream server (proxy_pass https://, uwsgi_pass suwsgi://)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "interconnect"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:nginx"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:upstream-server"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.2"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP256r1MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP384r1MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x448"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe2048"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe3072"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe4096"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe6144"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe8192"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp384r1_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp521r1_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa44"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa65"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa87"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "proxy_ssl_protocols and proxy_ssl_ciphers. No directive of its own sets the groups: nginx offers the OpenSSL defaults, X25519MLKEM768 first. proxy_ssl_conf_command can pass a Groups command to OpenSSL."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "proxy_ssl_verify is off by default, so nginx does not verify the certificate of the upstream server. The lab confirmed this with a self-signed certificate."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "certificate-authority"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "int-upstream-plain",
+          "name": "Connection to an upstream server without TLS (HTTP, FastCGI, uwsgi, SCGI, memcached)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "interconnect"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "HTTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.1"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:nginx"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:upstream-server"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/nginx/nginx@release-1.30.6"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.0"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The scheme of the upstream address. This build has no TLS option for FastCGI, SCGI or memcached."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Often used on one host or inside a private network. The traffic is in clear there."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "int-ocsp",
+          "name": "OCSP requests to the responder of a CA (ssl_stapling, ssl_ocsp)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "interconnect"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "OCSP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:nginx"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:ocsp-responder"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp384r1_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp521r1_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa44"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa65"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa87"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The CA chooses the algorithm that signs the answer."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Plain HTTP only. The signature on the answer protects it."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ssl_stapling_verify is off by default, so nginx staples an answer without verifying its signature. The TLS client can still verify it."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The request names the certificate with SHA-1, which only serves as an identifier."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "revocation-responder"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-serverkey",
+          "name": "Private key of the server certificate (ssl_certificate_key)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:generic/openssl@3.5.9"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The operator chooses the format of the key file. ssl_password_file supplies the passphrases of an encrypted one."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Instead of a file, engine: and store: values take the key from an OpenSSL engine or provider, such as one for an HSM."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+              "comment": "ssl_certificate_key and ssl_password_file.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-tickets",
+          "name": "TLS session tickets, which the server encrypts and the client keeps",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-CBC"
+            },
+            {
+              "name": "pkic:profile:integrityProtection",
+              "value": "HMAC-SHA-256"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:generic/openssl@3.5.9"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "Fixed, apart from the key size: a file of 48 bytes in ssl_session_ticket_key gives AES-128-CBC, and one of 80 bytes AES-256-CBC."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Without a key file, OpenSSL makes the ticket keys when nginx loads its configuration. With a shared ssl_session_cache, nginx makes them itself and replaces them."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ssl_session_tickets off removes this interface."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "product-managed"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:nginx",
+      "dependsOn": [
+        "lib:openssl",
+        "svc-tls",
+        "svc-plain",
+        "svc-basic",
+        "int-upstream-tls",
+        "int-upstream-plain",
+        "int-ocsp",
+        "sto-serverkey",
+        "sto-tickets"
+      ]
+    },
+    {
+      "ref": "lib:openssl",
+      "provides": [
+        "svc-tls",
+        "int-upstream-tls",
+        "int-ocsp"
+      ]
+    },
+    {
+      "ref": "svc-tls",
+      "dependsOn": [
+        "sto-serverkey",
+        "sto-tickets"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "complete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:90571836-0000-4000-8000-0000000000b0/1",
+      "comment": "Companion SBOM: examples/nginx-1.30.6-sbom.cdx.json.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "sbom"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d9e48cab306e21f0b99042a6bf277c991b2154bfef097e3039d20946af17242d"
+        }
+      ]
+    },
+    {
+      "type": "advisories",
+      "url": "https://nginx.org/en/security_advisories.html",
+      "comment": "Security advisories of the nginx project.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "advisories"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    },
+    {
+      "type": "security-contact",
+      "url": "https://github.com/nginx/nginx/blob/release-1.30.6/SECURITY.md",
+      "comment": "How to report a security problem.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "security-contact"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    },
+    {
+      "type": "documentation",
+      "url": "https://nginx.org/en/download.html",
+      "comment": "The current mainline and stable versions, and the legacy ones.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "support-lifecycle"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    }
+  ]
+}
