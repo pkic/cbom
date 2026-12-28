@@ -1,0 +1,412 @@
+# nginx 1.30.6 at three lifecycle stages. drafts/real-example-kit/build.py writes the records in examples/
+# from this file and from evidence/. The product facts come from the public source at tag release-1.30.6.
+#
+#   python3 drafts/real-example-kit/build.py drafts/nginx-lifecycle
+
+written: "2026-12-28T14:00:00Z"
+
+serials:                 # only because these records were published before the kit; leave this out
+  product: 90571836-0000-4000-8000-000000000001
+  sbom: 90571836-0000-4000-8000-0000000000b0
+  default-configured: 90571836-0000-4000-8000-c00000000001
+  default-observed: 90571836-0000-4000-8000-0b0000000001
+  hybrid-off-configured: 90571836-0000-4000-8000-c00000000002
+  hybrid-off-observed: 90571836-0000-4000-8000-0b0000000002
+  hybrid-not-preferred-configured: 90571836-0000-4000-8000-c00000000003
+  hybrid-not-preferred-observed: 90571836-0000-4000-8000-0b0000000003
+
+lists:                   # long lists that several interfaces use. *openssl-groups refers to &openssl-groups
+  # An OpenSSL 3.5.9 default build. The lab negotiated the eight groups of the default server, and signed with
+  # ecdsa_secp256r1_sha256 and mldsa65.
+  groups: &openssl-groups
+    [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM512, MLKEM768, MLKEM1024, x25519,
+     secp256r1, secp384r1, secp521r1, x448, ffdhe2048, ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192]
+  signatures: &openssl-signatures
+    [ecdsa_secp256r1_sha256, ecdsa_secp384r1_sha384, ecdsa_secp521r1_sha512, ed25519, rsa_pss_rsae_sha256,
+     rsa_pss_rsae_sha384, rsa_pss_rsae_sha512, mldsa44, mldsa65, mldsa87]
+
+product:
+  id: nginx
+  name: nginx
+  version: "1.30.6"
+  purl: &product pkg:github/nginx/nginx@release-1.30.6
+  licence: BSD-2-Clause
+  description: >-
+    The nginx web server built from the source release with OpenSSL 3.5.9 and the HTTP SSL module. The
+    build has no HTTP/2, HTTP/3, gRPC, mail or stream modules. Described by the working group from the
+    public source, not by the nginx project.
+  supplier:
+    name: nginx project (F5, Inc.)
+    url: https://nginx.org
+  subject:
+    coverage: all
+    productCertificationScheme: none
+    absent:management-interface: configured-out-of-band
+    absent:vulnerability-statements: not-published
+    absent:roadmap: not-published
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. nginx 1.30.6 built with OpenSSL 3.5.9. Real values
+    from the public source at tag release-1.30.6, partly confirmed on a lab server. Not reviewed by the
+    nginx project. The default TLS configuration permits the hybrid group X25519MLKEM768 and prefers it.
+
+library:
+  id: openssl
+  name: OpenSSL
+  version: "3.5.9"
+  purl: &library pkg:generic/openssl@3.5.9
+  provides: [svc-tls, int-upstream-tls, int-ocsp]
+
+interface-defaults:      # the same for every interface of this product
+  executionEnvironment: software
+  moduleValidationScheme: none
+  certificationImpact: not-applicable
+
+interfaces:
+
+  svc-tls:
+    name: TLS on a listener with the ssl parameter (HTTPS)
+    type: service
+    protocol: TLS
+    protocolVersion: "1.3"
+    endpointRole:client: "endpoint:web-client"
+    endpointRole:server: "endpoint:nginx"
+    keyExchange: [X25519MLKEM768, x25519]
+    encryption: AES-256-GCM
+    authentication: deployment-defined
+    protocolVersionsSupported: ["1.2", "1.3"]
+    keyExchangeSupported: *openssl-groups
+    authenticationSupported: *openssl-signatures
+    algorithmSelection: >-
+      ssl_ecdh_curve, ssl_ciphers, ssl_protocols and ssl_conf_command. The key type follows from the
+      certificate in ssl_certificate; more than one certificate can be given.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        The default is ssl_ecdh_curve auto. nginx then sets no group list, so the default of OpenSSL
+        applies. In OpenSSL 3.5 that default starts with X25519MLKEM768.
+      - >-
+        A configuration that sets ssl_ecdh_curve to classical groups only, such as X25519:prime256v1,
+        switches the hybrid group off.
+      - >-
+        ssl_ecdh_curve can also permit the hybrid group and prefer a classical one, for example
+        X25519/X25519MLKEM768:prime256v1.
+      - >-
+        In ssl_ecdh_curve a colon puts groups on the same level and a slash ranks them. With
+        X25519MLKEM768:X25519, a client that sends a key share for X25519 only gets X25519.
+      - >-
+        The hybrid group needs TLS 1.3. TLS 1.2 is permitted by default, so a TLS 1.2 client still
+        negotiates a classical group.
+      - "The variable $ssl_curve in a log_format records the negotiated group of each request."
+    keysStoredIn: sto-serverkey
+    trustServiceDependencies: [certificate-authority, random-bit-generator]
+    terminatedBy: workload
+    capable: tls
+    defaultState: disabled
+    uses: [sto-serverkey, sto-tickets]
+    guidance:
+      url: https://nginx.org/en/docs/http/ngx_http_ssl_module.html
+      comment: Where the operator supplies the server certificate and key.
+
+  svc-plain:
+    name: HTTP on a listener without the ssl parameter
+    type: service
+    protocol: HTTP
+    protocolVersion: "1.1"
+    endpointRole:client: "endpoint:web-client"
+    endpointRole:server: "endpoint:nginx"
+    keyExchange: none
+    encryption: none
+    authentication: none
+    implementingLibrary: *product
+    protocolVersionsSupported: ["1.0", "1.1"]
+    keyExchangeSupported: none
+    authenticationSupported: none
+    algorithmSelection: >-
+      The listen directives. The nginx.conf that the release installs listens on port 80 only, and its
+      HTTPS server is commented out.
+    enablementMethod: not-available
+    transitionMode: side-by-side
+    integrationConstraints: Protecting this traffic means adding a listener with the ssl parameter (svc-tls).
+    keysStoredIn: none
+    trustServiceDependencies: none
+    terminatedBy: none
+    capable: none
+    defaultState: enabled
+
+  svc-basic:
+    name: HTTP Basic login (auth_basic)
+    type: service
+    protocol: HTTP
+    protocolVersion: "1.1"
+    endpointRole:client: "endpoint:web-client"
+    endpointRole:server: "endpoint:nginx"
+    keyExchange: none
+    encryption: none
+    authentication: deployment-defined
+    implementingLibrary: *product
+    protocolVersionsSupported: ["1.0", "1.1"]
+    keyExchangeSupported: none
+    authenticationSupported:
+      - password, apr1 (salted MD5)
+      - password, SSHA (salted SHA-1)
+      - password, SHA (unsalted SHA-1)
+      - password, PLAIN (stored without a hash)
+      - password, crypt() of the C library
+    algorithmSelection: The format of each entry in the file named by auth_basic_user_file.
+    integrationConstraints:
+      - The client sends the password itself. Only svc-tls protects it on the network.
+      - The strongest formats are those of crypt() in the C library of the platform.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    keysStoredIn: out-of-band
+    trustServiceDependencies: none
+    terminatedBy: workload
+    capable: entity-authentication
+    defaultState: disabled
+    guidance:
+      url: https://nginx.org/en/docs/http/ngx_http_auth_basic_module.html
+      comment: The password file and its formats.
+
+  int-upstream-tls:
+    name: "TLS to an upstream server (proxy_pass https://, uwsgi_pass suwsgi://)"
+    type: interconnect
+    protocol: TLS
+    protocolVersion: "1.3"
+    endpointRole:client: "endpoint:nginx"
+    endpointRole:server: "endpoint:upstream-server"
+    keyExchange: peer-defined
+    encryption: peer-defined
+    authentication: peer-defined
+    protocolVersionsSupported: ["1.2", "1.3"]
+    keyExchangeSupported: *openssl-groups
+    authenticationSupported: *openssl-signatures
+    algorithmSelection: >-
+      proxy_ssl_protocols and proxy_ssl_ciphers. No directive of its own sets the groups: nginx offers
+      the OpenSSL defaults, X25519MLKEM768 first. proxy_ssl_conf_command can pass a Groups command to
+      OpenSSL.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints: >-
+      proxy_ssl_verify is off by default, so nginx does not verify the certificate of the upstream
+      server. The lab confirmed this with a self-signed certificate.
+    keysStoredIn: out-of-band
+    trustServiceDependencies: [certificate-authority, random-bit-generator]
+    terminatedBy: workload
+    capable: tls
+    defaultState: disabled
+
+  int-upstream-plain:
+    name: Connection to an upstream server without TLS (HTTP, FastCGI, uwsgi, SCGI, memcached)
+    type: interconnect
+    protocol: HTTP
+    protocolVersion: "1.1"
+    endpointRole:client: "endpoint:nginx"
+    endpointRole:server: "endpoint:upstream-server"
+    keyExchange: none
+    encryption: none
+    authentication: none
+    implementingLibrary: *product
+    protocolVersionsSupported: ["1.0", "1.1"]
+    keyExchangeSupported: none
+    authenticationSupported: none
+    algorithmSelection: The scheme of the upstream address. This build has no TLS option for FastCGI, SCGI or memcached.
+    enablementMethod: not-available
+    transitionMode: side-by-side
+    integrationConstraints: Often used on one host or inside a private network. The traffic is in clear there.
+    keysStoredIn: none
+    trustServiceDependencies: none
+    terminatedBy: none
+    capable: none
+    defaultState: disabled
+
+  int-ocsp:
+    name: OCSP requests to the responder of a CA (ssl_stapling, ssl_ocsp)
+    type: interconnect
+    protocol: OCSP
+    protocolVersion: "1"
+    endpointRole:client: "endpoint:nginx"
+    endpointRole:server: "endpoint:ocsp-responder"
+    keyExchange: none
+    encryption: none
+    authentication: peer-defined
+    protocolVersionsSupported: "1"
+    keyExchangeSupported: none
+    authenticationSupported: *openssl-signatures
+    algorithmSelection: The CA chooses the algorithm that signs the answer.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - Plain HTTP only. The signature on the answer protects it.
+      - >-
+        ssl_stapling_verify is off by default, so nginx staples an answer without verifying its
+        signature. The TLS client can still verify it.
+      - The request names the certificate with SHA-1, which only serves as an identifier.
+    keysStoredIn: none
+    trustServiceDependencies: revocation-responder
+    terminatedBy: workload
+    capable: [entity-authentication, data-integrity]
+    defaultState: disabled
+
+  sto-serverkey:
+    name: Private key of the server certificate (ssl_certificate_key)
+    type: storage
+    encryption: deployment-defined
+    keyWrapping: none
+    keyWrappingSupported: none
+    implementingLibrary: *library
+    algorithmSelection: >-
+      The operator chooses the format of the key file. ssl_password_file supplies the passphrases of an
+      encrypted one.
+    integrationConstraints: >-
+      Instead of a file, engine: and store: values take the key from an OpenSSL engine or provider, such
+      as one for an HSM.
+    enablementMethod: not-available
+    transitionMode: unknown
+    keysStoredIn: out-of-band
+    trustServiceDependencies: none
+    capable: none
+    defaultState: disabled
+    guidance:
+      url: https://nginx.org/en/docs/http/ngx_http_ssl_module.html
+      comment: ssl_certificate_key and ssl_password_file.
+
+  sto-tickets:
+    name: TLS session tickets, which the server encrypts and the client keeps
+    type: storage
+    encryption: AES-256-CBC
+    integrityProtection: HMAC-SHA-256
+    keyWrapping: none
+    keyWrappingSupported: none
+    implementingLibrary: *library
+    algorithmSelection: >-
+      Fixed, apart from the key size: a file of 48 bytes in ssl_session_ticket_key gives AES-128-CBC,
+      and one of 80 bytes AES-256-CBC.
+    integrationConstraints:
+      - >-
+        Without a key file, OpenSSL makes the ticket keys when nginx loads its configuration. With a
+        shared ssl_session_cache, nginx makes them itself and replaces them.
+      - ssl_session_tickets off removes this interface.
+    enablementMethod: already-enabled
+    transitionMode: unknown
+    keysStoredIn: product-managed
+    trustServiceDependencies: random-bit-generator
+    capable: [encryption, data-integrity]
+    defaultState: enabled
+
+references:
+  - type: advisories
+    url: https://nginx.org/en/security_advisories.html
+    context: advisories
+    comment: Security advisories of the nginx project.
+  - type: security-contact
+    url: https://github.com/nginx/nginx/blob/release-1.30.6/SECURITY.md
+    context: security-contact
+    comment: How to report a security problem.
+  - type: documentation
+    url: https://nginx.org/en/download.html
+    context: support-lifecycle
+    comment: The current mainline and stable versions, and the legacy ones.
+
+# ---------------------------------------------------------------------- the lab server
+# ${...} takes a value from the configuration or from its evidence file.
+deployment:
+  id: nginx-lab
+  name: nginx lab server of the working group
+  description: >-
+    nginx 1.30.6 with OpenSSL 3.5.9, built and run by the scripts in lab/. Configuration: ${title}. It holds
+    no real data.
+  tag: tag:pkic.org,2026:cbom-lab/nginx
+
+evidence:
+  seen: ${name}          # evidence/<configuration>.json, from lab/run_lab.sh
+  probe: probe-${name}   # evidence/probe-<configuration>.json, from lab/run_probes.sh
+
+configurations:
+  default:
+    title: no ssl_ecdh_curve line, so the default of OpenSSL applies
+    preference: "The server prefers X25519MLKEM768: it chose this group whenever the client offered it."
+    hybrid-only: negotiated it
+  hybrid-off:
+    title: ssl_ecdh_curve set to classical groups only
+    preference: The server does not permit X25519MLKEM768. A client that offers only this group cannot connect.
+    hybrid-only: was refused (alert ${seen.passiveCapture.2.alert})
+  hybrid-not-preferred:
+    title: ssl_ecdh_curve permits the hybrid group and prefers X25519
+    preference: "The server prefers X25519 to X25519MLKEM768: it chose X25519 whenever the client offered both."
+    hybrid-only: negotiated it
+
+configured:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab server: ${title}. The groups and cipher suites
+    were confirmed one at a time. Session tickets are off, and no other listener, upstream or OCSP is configured.
+  when: ${probe.probedAt}
+  source: probe
+  source-comment: >-
+    The setting and what the server accepted: evidence/probe-${name}.json. lab/run_probes.sh holds the full
+    configuration.
+  subject:
+    absent:management-interface: configured-out-of-band
+  provides: [svc-tls]
+  interfaces:
+    svc-tls:
+      name: TLS on web.lab.internal:8443
+      type: service
+      protocol: TLS
+      protocolVersion: ["1.2", "1.3"]
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:nginx
+      keyExchange: ${probe.acceptedGroups | groups}
+      encryption: ${probe.acceptedCipherSuites | ciphers}
+      authentication: ${probe.serverSignature}
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-serverkey
+      integrationConstraints:
+        - "ssl_ecdh_curve: ${probe.ssl_ecdh_curve}."
+        - ${preference}
+        - >-
+          TLS 1.2 is permitted, where only the classical groups can be used. It also permits the older cipher
+          suites listed here.
+      terminatedBy: workload
+    sto-serverkey:
+      name: Key file of the server certificate
+      type: storage
+      encryption: none
+      keyWrapping: none
+      implementingLibrary: *library
+      correspondsTo: product
+
+observed:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The same lab server, seen from the network: ${title}. The
+    groups, versions and cipher suites come from a packet capture. The capture cannot show the certificate in TLS
+    1.3, so the signature algorithm comes from an active probe.
+  when: ${seen.observedAt}
+  source: seen
+  source-comment: "Each connection in the capture: evidence/${name}.json."
+  subject:
+    absent:management-interface: not-reached
+  interfaces:
+    svc-tls:
+      name: TLS on web.lab.internal:8443
+      type: service
+      protocol: TLS
+      protocolVersion: ${seen | seen-versions}
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:nginx
+      keyExchange: ${seen | seen-groups}
+      encryption: ${seen | seen-ciphers}
+      authentication: ${probe.serverSignature}
+      implementingLibrary: *library
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      observationMethod: [passive-sensor, active-probe]
+      observedAt: ${seen.observedAt}
+      integrationConstraints:
+        - A client that offered both X25519MLKEM768 and x25519 negotiated ${seen.passiveCapture.0.group}.
+        - A client that offered only X25519MLKEM768 ${hybrid-only}.
+        - >-
+          Every connection came from a test client. Some were limited on purpose to a classical group or to TLS
+          1.2; the evidence states what each one offered.
+      terminatedBy: workload

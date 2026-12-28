@@ -24,15 +24,24 @@ lede: CBOMs of real open-source software that we built, ran and measured. Each o
 </ul>
 
 <h2 id="own">Add your own</h2>
-<p>An example does not need to be complete. A product record on its own is useful, and the measured records can follow.</p>
+<p>The <a href="{{ site.repo.url }}/tree/main/drafts/real-example-kit">starter kit</a> is a file that you fill in and two commands. You do not need to write any Python. Each level is useful on its own, so you can start with the first:</p>
+<table>
+  <thead><tr><th>Level</th><th>What you describe</th><th>What you need</th></tr></thead>
+  <tbody>
+    <tr><td>1. Product record</td><td>What the product can do</td><td>The documentation or the source code</td></tr>
+    <tr><td>2. Configured record</td><td>What one server permits</td><td>A server that you run</td></tr>
+    <tr><td>3. Observed record</td><td>What was negotiated with it</td><td>The same server</td></tr>
+  </tbody>
+</table>
 <ol>
   <li><strong>Tell us which product.</strong> <a href="{{ site.repo.issues }}/new?template=real-example.md">Open an issue</a>, so that two people do not do the same work.</li>
-  <li><strong>Copy a folder.</strong> The <a href="{{ site.repo.url }}/tree/main/drafts/nginx-lifecycle">nginx folder</a> is the most complete. <code>build.py</code> writes the records, <code>lab/</code> runs the software and <code>evidence/</code> holds what was measured.</li>
-  <li><strong>Describe the product.</strong> Replace the nginx facts in <code>build.py</code> with your own. Give a source for each one.</li>
-  <li><strong>Run it and measure.</strong> Connect clients to a real server and record what each client offered and what was negotiated.</li>
-  <li><strong>Check the records and open a pull request.</strong> State what you did not test.</li>
+  <li><strong>Copy the kit's <code>facts.yml</code></strong> and replace every <code>TODO</code>. Give only facts that you can support.</li>
+  <li><strong>Measure your server.</strong> One command tests what a TLS server permits and negotiates. Skip this step for a product record.</li>
+  <li><strong>Write and check the records.</strong> A second command writes the CBOMs and tells you what is missing.</li>
+  <li><strong>Open a pull request.</strong> State what you did not test.</li>
 </ol>
-<p>At the moment this needs some Python. We plan a starter kit that does not.</p>
+<p>The <a href="{{ site.repo.url }}/blob/main/drafts/real-example-kit/README.md">kit's guide</a> explains each step. The nginx and PostgreSQL examples are made with the same kit.</p>
+<p class="toolbar"><a class="btn btn-ghost" href="{{ site.repo.url }}/tree/main/drafts/real-example-kit">Open the starter kit</a></p>
 
 <h2 id="wanted">Examples we would like</h2>
 <table>

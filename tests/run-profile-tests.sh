@@ -930,6 +930,12 @@ printf '%s\n' "$OUT" | tail -1 | sed 's/^/  /'
 if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else printf '%s\n' "$OUT" | grep FAIL -A2; failed=$((failed + 1)); fi
 
 echo
+echo "The starter kit for real examples writes the published records, and its template conforms"
+OUT="$("$PY" "$ROOT/tests/check-real-example-kit.py" 2>&1)"; RC=$?
+printf '%s\n' "$OUT" | tail -1 | sed 's/^/  /'
+if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else printf '%s\n' "$OUT" | grep FAIL -A3; failed=$((failed + 1)); fi
+
+echo
 echo "The examples catalogue matches the test cases"
 OUT="$("$PY" "$ROOT/tools/build_examples_catalogue.py" --check 2>&1)"; RC=$?
 printf '%s\n' "$OUT" | sed 's/^/  /'
