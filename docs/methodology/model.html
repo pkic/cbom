@@ -360,7 +360,7 @@ nav: model
     <thead><tr><th>Class</th><th>Meaning</th><th>Who acts</th></tr></thead>
     <tbody>
       <tr><td><code>target-met</code></td><td>Every value observed (or, without an observation, configured) meets the target.</td><td>–</td></tr>
-      <tr><td><code>enabled-not-negotiated</code></td><td>The deployment permits the target, and at least one session still negotiated a classical value.</td><td>the other endpoint, or whoever controls the fallback path</td></tr>
+      <tr><td><code>enabled-not-negotiated</code></td><td>The deployment permits the target, and at least one session still negotiated a classical value.</td><td>the other endpoint, whoever controls the fallback path, or the operator, if this endpoint prefers a classical value</td></tr>
       <tr><td><code>capable-not-enabled</code></td><td>The product can reach the target, and the deployment does not permit it.</td><td>the operator, by configuration</td></tr>
       <tr><td><code>capable</code></td><td>The product can reach the target. No deployment record was supplied, so nothing shows whether the target is enabled.</td><td>–</td></tr>
       <tr><td><code>not-capable</code></td><td>The product cannot reach the target. The product record says what blocks it.</td><td>the supplier, or the operator by upgrading or replacing the product</td></tr>

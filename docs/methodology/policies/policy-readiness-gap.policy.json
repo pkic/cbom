@@ -2,7 +2,7 @@
   "policyFormat": "pkic.cbom.policy",
   "policyFormatVersion": "0.2",
   "policyId": "pkic.example.policy.readiness-gap",
-  "version": "0.6",
+  "version": "0.7",
   "title": "Post-quantum readiness gap, one interface at a time",
   "status": "illustrative",
   "interpretation": "interpretive",
@@ -52,7 +52,7 @@
   },
   "classes": {
     "target-met": "Every value observed (or, without an observation, configured) meets the target.",
-    "enabled-not-negotiated": "The deployment permits a target value, and at least one session was seen to negotiate a value that does not meet it. The limit is the other endpoint or a fallback path.",
+    "enabled-not-negotiated": "The deployment permits a target value, and at least one session was seen to negotiate a value that does not meet it. The limit is the other endpoint, a fallback path, or this endpoint's own preference for another value. The class does not say which.",
     "capable-not-enabled": "The product can do it, and the deployment does not permit it. The operator acts, by configuration.",
     "not-capable": "The product cannot do it. The supplier acts, or the product is upgraded or replaced; the product record says what blocks it.",
     "not-applicable": "No algorithm is applied for this purpose at this interface.",
@@ -62,6 +62,12 @@
     "not-deployed": "The product has the interface and the deployment records do not: it is not configured in this deployment."
   },
   "changelog": [
+    {
+      "version": "0.7",
+      "date": "2026-12-28",
+      "kind": "editorial",
+      "summary": "Corrects the explanation of enabled-not-negotiated. It said that the limit is the other endpoint or a fallback path. The endpoint itself can also be the limit, when it permits the target and prefers another value (measured with nginx, issue #190). The results of the published examples are the same apart from the policy version and digest."
+    },
     {
       "version": "0.6",
       "date": "2026-12-19",
