@@ -623,3 +623,33 @@ The discussion went further on 27 and 28 December 2026. The proposal takes in th
 Still to decide: whether the kind is also stated on the occurrence, and at which level a profile asks for each
 dimension. One suggestion is to require them for dependency findings first and to recommend them elsewhere.
 Decide this together with R2-46.
+
+**R2-58 — Whether a product record can cite the CBOM of a library that is linked into it.**
+From: discussion #96 and the draft example in #209, 28 December 2026. Settled: a deployment, service or system record
+cites the records it builds on by BOM-Link and SHA-256 (Publication 2, position 3 and 12.4). A product record names
+its libraries by package URL in `implementingLibrary` (I9) and in the companion SBOM (R1). Left: Release 1 does not
+say whether a product record may cite the CBOM of a library that was linked into it. A package URL names a release. It
+does not say which object file went into the executable, or which description of that object the producer relied on.
+In the example two products link the same Keccak object, and a reader needs both facts to tell which product
+records are affected when the object is replaced.
+The validator does not check such a citation. The product record of ExampleGate 4.3.0 was tested with an added
+reference of the kind `cited-document`. It conforms to the baseline with the right hash and with a wrong one, and
+the report gives no warning.
+Proposed.
+1. Allow a product record to cite the CBOM of a component that is built into it, at MAY, in the same form as the
+   other records: a `bom` reference with the context `cited-document`, a BOM-Link and a SHA-256 hash.
+2. State the relationship in `dependencies` too, from the product to the component. The citation says which
+   document describes the component, and the dependency says that the product contains it.
+3. No value is inherited through the citation. The product record keeps stating the facts of its own interfaces.
+4. Where a record of any subject type cites a document and the evaluator has it, check the serial number, the
+   version and the hash. Report a mismatch as a warning where no rule of the profile requires the citation.
+5. Cite only what the product contains when the record is written. A library that is staged for the next build
+   belongs in the record of the next build.
+Still to decide:
+- whether the same applies to a library that the platform supplies at run time. It is not part of the product, so
+  the deployment record may be the better place;
+- when a rebuilt product needs a new serial number, and when a new version of the same document is enough. If two
+  builds share a serial number, a reader can take the later version for a correction of the earlier one, although
+  both executables are in use;
+- whether build provenance and test reports, which 12.4 names for future assurance profiles, are cited from the
+  same record.
