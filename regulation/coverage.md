@@ -142,7 +142,7 @@ Source: <https://www.cas.go.jp/jp/seisaku/pqc/pdf/report_202511.pdf>
 
 US, guidance, 2026-10-27. Applies to: US federal agencies, and suppliers that follow NIST's transition schedule.
 
-Sets the dates after which quantum-vulnerable signature and key-establishment algorithms are deprecated (after 2030) and disallowed (after 2035), at every security strength. The 2024 draft deprecated only the weakest strengths.
+Sets the dates after which quantum-vulnerable signature and key-establishment algorithms are deprecated (after 2030) and disallowed (after 2035), at every security strength. The 2024 draft deprecated only the weakest strengths. On 3 December 2026 NIST said that it will soon release a revised, more aggressive deprecation timeline. As of 28 December 2026 it has not been published, so the dates above still apply.
 
 Source: <https://csrc.nist.gov/pubs/ir/8547/final>
 
@@ -199,7 +199,7 @@ The order requires agencies to review the cryptographic inventories of high valu
 
 US, guidance for national security systems, 2022-09. Applies to: Owners, operators and vendors of US national security systems.
 
-Names the algorithms for national security systems. The current FAQ (version 2.2, October 2026) gives the dates of CNSSP 15, as version 2.1 (December 2024) did: new acquisitions must be CNSA 2.0 compliant from 1 January 2027, equipment and services that cannot support CNSA 2.0 are phased out by 31 December 2030, and CNSA 2.0 is mandated by 31 December 2031, each unless otherwise noted. For firmware and software signing it prefers LMS or XMSS now. The earlier FAQ (version 2.0, April 2024) set two dates for each category of technology, for example software and firmware signing (prefer by 2025, exclusively by 2030) and operating systems (2027 and 2033). Version 2.1 does not repeat that table.
+Names the algorithms for national security systems. The current FAQ (version 2.2, October 2026) gives the dates of CNSSP 15, as version 2.1 (December 2024) did: new acquisitions must be CNSA 2.0 compliant from 1 January 2027, equipment and services that cannot support CNSA 2.0 are phased out by 31 December 2030, and CNSA 2.0 is mandated by 31 December 2031, each unless otherwise noted. For firmware and software signing it prefers LMS or XMSS now. The earlier FAQ (version 2.0, April 2024) set two dates for each category of technology, for example software and firmware signing (prefer by 2025, exclusively by 2030) and operating systems (2027 and 2033). Version 2.1 does not repeat that table. On 2 December 2026 the NSA published "Immediate Actions to Push Toward Post-Quantum" (PP-26-4956), which asks NSS owners to accelerate the transition and to check their inventory for algorithms not approved in CNSA 2.0 or CNSA 1.0. Its examples include elliptic curves other than P-384 or P-521 for ECDH or ECDSA, and EdDSA. It sets no new date.
 
 Source: <https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF>
 
