@@ -581,5 +581,16 @@ state that an application performs an operation, and that a field for the analys
 (CycloneDX/specification discussion 1312). Use the CycloneDX field wherever one exists. For the rest, an
 annotation on the occurrence is possible, but its text is free, so the profile would also have to fix how the
 values are written.
-Still to decide: whether a profile asks for this on every finding or only on findings from a dependency, and at
-which level. Decide this together with R2-46.
+The discussion went further on 27 and 28 December 2026. The proposal takes in three points:
+1. The three dimensions apply to every finding, not only to findings from a dependency. Defaults that a tool
+   filled in were also found in programs' own code.
+2. The resolution is stated on the occurrence, not on the algorithm entry. In one CBOM, a single ML-KEM-768 entry
+   has 195 occurrences. In 80 of them the name is a literal or a constant. In 22 it is the fallback of an
+   environment variable, and in 11 of those 22 the program ran ML-KEM-1024.
+3. The runtime observation belongs with the method of each source of facts (R2-46). A tool that only reads code
+   states `not-assessed` once for that source. A finding carries its own value only where it differs. This point
+   was proposed by one contributor in answer to a question from the other. The lifecycle stage cannot replace it,
+   because it says when the document was made and not what was looked at.
+Still to decide: whether the kind is also stated on the occurrence, and at which level a profile asks for each
+dimension. One suggestion is to require them for dependency findings first and to recommend them elsewhere.
+Decide this together with R2-46.
