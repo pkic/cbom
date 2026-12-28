@@ -1,0 +1,190 @@
+# Starter kit: copy this file to drafts/<your-example>/facts.yml and replace every TODO.
+# README.md in this folder explains each step. To build and check the records:
+#
+#   python3 drafts/real-example-kit/build.py drafts/<your-example>
+#
+# This template describes a server that uses TLS through OpenSSL. If your product is different, copy the
+# interfaces from an example that is closer to it, such as drafts/postgres-lifecycle/facts.yml.
+# State only what you can support with a source or a measurement. If you do not know a fact, write unknown.
+
+written: "TODO"                 # when you wrote this, for example "2027-01-15T10:00:00Z"
+
+author:                         # who wrote the records. Leave this part out if the working group is the author
+  name: TODO
+  url: TODO
+
+# ====================================================================== Level 1: what the product can do
+product:
+  id: TODO                      # a short name for the file names, for example nginx
+  name: TODO
+  version: "TODO"
+  purl: &product TODO           # for example pkg:github/nginx/nginx@release-1.30.6
+  licence: TODO                 # an SPDX identifier, for example BSD-2-Clause
+  description: >-
+    TODO What it is, which TLS library it was built with, and which parts are not included. Say who described it,
+    and from which source.
+  supplier:
+    name: TODO
+    url: TODO
+  subject:
+    coverage: all               # all, partial or unknown: does this file list every cryptographic interface?
+    productCertificationScheme: none
+    absent:management-interface: configured-out-of-band    # delete this if you describe a management interface
+    absent:vulnerability-statements: not-published
+  comment: >-
+    TODO DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. Name and version, where the values come from, and
+    whether the project has reviewed them.
+
+library:
+  id: openssl
+  name: OpenSSL
+  version: "TODO"
+  purl: &library pkg:generic/openssl@TODO
+  provides: [svc-tls]           # the interfaces whose cryptography this library performs
+
+interface-defaults:             # the same for every interface
+  executionEnvironment: software
+  moduleValidationScheme: none
+  certificationImpact: not-applicable
+
+interfaces:
+
+  svc-tls:                      # service: others connect to the product
+    name: TODO                  # for example TLS on port 443
+    type: service
+    protocol: TLS
+    protocolVersion: "1.3"
+    endpointRole:client: endpoint:client
+    endpointRole:server: endpoint:server
+    keyExchange: TODO           # the groups that the PRODUCT uses by default, not the default of its library
+    encryption: AES-256-GCM
+    authentication: deployment-defined
+    protocolVersionsSupported: ["1.2", "1.3"]
+    keyExchangeSupported: [X25519MLKEM768, x25519, secp256r1]             # check this against your build
+    authenticationSupported: [ecdsa_secp256r1_sha256, rsa_pss_rsae_sha256]  # check this against your build
+    algorithmSelection: TODO    # the settings that choose the groups, the ciphers and the certificate
+    enablementMethod: TODO      # already-enabled, or configuration if post-quantum key exchange must be switched on
+    enablementSetting: TODO     # the exact setting that switches it on. Delete this line if it is already enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - TODO                    # what a reader must know: defaults, limits, and settings that switch it off
+    keysStoredIn: sto-serverkey
+    trustServiceDependencies: [certificate-authority, random-bit-generator]
+    terminatedBy: workload
+    capable: tls                # post-quantum options: tls, none, or a list of purposes (see README.md)
+    defaultState: TODO          # enabled or disabled in a new installation
+    uses: [sto-serverkey]
+    guidance:                   # the page that tells an operator how to configure this
+      url: TODO
+      comment: TODO
+
+  sto-serverkey:                # storage: keys and data that the product keeps
+    name: Private key of the server certificate
+    type: storage
+    encryption: deployment-defined
+    keyWrapping: none
+    keyWrappingSupported: none
+    implementingLibrary: *library
+    algorithmSelection: TODO    # who chooses the format of the key file, and the setting for its passphrase
+    enablementMethod: not-available
+    transitionMode: unknown
+    keysStoredIn: out-of-band
+    trustServiceDependencies: none
+    capable: none
+    defaultState: disabled
+    guidance:
+      url: TODO
+      comment: TODO
+
+references:
+  - type: advisories
+    url: TODO
+    context: advisories
+    comment: Security advisories of the project.
+  - type: security-contact
+    url: TODO
+    context: security-contact
+    comment: How to report a security problem.
+
+# ================================================ Level 2 and 3: what a real server permits and negotiates
+# If you have only the product record, delete everything below this line.
+# ${...} takes a value from the configuration or from its evidence file, so that nobody copies it by hand.
+deployment:
+  id: TODO                      # for example nginx-lab
+  name: TODO
+  description: >-
+    TODO The product and version, and where it runs. ${title}. It holds no real data.
+  tag: TODO                     # a name that is yours, for example tag:example.org,2027:cbom-lab/nginx
+
+evidence:
+  lab: ${name}                  # evidence/<configuration>.json, written by measure_tls.py
+
+configurations:                 # one or more. The name of each is also the name of its evidence file
+  default:
+    title: Every TLS setting at its default
+
+# Level 2: what the server permits
+configured:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab server: ${title}. The groups and cipher suites
+    were confirmed one at a time.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "What the server accepted: evidence/${name}.json."
+  subject:
+    absent:management-interface: configured-out-of-band
+  provides: [svc-tls]
+  interfaces:
+    svc-tls:
+      name: TODO                # for example TLS on web.lab.internal:443
+      type: service
+      protocol: TLS
+      protocolVersion: ${lab.acceptedVersions}
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:server
+      keyExchange: ${lab.acceptedGroups | groups}
+      encryption: ${lab.acceptedCipherSuites | ciphers}
+      authentication: ${lab.serverSignature}
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-serverkey
+      terminatedBy: workload
+    sto-serverkey:
+      name: Key file of the server certificate
+      type: storage
+      encryption: TODO          # none if the key file has no passphrase
+      keyWrapping: none
+      implementingLibrary: *library
+      correspondsTo: product
+
+# Level 3: what was negotiated
+observed:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The same lab server, seen by test clients: ${title}.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "Each connection, with what the client offered: evidence/${name}.json."
+  subject:
+    absent:management-interface: not-reached
+  interfaces:
+    svc-tls:
+      name: TODO                # the same as in the configured record
+      type: service
+      protocol: TLS
+      protocolVersion: ${lab | seen-versions}
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:server
+      keyExchange: ${lab | seen-groups}
+      encryption: ${lab | seen-ciphers}
+      authentication: ${lab.serverSignature}
+      implementingLibrary: *library
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      observationMethod: active-probe
+      observedAt: ${lab.observedAt}
+      integrationConstraints:
+        - A client that offered both X25519MLKEM768 and x25519 negotiated ${lab.connections.1.group}.
+        - >-
+          Every connection came from a test client. Some were limited on purpose to one group or to TLS 1.2; the
+          evidence states what each one offered.
+      terminatedBy: workload

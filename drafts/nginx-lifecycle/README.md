@@ -107,7 +107,7 @@ log. The evidence files list what each client offered beside what was negotiated
 | `evidence/key-shares.json` | The 72 handshakes behind item 7 |
 | `evidence/probe-<case>.json` | The signature of the server, and the groups and cipher suites it accepts, tested one at a time |
 | `evidence/mldsa.json`, `ocsp.json`, `upstream.json` | Three further experiments |
-| `build.py` | Writes every record. It reads the deployment values from `evidence/` |
+| `facts.yml` | The facts behind every record. The [starter kit](../real-example-kit) writes the records from this file and `evidence/` |
 | `lab/build_software.sh` | Builds OpenSSL 3.5.9 and nginx 1.30.6 from the release archives and checks their SHA-256 |
 | `lab/run_lab.sh` | Runs the three servers and the clients, and captures the traffic |
 | `lab/run_shares.sh` | Runs the key share test |
@@ -122,7 +122,7 @@ bash lab/build_software.sh <work directory>
 bash lab/run_lab.sh <work directory> evidence
 bash lab/run_shares.sh <work directory> evidence
 bash lab/run_probes.sh <work directory> evidence
-python3 build.py
+python3 ../real-example-kit/build.py .
 ```
 
 ## Limits
