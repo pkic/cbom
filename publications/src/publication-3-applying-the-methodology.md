@@ -644,9 +644,9 @@ A policy reads facts from one or more CBOMs and produces a dated result. The res
 
 | Policy                                           | Version | What it decides                                                                                                            |
 |-------------------------------|------------|---------------------------------------------------------|
-| `algorithm-transition` | 0.7     | Whether each algorithm is acceptable on a date, following the transition schedule in NIST IR 8547 (final)                  |
-| `readiness-gap`        | 0.7     | For each interface and purpose, the gap between what the product can do, what the deployment permits and what was observed |
-| `edge-posture`         | 0.6     | The post-quantum posture of a connection, read from the records of both its ends                                           |
+| `algorithm-transition` | 0.8     | Whether each algorithm is acceptable on a date, following the transition schedule in NIST IR 8547 (final)                  |
+| `readiness-gap`        | 0.8     | For each interface and purpose, the gap between what the product can do, what the deployment permits and what was observed |
+| `edge-posture`         | 0.7     | The post-quantum posture of a connection, read from the records of both its ends                                           |
 
 | Result                                                                         | Documents read                                 | Summary on 25 October 2026                                                                                 |
 |---------------------------|------------------------|------------------------------------------------|

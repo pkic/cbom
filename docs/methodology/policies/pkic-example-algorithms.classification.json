@@ -2,7 +2,7 @@
   "classificationFormat": "pkic.cbom.classification",
   "classificationFormatVersion": "0.1",
   "setId": "pkic.example.classification.algorithms",
-  "version": "0.4",
+  "version": "0.5",
   "title": "Example classification of the algorithm names used in the worked examples",
   "status": "illustrative",
   "$comment": "Facts about algorithms, not judgements: the family, the classical security strength in bits, and whether a cryptographically relevant quantum computer would break the algorithm. A policy refers to this set by its digest under classificationSource, and holds its own schedule or classes. The same facts can therefore serve several policies and several jurisdictions, and a correction is made once. The entries were moved here unchanged from the inline classification of policy-algorithm-transition 0.3, policy-edge-posture 0.2 and policy-readiness-gap 0.2, which held identical copies. Names follow the forms the examples use, including the CycloneDX cryptography registry form and some protocol code-point names; aligning these with the registry is open as cluster D of the decision backlog.",
@@ -56,7 +56,11 @@
         "RSA-PSS-SHA-384",
         "RSA-PSS-SHA-512",
         "RSA-OAEP-SHA-1-MGF1-SHA-1",
-        "RSA-OAEP-SHA-256-MGF1-SHA-256"
+        "RSA-OAEP-SHA-256-MGF1-SHA-256",
+        "rsa-sha2-256",
+        "rsa-sha2-512",
+        "rsa-sha2-256-cert-v01@openssh.com",
+        "rsa-sha2-512-cert-v01@openssh.com"
       ],
       "family": "RSA",
       "securityStrength": null,
@@ -66,7 +70,8 @@
     {
       "names": [
         "ffdhe2048",
-        "FFDHE-ffdhe2048"
+        "FFDHE-ffdhe2048",
+        "diffie-hellman-group14-sha256"
       ],
       "family": "FFDH",
       "securityStrength": 112,
@@ -83,6 +88,33 @@
     },
     {
       "names": [
+        "diffie-hellman-group16-sha512"
+      ],
+      "family": "FFDH",
+      "securityStrength": 152,
+      "quantumVulnerable": true,
+      "note": "The strength is the estimate of RFC 9142 for the 4096-bit group."
+    },
+    {
+      "names": [
+        "diffie-hellman-group18-sha512"
+      ],
+      "family": "FFDH",
+      "securityStrength": 200,
+      "quantumVulnerable": true,
+      "note": "The strength is the estimate of RFC 9142 for the 8192-bit group."
+    },
+    {
+      "names": [
+        "diffie-hellman-group-exchange-sha256"
+      ],
+      "family": "FFDH",
+      "securityStrength": null,
+      "quantumVulnerable": true,
+      "note": "The two ends agree on the size of the group, so the name gives no strength (R2-32)."
+    },
+    {
+      "names": [
         "X25519",
         "secp256r1",
         "P-256",
@@ -92,7 +124,20 @@
         "Ed25519",
         "ed25519",
         "ECDHE-secp256r1",
-        "ECDSA-secp256r1"
+        "ECDSA-secp256r1",
+        "curve25519-sha256",
+        "curve25519-sha256@libssh.org",
+        "ecdh-sha2-nistp256",
+        "ssh-ed25519",
+        "sk-ssh-ed25519@openssh.com",
+        "ssh-ed25519-cert-v01@openssh.com",
+        "sk-ssh-ed25519-cert-v01@openssh.com",
+        "ecdsa-sha2-nistp256",
+        "sk-ecdsa-sha2-nistp256@openssh.com",
+        "webauthn-sk-ecdsa-sha2-nistp256@openssh.com",
+        "ecdsa-sha2-nistp256-cert-v01@openssh.com",
+        "sk-ecdsa-sha2-nistp256-cert-v01@openssh.com",
+        "webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com"
       ],
       "family": "EC",
       "securityStrength": 128,
@@ -106,7 +151,14 @@
         "ecdsa_secp384r1_sha384",
         "ECDHE-secp384r1",
         "ECDSA-P-384-SHA-384",
-        "ECDSA-secp384r1"
+        "ECDSA-secp384r1",
+        "ecdh-sha2-nistp384",
+        "ecdsa-sha2-nistp384",
+        "sk-ecdsa-sha2-nistp384@openssh.com",
+        "webauthn-sk-ecdsa-sha2-nistp384@openssh.com",
+        "ecdsa-sha2-nistp384-cert-v01@openssh.com",
+        "sk-ecdsa-sha2-nistp384-cert-v01@openssh.com",
+        "webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com"
       ],
       "family": "EC",
       "securityStrength": 192,
@@ -130,7 +182,10 @@
         "ecdsa_secp521r1_sha512",
         "ECDHE-secp521r1",
         "ECDSA-P-521-SHA-512",
-        "ECDSA-secp521r1"
+        "ECDSA-secp521r1",
+        "ecdh-sha2-nistp521",
+        "ecdsa-sha2-nistp521",
+        "ecdsa-sha2-nistp521-cert-v01@openssh.com"
       ],
       "family": "EC",
       "securityStrength": 256,
@@ -160,11 +215,22 @@
         "ML-KEM-512",
         "MLKEM512",
         "MLKEM768",
-        "MLKEM1024"
+        "MLKEM1024",
+        "mlkem768x25519-sha256",
+        "mlkem768nistp256-sha256"
       ],
       "family": "ML-KEM",
       "quantumVulnerable": false,
       "note": "Hybrid groups are classified by their post-quantum component."
+    },
+    {
+      "names": [
+        "sntrup761x25519-sha512",
+        "sntrup761x25519-sha512@openssh.com"
+      ],
+      "family": "NTRU Prime",
+      "quantumVulnerable": false,
+      "note": "A hybrid, classified by its post-quantum component. It is not a NIST standard, so a policy whose target names the ML-KEM family does not accept it."
     },
     {
       "names": [
@@ -175,10 +241,15 @@
         "mldsa65",
         "mldsa87",
         "SLH-DSA-SHA2-128s",
-        "SLH-DSA-SHAKE-128s"
+        "SLH-DSA-SHAKE-128s",
+        "ssh-mldsa44-ed25519",
+        "ssh-mldsa87-p384",
+        "ssh-mldsa44-ed25519-cert",
+        "ssh-mldsa87-p384-cert"
       ],
       "family": "ML-DSA/SLH-DSA",
-      "quantumVulnerable": false
+      "quantumVulnerable": false,
+      "note": "Hybrid signatures are classified by their post-quantum component."
     },
     {
       "names": [
@@ -192,7 +263,13 @@
         "HS384",
         "HS512",
         "HMAC-SHA-256",
-        "HMAC-SHA-384"
+        "HMAC-SHA-384",
+        "aes128-gcm@openssh.com",
+        "aes256-gcm@openssh.com",
+        "chacha20-poly1305@openssh.com",
+        "aes128-ctr",
+        "aes192-ctr",
+        "aes256-ctr"
       ],
       "family": "symmetric",
       "quantumVulnerable": false,
@@ -219,6 +296,11 @@
       "version": "0.4",
       "date": "2026-12-19",
       "summary": "Adds the IANA TLS Supported Groups names of the pure ML-KEM groups (issue #141): MLKEM512, MLKEM768 and MLKEM1024, classified as ML-KEM-512, ML-KEM-768 and ML-KEM-1024 are. No earlier entry changes."
+    },
+    {
+      "version": "0.5",
+      "date": "2026-12-28",
+      "summary": "Adds the names that SSH uses for key exchange, signatures and ciphers, as OpenSSH 10.7 lists them (R2-59). They are classified as the algorithms they name are. sntrup761x25519-sha512 gets a family of its own, NTRU Prime. Methods that use SHA-1 are left out. No earlier entry changes."
     }
   ]
 }
