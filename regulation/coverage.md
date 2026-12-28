@@ -51,7 +51,7 @@ Recommends cryptographic mechanisms and key lengths, each with the period for wh
 
 ## Cyber Resilience Act, Regulation (EU) 2024/2847, Annex I
 
-EU, binding regulation, 2024-11-20. Applies to: Manufacturers of products with digital elements placed on the EU market. Reporting obligations apply from 11 September 2026, and the rest of the regulation from 11 December 2027.
+EU, binding regulation, 2024-11-20. Applies to: Manufacturers of products with digital elements placed on the EU market. The regulation applies from 11 December 2027, with two exceptions (Article 71(2)): the reporting obligations of Article 14 apply from 11 September 2026, and Chapter IV on the notification of conformity assessment bodies applies from 11 June 2026.
 
 Annex I sets essential cybersecurity requirements. Part I covers the properties of the product, including confidentiality by state-of-the-art encryption and the integrity of data, commands and configuration. Part II covers vulnerability handling, including documenting components in an SBOM that covers at least the top-level dependencies, and distributing updates securely. The cryptographic requirements of the harmonised standards are still being drafted. They include an allow list of mechanisms, key-management controls and crypto agility.
 
