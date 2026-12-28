@@ -31,10 +31,11 @@ result. The results for KX-01 and KX-03 are the same as those published in issue
 3. **An old configuration line switches the hybrid group off.** `X25519:prime256v1` was a normal value before
    the hybrid groups existed.
 4. **All three cases can cost a round trip, with opposite clients.** A TLS 1.3 client sends key shares for only some
-   of the groups that it lists. If the server ranks another group higher, it asks for that one with a
-   HelloRetryRequest. The default server does this to a client that sends a share for X25519 only, and ends with
-   X25519MLKEM768. The other two servers do it to a client that sends a share for the hybrid group only, and end
-   with X25519.
+   of the groups that it lists. The server asks for another group with a HelloRetryRequest if it ranks that group
+   higher, or if it does not permit a group that it got a share for. The default server does this to a client that
+   sends a share for X25519 only, and ends with X25519MLKEM768. The other two servers do it to a client that sends a
+   share for the hybrid group only, and end with X25519: `hybrid-not-preferred` ranks X25519 higher, and `hybrid-off`
+   does not permit the hybrid group.
 5. **nginx can log the negotiated group.** The variable `$ssl_curve` in `log_format` records it for each
    request. A failed handshake does not appear in the access log.
 6. **TLS 1.2 stays classical in all three cases.**
