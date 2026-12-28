@@ -26,7 +26,8 @@ From the repository root:
 bash publications/build.sh
 ```
 
-The build needs pandoc 3 and Python 3. By default the links point to
+The build needs pandoc 3.12.1 or later and Python 3. Older versions write a different file from the same source
+(checked with 3.12.1 to 3.15, 28 December 2026). By default the links point to
 the `main` branch, because Release 1 is not tagged yet. When the publications are
 issued and the repository is tagged (decision 0027), change the default in
 `build.sh` and `links.lua` to `release-1` and rebuild. To build against another tag
@@ -34,8 +35,9 @@ once, set `CBOM_TAG`, for example `CBOM_TAG=release-1 bash publications/build.sh
 To write the output
 somewhere other than `docs/assets/publications/`, set `OUT`.
 
-The build is reproducible. Building an unchanged source gives a byte-identical
-Word file, so git shows a Word file as changed only when its source changed.
+The build is reproducible. Building an unchanged source gives a Word file with the
+same contents. The bytes can still differ, because another version of Python can
+compress the file differently. Commit only the Word files whose source changed.
 The document's created and modified dates are taken from the draft date in its
 header line, for example "Working Draft 0.1 · Nov 26, 2026". Change that date
 when you issue a new draft.
