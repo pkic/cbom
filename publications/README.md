@@ -11,7 +11,7 @@ Markdown, not the Word files: a change made only in Word is lost at the next bui
 | `src/*.md` | One Markdown file per publication |
 | `src/media/<short>/` | The images of each publication |
 | `templates/reference.docx` | The Word template. Its styles, page size and margins are used for every publication |
-| `links.lua` | Rewrites relative links to a tag or branch on GitHub |
+| `links.lua` | Rewrites relative links to a tag or branch on GitHub, and marks landscape pages |
 | `postprocess.py` | Applies the house layout to the Word file that pandoc builds |
 | `build.sh` | Builds the Word files |
 | `add_links.py` | Turns file and folder names written as inline code into links, at their first mention in each chapter |
@@ -59,6 +59,8 @@ when you issue a new draft.
 - **Table column widths** are set by the number of dashes in each column of the
   separator row under the table header. The dashes in a row add up to about 100,
   so each count is a percentage of the text width.
+- **Wide tables.** Put `<!-- landscape -->` before the part that needs landscape pages, and
+  `<!-- portrait -->` after it, each on a line of its own. Do not leave out the second one.
 - **Images** go in `src/media/<short>/`, with the size given after the image,
   for example `{width="6.0in"}`.
 - **Straight quotation marks** are kept as they are. The build does not turn
