@@ -1,0 +1,87 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "Synthetic draft. Partial inventory for a linked-object example.",
+  "serialNumber": "urn:uuid:40c970de-f74c-4b89-9ca2-7809de863682",
+  "version": 2,
+  "metadata": {
+    "timestamp": "2026-12-28T10:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ]
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory",
+      "subject": {
+        "type": "file",
+        "bom-ref": "keccak.o",
+        "name": "keccak.o",
+        "version": "K2",
+        "hashes": [
+          {
+            "alg": "SHA-256",
+            "content": "1630f0ebbe10b035825fc34951b3a2baec981bd17611182eabf486952516de59"
+          }
+        ],
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "product"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "partial"
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "Example Lab (synthetic)"
+            }
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:generic/example/keccak.o@K2"
+              }
+            ]
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "algorithm",
+          "name": "Keccak-f[1600]",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "other"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "keccak.o",
+      "provides": [
+        "algorithm"
+      ]
+    }
+  ]
+}
