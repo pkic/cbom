@@ -589,6 +589,8 @@ class, and `not-applicable` means that no algorithm is applied for that purpose 
 Proposed. Report `not-applicable` for key establishment and entity authentication on a storage interface. Add
 SCRAM-SHA-256 to the classification set as not quantum-vulnerable, and decide whether a symmetric method meets the
 target or needs a class of its own. Correct the published result in the same change.
+From policy version 0.8 on, the second result is `unknown` and names SCRAM-SHA-256 (R2-59). It no longer misleads, but
+the question of how to classify a symmetric method stays open.
 
 **R2-57 — Whether a CBOM states how strong each finding is.**
 From: discussion #134, 13 to 24 December 2026. Settled: a CBOM should record the tool, its version, its inputs and
@@ -653,3 +655,25 @@ Still to decide:
   both executables are in use;
 - whether build provenance and test reports, which 12.4 names for future assurance profiles, are cited from the
   same record.
+
+**R2-59 — Algorithm names that the classification set does not know.**
+From: the OpenSSH 10.7p1 lab example, 28 December 2026. Settled: a policy takes its algorithm facts from a shared
+classification set (Publication 2, position 44), and a name that does not bind its parameter gets no strength
+(R2-32). Left: what a policy says about a name that is not in the set. The readiness-gap and edge-posture methods
+counted it as a name that misses the target, and did not say so. All four OpenSSH servers of the example were
+therefore reported as `capable-not-enabled`, although three of them had negotiated the ML-KEM hybrid. The set
+had no SSH names.
+Proposed, and applied in classification set 0.5, readiness-gap 0.8 and edge-posture 0.7.
+1. A finding lists the names that the set does not know, in `unclassified`.
+2. The method places the finding for each way in which the unknown names could be classified. If the class is always the
+   same, it is reported. If not, the class is `unknown` (`limit-unknown` in edge posture), and `possibleClasses` lists
+   the alternatives. This is the rule of R2-32 for names without a strength.
+3. The set gains the SSH names that OpenSSH 10.7 lists for key exchange, signatures and ciphers. Methods that use SHA-1
+   are left out.
+The published results for the example organisation do not change, apart from the policy versions and digests.
+Still to decide:
+- whether `sntrup761x25519-sha512`, the hybrid that older OpenSSH versions use, meets a post-quantum target. It is not
+  quantum-vulnerable, but it is not a NIST standard. The set gives it a family of its own, so each policy can decide;
+- what class an interface gets when its configuration permits both the target and a classical value and nothing was
+  observed. The method reports `capable-not-enabled` today, which says that the deployment does not permit the
+  target. This is wrong for the login with user keys in the OpenSSH example. Decide it together with case 1 of R2-48.

@@ -66,11 +66,10 @@ All ten documents are valid CycloneDX 2.0.
 
 ## Findings for the methodology
 
-1. **The example readiness-gap policy is wrong for all SSH records.** It reports `capable-not-enabled` for key
-   establishment and for the authentication of the server in all four cases, also where the hybrid method was used. The
-   example classification set has no entry for the names that SSH uses, such as `mlkem768x25519-sha256`. The evaluator
-   counts a name that it does not know as one that misses the target, and does not say so. With these names added to a
-   temporary copy of the set, the results are right:
+1. **The example readiness-gap policy did not know the names that SSH uses.** Up to version 0.7 it reports
+   `capable-not-enabled` for key establishment and for the authentication of the server in all four cases, also where the
+   hybrid method was used. The classification set had no entry for names such as `mlkem768x25519-sha256`, and the
+   evaluator counted an unknown name as one that misses the target. Version 0.8 corrects both (R2-59) and reports:
 
    | Case | Key establishment | Authentication of the server |
    |---|---|---|
@@ -79,7 +78,9 @@ All ten documents are valid CycloneDX 2.0.
    | `classical-only` | `capable-not-enabled` | `enabled-not-negotiated` |
    | `old-host-keys` | `enabled-not-negotiated` | `capable-not-enabled` |
 
-   `enabled-not-negotiated` is correct here, because some test clients used a classical method.
+   `enabled-not-negotiated` is correct here, because some test clients used a classical method. For the login with user
+   keys the policy still reports `capable-not-enabled`, although the servers permit ML-DSA keys. No record states what
+   was observed there, and the policy has no class for that case. R2-59 keeps this open.
 2. **The value `peer-decides` proposed in R2-48 describes SSH correctly.** Items 1 and 2 above are the measurement for it.
    Until the attribute is agreed, these records state the fact in `integrationConstraints`.
 3. **The type of the host key depends on the files that exist, not only on the settings.** A record that is derived from

@@ -52,7 +52,7 @@ lede: "Post-quantum key exchange and server authentication are both on by defaul
   <li><strong>Say who decides.</strong> A list of permitted methods does not show which one is used. In SSH the client's order decides. These records state this in <code>integrationConstraints</code>, and the working group is discussing an attribute for it (<a href="https://github.com/pkic/cbom/pull/207">question R2-48</a>).</li>
   <li><strong>Read the running server, not only its configuration file.</strong> The fourth server has the same settings as the first. Only its key files differ.</li>
   <li><strong>Treat key exchange and authentication separately.</strong> The third server is classical for key exchange and post-quantum for authentication. The fourth is the reverse.</li>
-  <li><strong>Check that your tools know the names.</strong> SSH has its own names for algorithms. Our example readiness-gap policy did not know them and gave wrong results, which we describe in the example's README.</li>
+  <li><strong>Check that your tools know the names.</strong> SSH has its own names for algorithms. Our example readiness-gap policy did not know them at first and gave wrong results. It now lists the names that it does not know.</li>
   <li><strong>Do not take the version from the banner alone.</strong> The build of tag <code>V_10_7_P1</code> calls itself 10.7p2.</li>
 </ul>
 

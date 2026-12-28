@@ -2,7 +2,7 @@
   "policyFormat": "pkic.cbom.policy",
   "policyFormatVersion": "0.2",
   "policyId": "pkic.example.policy.algorithm-transition",
-  "version": "0.7",
+  "version": "0.8",
   "title": "Quantum-vulnerable algorithm transition (NIST IR 8547, final)",
   "status": "illustrative",
   "interpretation": "mechanical",
@@ -28,11 +28,11 @@
   },
   "classificationSource": {
     "setId": "pkic.example.classification.algorithms",
-    "version": "0.4",
+    "version": "0.5",
     "file": "pkic-example-algorithms.classification.json",
     "digest": {
       "alg": "SHA-256",
-      "value": "95d615fe778ec58610d48e8ba126b5880de362274b209b15d910b7e09cf4c2be"
+      "value": "af010117a4413699b7f30174b641c639589a91bc2fcffa2a35eebe9abf4447f0"
     }
   },
   "schedule": [
@@ -61,6 +61,12 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.8",
+      "date": "2026-12-28",
+      "kind": "editorial",
+      "summary": "Uses classification set 0.5, which adds the names that SSH uses (R2-59). Findings on these names were unclassified before. The results of the published examples are the same apart from the policy version and digest."
+    },
     {
       "version": "0.7",
       "date": "2026-12-19",

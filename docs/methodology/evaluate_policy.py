@@ -217,6 +217,29 @@ def meets(policy_target, name, classify):
     return not fams or cls.get("family") in fams
 
 
+def unclassified(values, classify):
+    """The algorithm names among the values that the classification set does not know."""
+    out = []
+    for v in values:
+        if v not in LITERALS and v != "unknown" and v not in out and not classify(v):
+            out.append(v)
+    return out
+
+
+def decide_with_unknowns(decide, target, classify, names):
+    """Place a finding when some of its names may be missing from the classification set.
+
+    An unknown name is not evidence that the target is missed. The finding is placed as if no unknown name met the
+    target, as if every one did, and as if one of them did or did not. If the class is always the same, the unknown
+    names do not matter. If it differs, the class cannot be stated, and the finding says which are possible (R2-59)."""
+    def given(met):
+        return decide(lambda v: v in met or meets(target, v, classify))
+    first = given([])
+    cases = [[], names] + [[n] for n in names] + [[m for m in names if m != n] for n in names]
+    possible = sorted({given(met)[0] for met in cases})
+    return first, possible if len(possible) > 1 else None
+
+
 def readiness_gap(policy, docs, date, registry):
     classify = classifier(policy)
     by_stage = {}
@@ -270,28 +293,36 @@ def readiness_gap(policy, docs, date, registry):
                                     "configured": vc or None, "observed": vo or None}}
             latest = vo if o else vc
             latest_iface = o or c
-            ok = lambda vals: [v for v in vals if meets(target, v, classify)]
             stages_present = [v for v in (vp, vc, vo) if v]
-            if (conf or obs) and not (c or o):
-                cls = "not-deployed"
-            elif latest_iface is not None and all(as_list(latest_iface.get(a)) == ["none"]
-                                                  for a in ("keyExchange", "encryption", "authentication")):
-                cls = "unprotected"
-            elif stages_present and all(v == ["none"] for v in stages_present):
-                cls = "not-applicable"
-            elif latest and latest != ["none"] and all(meets(target, v, classify) for v in latest):
-                cls = "target-met"
-                if not o:
-                    finding["note"] = "configured, not observed"
-            elif c and ok(vc) and o and not all(meets(target, v, classify) for v in vo):
-                cls = "enabled-not-negotiated"
-            elif ok(capability) or entry.get("capabilityStatus") == "available":
-                cls = "capable-not-enabled" if (c or o) else "capable"
-            elif p is None:
-                cls = "unknown"
-                finding["note"] = "no product record to say what the product can do"
-            else:
-                cls = "not-capable"
+
+            def decide(met):
+                """The class and an optional note, for one way of judging whether a name meets the target."""
+                if (conf or obs) and not (c or o):
+                    return "not-deployed", None
+                if latest_iface is not None and all(as_list(latest_iface.get(a)) == ["none"]
+                                                    for a in ("keyExchange", "encryption", "authentication")):
+                    return "unprotected", None
+                if stages_present and all(v == ["none"] for v in stages_present):
+                    return "not-applicable", None
+                if latest and latest != ["none"] and all(met(v) for v in latest):
+                    return "target-met", None if o else "configured, not observed"
+                if c and any(met(v) for v in vc) and o and not all(met(v) for v in vo):
+                    return "enabled-not-negotiated", None
+                if any(met(v) for v in capability) or entry.get("capabilityStatus") == "available":
+                    return ("capable-not-enabled" if (c or o) else "capable"), None
+                if p is None:
+                    return "unknown", "no product record to say what the product can do"
+                return "not-capable", None
+
+            names = unclassified(capability + vc + vo, classify)
+            (cls, note), possible = decide_with_unknowns(decide, target, classify, names)
+            if names:
+                finding["unclassified"] = names
+            if possible:
+                cls, note = "unknown", "the classification set does not know every name that decides the class"
+                finding["possibleClasses"] = possible
+            if note:
+                finding["note"] = note
             if cls in ("not-capable", "capable", "capable-not-enabled") and entry:
                 finding["productCapability"] = {k: entry[k] for k in
                                                 ("capabilityStatus", "blockedBy", "roadmapRef") if k in entry}
@@ -363,7 +394,6 @@ def edge_posture(policy, docs, date, registry):
                          "product": product_entry(conf) or product_entry(obs)})
         for purpose, spec in policy["purposes"].items():
             attr, target = spec["attribute"], spec["target"]
-            meets_t = lambda v: meets(target, v, classify)
             rows, negotiated = [], []
             for e in ends:
                 permits = as_list(e["configured"].get(attr)) if e["configured"] else None
@@ -373,43 +403,59 @@ def edge_posture(policy, docs, date, registry):
                 negotiated += [s for s in seen if s not in negotiated]
                 rows.append({"end": "%s#%s" % (e["subject"], e["interface"]),
                              "records": [s for s in ("configured", "observed") if e[s]],
-                             "permits": permits, "observed": seen or None,
-                             "permitsTarget": None if permits is None else any(meets_t(p) for p in permits)})
+                             "permits": permits, "observed": seen or None})
             finding = {"edge": {"ends": [r["end"] for r in rows], "statedIn": sorted(stated_in)},
                        "purpose": purpose, "ends": rows, "negotiated": negotiated or None}
             latest = [e["observed"] or e["configured"] for e in ends]
-            known = [r["permitsTarget"] for r in rows]
-            if any(l is not None and all(as_list(l.get(a)) == ["none"]
-                                         for a in ("keyExchange", "encryption", "authentication"))
-                   for l in latest):
-                cls = "unprotected"
-            elif all(r["permits"] == ["none"] for r in rows):
-                cls = "not-applicable"
-            elif negotiated and all(meets_t(v) for v in negotiated):
-                cls = "target-met"
-            elif all(k is True for k in known):
-                if negotiated:
-                    cls = "fallback-or-intermediary"
+
+            def decide(met):
+                """The class and, for each end, whether it permits the target."""
+                known = [None if r["permits"] is None else any(met(p) for p in r["permits"]) for r in rows]
+                if any(l is not None and all(as_list(l.get(a)) == ["none"]
+                                             for a in ("keyExchange", "encryption", "authentication"))
+                       for l in latest):
+                    cls = "unprotected"
+                elif all(r["permits"] == ["none"] for r in rows):
+                    cls = "not-applicable"
+                elif negotiated and all(met(v) for v in negotiated):
+                    cls = "target-met"
+                elif all(k is True for k in known):
+                    if negotiated:
+                        cls = "fallback-or-intermediary"
+                    else:
+                        common = [p for p in rows[0]["permits"] if met(p) and
+                                  norm(p) in {norm(q) for q in rows[1]["permits"]}]
+                        cls = "target-met" if common else "no-common-target"
+                elif known.count(True) == 1 and known.count(False) == 1:
+                    cls = "limited-by-end"
+                elif all(k is False for k in known):
+                    cls = "neither-end-permits"
                 else:
-                    common = [p for p in rows[0]["permits"] if meets_t(p) and
-                              norm(p) in {norm(q) for q in rows[1]["permits"]}]
-                    cls = "target-met" if common else "no-common-target"
-                    if common:
-                        finding["note"] = "configured at both ends, not observed"
-            elif known.count(True) == 1 and known.count(False) == 1:
-                cls = "limited-by-end"
+                    cls = "limit-unknown"
+                return cls, known
+
+            names = unclassified([v for r in rows for v in r["permits"] or []] + negotiated, classify)
+            (cls, known), possible = decide_with_unknowns(decide, target, classify, names)
+            for r, k in zip(rows, known):
+                r["permitsTarget"] = None if k is False and any(v in names for v in r["permits"]) else k
+            if names:
+                finding["unclassified"] = names
+            if possible:
+                cls = "limit-unknown"
+                finding["possibleClasses"] = possible
+                finding["note"] = "the classification set does not know every name that decides the class"
+            elif cls == "target-met" and not negotiated:
+                finding["note"] = "configured at both ends, not observed"
+            elif cls == "limited-by-end":
                 lim = ends[known.index(False)]
                 finding["limitedBy"] = "%s#%s" % (lim["subject"], lim["interface"])
                 entry = ((lim["product"] or {}).get("_groups") or {}).get("capabilityByPurpose", {}).get(purpose, {})
                 if entry:
                     finding["productCapability"] = {k: entry[k] for k in
                                                     ("capabilityStatus", "blockedBy", "roadmapRef") if k in entry}
-            elif all(k is False for k in known):
-                cls = "neither-end-permits"
-            else:
-                cls = "limit-unknown"
+            elif cls == "limit-unknown":
                 finding["note"] = "no configured record states what %s permits" % " and ".join(
-                    r["end"] for r in rows if r["permitsTarget"] is None)
+                    r["end"] for r in rows if r["permits"] is None)
             finding["class"] = cls
             findings.append(finding)
     for u in unresolved:
