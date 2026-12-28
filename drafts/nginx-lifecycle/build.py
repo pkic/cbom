@@ -145,6 +145,8 @@ def product_interfaces():
                                        "X25519:prime256v1, switches the hybrid group off."),
             ("integrationConstraints", "ssl_ecdh_curve can also permit the hybrid group and prefer a classical one, for "
                                        "example X25519/X25519MLKEM768:prime256v1."),
+            ("integrationConstraints", "In ssl_ecdh_curve a colon puts groups on the same level and a slash ranks them. With "
+                                       "X25519MLKEM768:X25519, a client that sends a key share for X25519 only gets X25519."),
             ("integrationConstraints", "The hybrid group needs TLS 1.3. TLS 1.2 is permitted by default, so a TLS 1.2 client "
                                        "still negotiates a classical group."),
             ("integrationConstraints", "The variable $ssl_curve in a log_format records the negotiated group of each request."),

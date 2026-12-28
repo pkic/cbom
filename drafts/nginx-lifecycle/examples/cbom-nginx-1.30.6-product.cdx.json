@@ -305,6 +305,10 @@
             },
             {
               "name": "pkic:profile:integrationConstraints",
+              "value": "In ssl_ecdh_curve a colon puts groups on the same level and a slash ranks them. With X25519MLKEM768:X25519, a client that sends a key share for X25519 only gets X25519."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
               "value": "The hybrid group needs TLS 1.3. TLS 1.2 is permitted by default, so a TLS 1.2 client still negotiates a classical group."
             },
             {
