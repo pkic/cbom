@@ -1,0 +1,19 @@
+{%- comment -%}
+The table of records on a real example's page, from _data/examples.yml. The page sets 'example:' in its
+front matter to the example's id. 'Read' opens the record in the gallery, as a page with its verdicts.
+{%- endcomment -%}
+{%- assign e = site.data.examples.examples | where: "id", page.example | first -%}
+{%- assign prefix = e.folder | replace: "/", "--" | append: "--examples--" -%}
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Stage</th><th>What it describes</th><th>Open</th></tr></thead>
+  <tbody>
+  {%- for r in e.records %}
+    {%- assign id = r.file | remove: ".cdx.json" %}
+    <tr><td>{% if r.stage == "sbom" %}SBOM{% else %}<code>{% if r.stage == "product" %}implemented{% else %}{{ r.stage }}{% endif %}</code>{% endif %}</td>
+      <td>{{ r.what }}</td>
+      <td>{% unless r.stage == "sbom" %}<a href="{{ '/methodology/example.html' | relative_url }}?id={{ prefix }}{{ id }}">Read</a> · {% endunless %}<a href="https://raw.githubusercontent.com/pkic/cbom/main/{{ e.folder }}/examples/{{ r.file }}">JSON</a></td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>

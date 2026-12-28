@@ -1,0 +1,49 @@
+---
+layout: default
+title: Real examples
+eyebrow: CBOM Profiles · Working Group
+heading: Real examples
+lede: CBOMs of real open-source software that we built, ran and measured. Each one shows what the product can do, what a server was set up to permit, and what was negotiated on the network. Copy one to start your own.
+---
+
+<div class="card-grid">
+{% include example-cards.html %}
+</div>
+
+<div class="callout" style="margin-top:28px">
+  <strong>These examples are drafts.</strong> The working group wrote them, and the software projects have not
+  reviewed them. If you maintain one of these products, please <a href="{{ site.repo.issues }}/new/choose">tell us
+  what we got wrong</a>.
+</div>
+
+<h2 id="use">Use an example</h2>
+<ul>
+  <li><strong>Check your own server.</strong> Each page gives the commands that show whether your server uses post-quantum key exchange.</li>
+  <li><strong>See what a complete record looks like.</strong> Open any record as a readable page, with the result for each profile, or download its JSON.</li>
+  <li><strong>Copy a record.</strong> Change the values to describe your product, then test it in the <a href="{{ '/checker/' | relative_url }}">checker</a>.</li>
+</ul>
+
+<h2 id="own">Add your own</h2>
+<p>An example does not need to be complete. A product record on its own is useful, and the measured records can follow.</p>
+<ol>
+  <li><strong>Tell us which product.</strong> <a href="{{ site.repo.issues }}/new?template=real-example.md">Open an issue</a>, so that two people do not do the same work.</li>
+  <li><strong>Copy a folder.</strong> The <a href="{{ site.repo.url }}/tree/main/drafts/nginx-lifecycle">nginx folder</a> is the most complete. <code>build.py</code> writes the records, <code>lab/</code> runs the software and <code>evidence/</code> holds what was measured.</li>
+  <li><strong>Describe the product.</strong> Replace the nginx facts in <code>build.py</code> with your own. Give a source for each one.</li>
+  <li><strong>Run it and measure.</strong> Connect clients to a real server and record what each client offered and what was negotiated.</li>
+  <li><strong>Check the records and open a pull request.</strong> State what you did not test.</li>
+</ol>
+<p>At the moment this needs some Python. We plan a starter kit that does not.</p>
+
+<h2 id="wanted">Examples we would like</h2>
+<table>
+  <thead><tr><th>Product</th><th>What it would show</th></tr></thead>
+  <tbody>
+  {%- for w in site.data.examples.wanted %}
+    <tr><td>{{ w.name }}</td><td>{{ w.why }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+<p>A product record for the certificate authority EJBCA is already being written in <a href="{{ site.repo.url }}/pull/175">pull request #175</a>.</p>
+
+<h2 id="more">More examples</h2>
+<p>The <a href="{{ '/methodology/examples.html' | relative_url }}">examples gallery</a> lists every example record, including these. Many of the others describe invented organisations, and some break one rule on purpose to show what a failure looks like.</p>

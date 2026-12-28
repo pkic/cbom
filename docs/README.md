@@ -167,9 +167,13 @@ twenty files and was done with a script each time. That is why the include exist
 | `governance.html` | Governance: lifecycle, signing, provenance, stewardship |
 | `related-work.html` | Relationship to the PQC Maturity Model and other efforts |
 | `files.html` | Files and how to run them |
-| `measured-examples.html` | Records of real open-source software that the working group built, ran and observed. PostgreSQL is the first |
+| `measured-examples.html` | Redirect stub. The page is now the Real examples section, `examples/` |
 | `demo.html` | Interactive conformance evaluation |
 | `terms.html` | Terms and definitions (Reference group) |
+
+The Real examples section, `examples/`, has a landing page and one page for each product. The cards, the
+tables of records and the list of wanted products come from `_data/examples.yml`, whose header says how to
+add an example. These pages use the site layout, so `tools/preview.py` does not build them.
 
 The Use Cases section, for comparison, has eleven files:
 
