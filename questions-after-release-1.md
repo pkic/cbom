@@ -491,6 +491,22 @@ key shares of the first ClientHello in their order, and any HelloRetryRequest. L
 states that an endpoint asks for a retry to reach its preferred group.
 Test the attribute on the three nginx configurations of issue #190 before it enters a
 publication. Do not add the same for signatures or ciphers until an example needs it.
+Tested on paper, 28 December 2026, on seven lab configurations. The definition gives one clear answer for each:
+
+| Server | `keyExchangePreferred` |
+|---|---|
+| nginx `default` | `X25519MLKEM768` |
+| nginx `hybrid-not-preferred` | `x25519` |
+| nginx `hybrid-off` | `x25519` and `secp256r1`, which the configuration puts on the same level |
+| OpenSSH 10.7p1, all four configurations | `peer-decides` |
+
+The OpenSSH example (#218) measures the last value. Two of its servers permit the hybrid method and X25519, and list
+them in opposite orders. The OpenSSH 10.7 client negotiated the hybrid method with both. When it listed X25519 first,
+it negotiated X25519 with both.
+The class `permitted-not-preferred` must not be given to an interface that states `peer-decides`. Its operator can
+permit or refuse a method, but cannot prefer one.
+SSH applies the same rule to signatures and ciphers. Left open: whether `peer-decides` is stated once for the
+interface, or for each of the three.
 
 **R2-49 — Resolved profiles for tools, and a closed top level in the rules-file schema.**
 From: an external suggestion on a formal schema and "compiled" output for the rules files, 20 December 2026.
