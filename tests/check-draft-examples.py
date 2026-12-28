@@ -47,6 +47,8 @@ SA = "telecom-service-assurance/examples/"
 SAAS = "saas-services/examples/"
 PGL = "postgres-lifecycle/examples/cbom-postgresql-"
 PG = dr(PGL + "18.7-product.cdx.json")
+NGL = "nginx-lifecycle/examples/cbom-nginx-"
+NGX = dr(NGL + "1.30.6-product.cdx.json")
 SEPP = dr(NF + "cbom-open5gs-sepp-2.8.0-product.cdx.json")
 IED_LIB = [ex("cbom-ot-protection-ied-product.cdx.json"), ex("cbom-lib60870-2.4.1-product.cdx.json")]
 
@@ -80,6 +82,19 @@ CASES = [
     (dr(PGL + "lab-tls-hybrid-configured.cdx.json"), m("deployment-disclosure"), [PG], []),
     (dr(PGL + "lab-tls-hybrid-observed.cdx.json"), m("deployment-disclosure"),
      [PG, dr(PGL + "lab-tls-hybrid-configured.cdx.json")], []),
+    # nginx at three lifecycle stages, in three configurations measured on a lab server
+    (NGX, m("pqc-migration-extended"), [], []),
+    (NGX, m("procurement"), [], []),
+    (NGX, m("change-core"), [], ("count", 3)),
+    (dr(NGL + "lab-default-configured.cdx.json"), m("deployment-disclosure"), [NGX], []),
+    (dr(NGL + "lab-default-observed.cdx.json"), m("deployment-disclosure"),
+     [NGX, dr(NGL + "lab-default-configured.cdx.json")], []),
+    (dr(NGL + "lab-hybrid-off-configured.cdx.json"), m("deployment-disclosure"), [NGX], []),
+    (dr(NGL + "lab-hybrid-off-observed.cdx.json"), m("deployment-disclosure"),
+     [NGX, dr(NGL + "lab-hybrid-off-configured.cdx.json")], []),
+    (dr(NGL + "lab-hybrid-not-preferred-configured.cdx.json"), m("deployment-disclosure"), [NGX], []),
+    (dr(NGL + "lab-hybrid-not-preferred-observed.cdx.json"), m("deployment-disclosure"),
+     [NGX, dr(NGL + "lab-hybrid-not-preferred-configured.cdx.json")], []),
     # SaaS and cloud services
     (dr(SAAS + "cbom-keycloak-service-change-planning.cdx.json"), SCP, [], []),
     (dr(SAAS + "cbom-keycloak-service-key-custody.cdx.json"), SKC, [], []),

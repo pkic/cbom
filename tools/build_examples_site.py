@@ -57,6 +57,10 @@ STORIES = [
      "configured, as observed, and as a managed service, with the database at the far end of one "
      "connection.",
      [r"keycloak", r"postgres"]),
+    ("nginx", "nginx: one line decides the key exchange", "Generic",
+     "The same nginx build in three measured configurations. The default prefers the hybrid group, an old "
+     "configuration line switches it off, and a third setting permits it but prefers a classical group.",
+     [r"nginx"]),
     ("substation", "Substation automation", "Operational technology",
      "A protection IED, the IEC 60870-5-104 library a gateway embeds, and the substation system an "
      "integrator delivers from them.",
