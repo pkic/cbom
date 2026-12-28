@@ -1,0 +1,183 @@
+instrument:
+  id: no-nsm-pqc-roadmap-2026
+  title: "Overgang til kvantesikker kryptografi: nasjonalt veikart (national roadmap for the transition to quantum-safe cryptography), Norwegian National Security Authority (NSM)"
+  jurisdiction: "NO"
+  kind: national roadmap
+  published: 2026-12-15
+  appliesTo: "The timeline applies to organisations under the Norwegian Security Act (sikkerhetsloven) and Digital Security Act (digitalsikkerhetsloven). NSM recommends it to every organisation with systems and information to protect"
+  source: https://nsm.no/regelverk-og-hjelp/rad-og-anbefalinger/overgang-til-kvantesikker-kryptografi-nasjonalt-veikart
+  summary: >
+    Four steps: assess the risk, map the organisation's systems and its use of
+    cryptography, make a strategy, and migrate. Step 2 names the CBOM: a complete one for
+    each system and for the organisation as a whole, including the interfaces to other
+    systems and to internal and external networks. It points to NSM's list of what an
+    overview report on cryptographic resources and systems should hold (10 October 2023).
+    The strategy should be made by 1 January 2028. The most critical systems move by
+    1 January 2031, and the rest by 1 January 2035. After modernisation, a system's
+    interfaces are protected only by protocols that use post-quantum cryptography, and the
+    system is crypto-agile. The roadmap names no post-quantum algorithm and refers to NSM's
+    cryptographic recommendations of 2025, which this entry does not record. It advises against quantum
+    key distribution. Read in Norwegian on 2026-12-28.
+
+questions:
+  - id: NO-PQC-2-cbom
+    clause: "Step 2, item 3: a complete CBOM for each system and for the organisation as a whole, including the interfaces to other systems and to internal and external networks"
+    checked: primary
+    question: >
+      Which cryptography does each system use on each of its interfaces to other systems
+      and networks, and which components does the system depend on?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [P1, P4, I1, I2, I3, I4, I5, I9, I10, R1]
+      - profile: pkic.example.system-disclosure
+        rules: [P1, P2, I1, I3]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
+    rationale: >
+      The roadmap does not say what makes a CBOM complete, and names no format. The baseline
+      requires the protocol and algorithms of every interface, the implementing library of
+      each (which a producer may withhold), a link to the SBOM, and a statement of how
+      complete the declared interface set is. A system record joins the product records a
+      system is built from. The CBOM of the organisation as a whole is the collection of
+      these records; no profile describes an organisation.
+
+  - id: NO-PQC-2-report-items
+    clause: "Step 2, item 3, with NSM's list of information for an overview report on cryptographic resources and systems (10 October 2023)"
+    checked: primary
+    question: >
+      Does the record hold what NSM lists for each system: the algorithm and key length, the
+      protocols for key exchange and authentication, how keys are stored and protected, the
+      suppliers, the limits that hardware and software set, and whether the cryptography can
+      be replaced or updated?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [P3, I1, I3, I4, I5, I9]
+      - profile: pkic.example.pqc-migration
+        rules: [I6, I8, I9, R1]
+      - profile: pkic.example.pqc-migration-extended
+        rules: [I2, I7, I8, I9]
+      - profile: pkic.example.change-core
+        rules: [I13]
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The items about the product have a place in the profiles, some of them only in the
+      deeper ones: the baseline alone does not ask where keys are stored, what constrains an
+      integration, how an update is made or how long a version is supported. The other items
+      describe the organisation, its data or its contracts.
+    gap: >
+      Outside a CBOM of a product: whether the system runs on premises or in a cloud, who
+      provides the cloud service and in which country the data is stored, who has access to
+      the keys, how long the information must be protected and what it is worth, and
+      contract terms.
+
+  - id: NO-PQC-2-risk
+    clause: "Steps 1 and 2 (items 1 and 2): the information and systems the organisation manages, how long the information lives, and a risk level for each system"
+    checked: primary
+    question: >
+      Which interfaces carry information that must stay protected for a long time, and which
+      risk level does each system have?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I12]
+      - profile: pkic.example.deployment-disclosure
+        rules: [R3]
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The CBOM supplies the algorithm and, optionally, the kind of data an interface carries,
+      and a deployment record should point to the operator's data register. How long the
+      information lives and the risk level of a system are the organisation's own assessment.
+    gap: >
+      The lifetime and value of data stay with the organisation, in its own data register, as
+      for the NIS Cooperation Group roadmap (Q36 and Q37 of the question register).
+
+  - id: NO-PQC-2-suppliers
+    clause: "Step 2, item 4, and step 3, item 2: an overview of all suppliers, including suppliers of digital certificates, with products, contracts and contacts, and requirements on suppliers to move to quantum-safe standards"
+    checked: primary
+    question: >
+      Which suppliers does each system depend on for its cryptography, and what does each
+      supplier plan?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [P3, I9, R1]
+      - profile: pkic.example.pqc-migration
+        rules: [G1, R2]
+      - profile: pkic.example.pqc-migration-extended
+        rules: [I9]
+    levels: {expressible: "partly", required: "partly", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      The records name the product, the implementing library and, in the extended profile, the
+      trust services an interface depends on. The PQC migration profile requires a capability
+      status for every cryptographic purpose and asks for the supplier's roadmap.
+    gap: >
+      The contracts and the contact at each supplier are the organisation's own records.
+
+  - id: NO-PQC-3-strategy
+    clause: "Step 3: a strategy for the migration by 1 January 2028, with goals, deadlines, priorities and a budget"
+    checked: primary
+    question: >
+      Has the organisation made its strategy and its plan for modernisation by 1 January 2028?
+    evidence: []
+    levels: {expressible: "no", required: "no", evaluable: "no"}
+    verdict: out-of-scope
+    rationale: >
+      Whether a strategy exists is a fact about the organisation. A CBOM supplies facts that
+      the strategy is built from, and cannot show that it was made.
+
+  - id: NO-PQC-3-agility
+    clause: "Step 3, modernisation, property 2: protocols, applications, software, hardware and infrastructure allow an update or replacement without a long loss of operation"
+    checked: primary
+    question: >
+      Can the algorithms, keys and update verifier of each interface be replaced, and how is
+      the change made?
+    evidence:
+      - profile: pkic.example.change-core
+        rules: [I2, I3, I4, I7, I8, I13, I16, I19, I20, G1]
+    levels: {expressible: "yes", required: "yes", evaluable: "partly"}
+    verdict: deeper-profile
+    rationale: >
+      The change core requires the algorithms each interface supports, how a change is enabled
+      and updated, whether stored keys can be replaced and which algorithm verifies an update.
+      The baseline requires none of these, so a reader must ask for this profile by name.
+      How long an interruption may last is a criterion the roadmap leaves to the organisation.
+
+  - id: NO-PQC-2031-priority
+    clause: "Steps 3 and 4: the most critical systems move by 1 January 2031"
+    checked: primary
+    question: >
+      Has each of the most critical systems moved to post-quantum cryptography, and was it
+      seen to use it?
+    evidence:
+      - profile: pkic.example.deployment-disclosure
+        rules: [I1, I2, I3]
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I5, I10]
+    levels: {expressible: "yes", required: "yes", evaluable: "partly"}
+    verdict: partial
+    rationale: >
+      Deployment records state the cryptography of each deployed interface, with how and when
+      it was observed. Which systems are the most critical is the organisation's own
+      classification.
+    gap: >
+      Priority stays with the organisation. It is an input to the policy, not a fact in the
+      CBOM.
+
+  - id: NO-PQC-2035-migration
+    clause: "Step 3, modernisation, property 1, and step 4: every interface is protected only by protocols that use post-quantum cryptography, for the remaining systems by 1 January 2035"
+    checked: primary
+    question: >
+      Which public-key algorithms does each interface use for key establishment,
+      authentication and key wrapping, and which of them are not post-quantum?
+    evidence:
+      - profile: pkic.example.interface-disclosure
+        rules: [I3, I5, I10]
+    levels: {expressible: "yes", required: "yes", evaluable: "yes"}
+    verdict: sufficient
+    rationale: >
+      The baseline requires the key-exchange and authentication algorithms of every interface,
+      and the key-wrapping algorithm of every storage interface, with their parameter sets. A
+      policy can hold the 2035 date in the same form as the NIST IR 8547 schedule. The roadmap
+      does not say how a hybrid of a traditional and a post-quantum algorithm is counted, so
+      the policy states which reading it takes.
