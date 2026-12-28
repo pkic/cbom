@@ -1,0 +1,70 @@
+---
+layout: default
+title: OpenSSH 10.7p1
+example: openssh
+eyebrow: Real examples · Remote login
+heading: OpenSSH 10.7p1
+lede: "Post-quantum key exchange and server authentication are both on by default. The client decides, and a server that keeps its old host keys still signs classically."
+---
+
+<div class="callout"><strong>Draft.</strong> The working group wrote this example. The OpenSSH developers have not reviewed it.</div>
+
+<p>OpenSSH 10.7 was released on 28 December 2026. Its default lists start with the hybrid key exchange <code>mlkem768x25519-sha256</code> and with the hybrid signature <code>ssh-mldsa44-ed25519</code>. Whether a session uses them depends on two things: the client, and the host keys that the server has.</p>
+
+<h2>What we did</h2>
+<p>On 28 December 2026 we built OpenSSH 10.7p1 from source and ran the server with four configurations. We connected the same clients to each and captured the traffic.</p>
+
+<h2>What the records show</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Stage</th><th style="min-width:190px">Question it answers</th><th>Default</th><th>X25519 listed first</th><th>Classical methods only</th><th>Old host keys only</th></tr></thead>
+  <tbody>
+    <tr><td><code>implemented</code></td><td>What can the product do?</td><td colspan="4">It supports hybrid key exchange and hybrid signatures. All four configurations share this product record.</td></tr>
+    <tr><td><code>configured</code></td><td>Does this server permit hybrid key exchange?</td><td>Yes</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+    <tr><td><code>configured</code></td><td>Does this server have a post-quantum host key?</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+    <tr><td><code>observed</code></td><td>Which key exchange did the 10.7 client negotiate?</td><td>Hybrid</td><td>Hybrid</td><td>X25519</td><td>Hybrid</td></tr>
+    <tr><td><code>observed</code></td><td>How did the server sign?</td><td>ML-DSA-44 with Ed25519</td><td>ML-DSA-44 with Ed25519</td><td>ML-DSA-44 with Ed25519</td><td>Ed25519</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The second server lists X25519 first, and this changes nothing: SSH follows the order of the client. When we told the client to prefer X25519, both servers used X25519. <a href="nginx.html">nginx</a> behaves differently, because there the server can decide.</p>
+
+<h2 id="check">If you run an OpenSSH server</h2>
+<p>First see which key exchange methods and host key types your server offers. This command needs <code>ssh-keyscan</code> from OpenSSH 10.7:</p>
+<pre><code>ssh-keyscan -q -O json server.example.org</code></pre>
+<p>Look for <code>mlkem768x25519-sha256</code> in <code>kex_algs</code> and for <code>ssh-mldsa44-ed25519</code> in <code>server_host_key_algs</code>.</p>
+<p>If the key exchange method is missing, look for a <code>KexAlgorithms</code> line in the settings and remove it. If the host key type is missing on a 10.7 server, make the missing keys, then restart the server:</p>
+<pre><code>ssh-keygen -A</code></pre>
+<p>If your configuration names its host keys with <code>HostKey</code> lines, add a line for each new key.</p>
+<p>Then check what your own client negotiates:</p>
+<pre><code>ssh -v server.example.org true 2>&amp;1 | grep "kex: "</code></pre>
+<p>We also found the following:</p>
+<ul>
+  <li><strong>You cannot prefer a method on the server.</strong> You can only permit or refuse it. If you refuse the classical methods, clients without a hybrid method cannot connect.</li>
+  <li><strong>Existing users change over after one connection.</strong> A client that knew the server's Ed25519 key used that key once more. It then learned the new keys, and used ML-DSA from the second connection.</li>
+  <li><strong>User keys are still classical by default.</strong> <code>ssh-keygen</code> makes an ECDSA P-384 key. For a post-quantum key, use <code>ssh-keygen -t mldsa44-ed25519</code>.</li>
+  <li><strong>Older clients differ.</strong> The OpenSSH 9.6 client of Ubuntu 24.04 used an older hybrid method with the default server, and an Ed25519 host key. With the second server it fell back to X25519.</li>
+  <li><strong>The client warns you.</strong> With its default settings, the 10.7 client printed a warning when a connection did not use post-quantum key exchange.</li>
+</ul>
+
+<h2 id="lessons">If you write CBOMs</h2>
+<ul>
+  <li><strong>Say who decides.</strong> A list of permitted methods does not show which one is used. In SSH the client's order decides. These records state this in <code>integrationConstraints</code>, and the working group is discussing an attribute for it (<a href="https://github.com/pkic/cbom/pull/207">question R2-48</a>).</li>
+  <li><strong>Read the running server, not only its configuration file.</strong> The fourth server has the same settings as the first. Only its key files differ.</li>
+  <li><strong>Treat key exchange and authentication separately.</strong> The third server is classical for key exchange and post-quantum for authentication. The fourth is the reverse.</li>
+  <li><strong>Check that your tools know the names.</strong> SSH has its own names for algorithms. Our example readiness-gap policy did not know them and gave wrong results, which we describe in the example's README.</li>
+  <li><strong>Do not take the version from the banner alone.</strong> The build of tag <code>V_10_7_P1</code> calls itself 10.7p2.</li>
+</ul>
+
+<h2 id="records">The records</h2>
+<p>Every record is valid CycloneDX 2.0. <em>Read</em> opens it as a page, with the result for each profile.</p>
+{% include example-records.html %}
+<p>The <a href="{{ site.repo.url }}/tree/main/drafts/openssh-lifecycle">example's folder</a> also holds the evidence and the scripts. Its README explains how to repeat the lab and lists every result.</p>
+
+<h2 id="limits">Limits</h2>
+<p>The lab used one machine. The clients were OpenSSH 10.7, OpenSSH 9.6 and AsyncSSH. The records describe the server only. We did not test certificates, FIDO keys or agent forwarding, and we described password login from the source code. An OpenSSH package from a Linux distribution can use another version, other defaults and other rules for making host keys.</p>
+
+<p class="toolbar">
+  <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}">All real examples</a>
+  <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}#own">Add your own</a>
+</p>
