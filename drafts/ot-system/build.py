@@ -79,7 +79,7 @@ def profile():
                                         "conduit",
              "level": "MAY", "constraint": {"productAttribute": "targetLevels"},
              "withholdable": True, "list": True,
-             "note": "S5. The IEC 62443-3-3 target security level (SL-T) set for each zone and each conduit, one "
+             "note": "S5. The target security level (SL-T, IEC 62443-3-2) set for each zone and each conduit, one "
                      "entry per zone or conduit, written as the zone name or the conduit's bom-ref, an equals "
                      "sign, and sl-t-0 to sl-t-4. A target is a fact of the design. The achieved level (SL-A) is "
                      "the result of an assessment, which is a judgement, so the record does not carry it and "

@@ -17,7 +17,7 @@ and the stage `configured`. Two sector overlays extend it:
 
 | Overlay | Folder | Adds |
 | --- | --- | --- |
-| `ot-system` v0.2-draft | `drafts/ot-system/` | zones, conduits and the IEC 62443-3-3 level claimed |
+| `ot-system` v0.2-draft | `drafts/ot-system/` | zones, conduits and the target security levels (IEC 62443-3-2) |
 | `telecom-service-assurance` v0.1-draft | `drafts/telecom-service-assurance/` | the services each interface carries, and the operator boundary |
 
 ## Why S4 moved as well

@@ -24,7 +24,7 @@ SERIAL = {"product": "61850a1e-0b6c-4f2e-9d1a-161850000001",
           "sbom": "61850a1e-0b6c-4f2e-9d1a-1618500000b0"}
 SUBJECT_PURL = "pkg:github/mz-automation/libiec61850@v1.6.2"
 MBEDTLS_PURL = "pkg:github/mbed-tls/mbedtls@v3.6.0"
-SRC = "https://github.com/mz-automation/libiec61850/blob/v1.6/"
+SRC = "https://github.com/mz-automation/libiec61850/blob/v1.6.2/"
 
 
 def dump(obj):
@@ -96,7 +96,7 @@ def interfaces():
                                    "through TLSConfiguration_setMinTlsVersion and _setMaxTlsVersion. The library has "
                                    "no function for named groups or signature schemes."),
             ("integrationConstraints", "The brainpool groups (brainpoolP256r1, brainpoolP384r1, brainpoolP512r1) work only in TLS 1.2, and the FFDHE groups ffdhe3072 to ffdhe8192 only in TLS 1.3."),
-            ("integrationConstraints", "The library's own hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). This record describes the Mbed TLS 3.6 stock defaults."),
+            ("integrationConstraints", "The library's own hal/tls/mbedtls3/mbedtls_config.h is not used. build_info.h includes \"mbedtls_config.h\", and the compiler finds the Mbed TLS stock file in the same directory first; the library's file also holds an #error line (line 24). Where the library sets nothing in its own code, this record describes the Mbed TLS 3.6 stock defaults."),
             ("integrationConstraints", "Default maximum certificate size 8192 bytes "
                                        "(TLSConfiguration_setMaxCertificateSize)."),
             ("integrationConstraints", "Default minimum key length 1024 bits (TLSConfiguration_setMinimumKeyLength)."),
@@ -134,7 +134,7 @@ def interfaces():
                                        "application through RSession_addKey; the library has no group key "
                                        "distribution (IEC 62351-9). Encryption only in session protocol version 2."),
             ("keysStoredIn", "out-of-band")], state="enabled",
-            refs=guidance("https://github.com/mz-automation/libiec61850/tree/v1.6/src/r_session",
+            refs=guidance("https://github.com/mz-automation/libiec61850/tree/v1.6.2/src/r_session",
                           "Where the application adds keys and chooses the signature and encryption algorithms.")),
     ]
 
