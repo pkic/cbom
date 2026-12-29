@@ -5,23 +5,27 @@ instrument:
   kind: national roadmap
   published: 2026-12-15
   appliesTo: "The timeline applies to organisations under the Norwegian Security Act (sikkerhetsloven) and Digital Security Act (digitalsikkerhetsloven). NSM recommends it to every organisation with systems and information to protect"
-  source: https://nsm.no/regelverk-og-hjelp/rad-og-anbefalinger/overgang-til-kvantesikker-kryptografi-nasjonalt-veikart
+  source:
+    - https://nsm.no/regelverk-og-hjelp/rad-og-anbefalinger/overgang-til-kvantesikker-kryptografi-nasjonalt-veikart
+    - https://nsm.no/getfile.php/1315670-1797308221/NSM/Filer/Dokumenter/Rapporter/Overgang%20til%20kvantesikker%20kryptografi%20-%20nasjonalt%20veikart.pdf
   summary: >
     Four steps: assess the risk, map the organisation's systems and its use of
     cryptography, make a strategy, and migrate. Step 2 names the CBOM: a complete one for
     each system and for the organisation as a whole, including the interfaces to other
     systems and to internal and external networks. It points to NSM's list of what an
     overview report on cryptographic resources and systems should hold (10 October 2023).
-    The strategy should be made by 1 January 2028. The most critical systems move by
-    1 January 2031, and the rest by 1 January 2035. After modernisation, a system's
-    interfaces are protected only by protocols that use post-quantum cryptography, and the
-    system is crypto-agile. The roadmap names no post-quantum algorithm and refers to NSM's
-    cryptographic recommendations of 2025, which this entry does not record. It advises against quantum
-    key distribution. Read in Norwegian on 2026-12-28.
+    The mapping and the risk assessment are to be complete, and the strategy made, before 1
+    January 2028. The most critical systems move by 1 January 2031, and the rest by 1
+    January 2035. After modernisation, a system's interfaces are protected only by
+    protocols that use post-quantum cryptography, and the system is crypto-agile. The
+    roadmap names no post-quantum algorithm and refers to NSM's cryptographic
+    recommendations of 2025, which this entry does not record. It advises against quantum
+    key distribution. The page gives the deadlines; the CBOM is named only in the roadmap
+    itself, the PDF. Read in Norwegian on 2026-12-28.
 
 questions:
   - id: NO-PQC-2-cbom
-    clause: "Step 2, item 3: a complete CBOM for each system and for the organisation as a whole, including the interfaces to other systems and to internal and external networks"
+    clause: "Step 2, item 3, before 1 January 2028: a complete CBOM for each system and for the organisation as a whole, including the interfaces to other systems and to internal and external networks"
     checked: primary
     question: >
       Which cryptography does each system use on each of its interfaces to other systems
@@ -42,7 +46,7 @@ questions:
       these records; no profile describes an organisation.
 
   - id: NO-PQC-2-report-items
-    clause: "Step 2, item 3, with NSM's list of information for an overview report on cryptographic resources and systems (10 October 2023)"
+    clause: "Step 2, item 3, before 1 January 2028, with NSM's list of information for an overview report on cryptographic resources and systems (10 October 2023)"
     checked: primary
     question: >
       Does the record hold what NSM lists for each system: the algorithm and key length, the
@@ -72,7 +76,7 @@ questions:
       contract terms.
 
   - id: NO-PQC-2-risk
-    clause: "Steps 1 and 2 (items 1 and 2): the information and systems the organisation manages, how long the information lives, and a risk level for each system"
+    clause: "Steps 1 and 2 (items 1 and 2), before 1 January 2028: the information and systems the organisation manages, how long the information lives, and a risk level for each system"
     checked: primary
     question: >
       Which interfaces carry information that must stay protected for a long time, and which
@@ -93,7 +97,7 @@ questions:
       for the NIS Cooperation Group roadmap (Q36 and Q37 of the question register).
 
   - id: NO-PQC-2-suppliers
-    clause: "Step 2, item 4, and step 3, item 2: an overview of all suppliers, including suppliers of digital certificates, with products, contracts and contacts, and requirements on suppliers to move to quantum-safe standards"
+    clause: "Step 2, item 4, before 1 January 2028, and step 3, item 2: an overview of all suppliers, including suppliers of digital certificates, with products, contracts and contacts, and requirements on suppliers to move to quantum-safe standards"
     checked: primary
     question: >
       Which suppliers does each system depend on for its cryptography, and what does each
