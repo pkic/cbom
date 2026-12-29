@@ -10,7 +10,7 @@ kept outside the release as a living register.
 
 | Path | Contents |
 |---|---|
-| `catalogue/*.yaml` | One file for each instrument: its source, and one entry for each question a reader must answer to show compliance |
+| `catalogue/*.yaml` | One file for each instrument: its source (one URL, or a list), and one entry for each question a reader must answer to show compliance |
 | `coverage.md` | The coverage matrix, generated from the catalogue. Do not edit it by hand |
 | `../docs/methodology/regulation.html` | The same matrix as a page on the working group site, generated at the same time |
 | `../tools/build_regulatory_coverage.py` | Writes `coverage.md` |

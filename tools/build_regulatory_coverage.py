@@ -32,6 +32,10 @@ def load():
 def short(profile_id):
     return profile_id.replace("pkic.example.", "")
 
+def sources(ins):
+    """One URL, or a list of them."""
+    return [ins["source"]] if isinstance(ins["source"], str) else ins["source"]
+
 def one_line(text):
     return " ".join(str(text or "").split())
 
@@ -60,7 +64,7 @@ def render(docs):
                 f"{ins['jurisdiction']}, {ins['kind']}, {ins['published']}. Applies to: {one_line(ins['appliesTo'])}.", "",
                 one_line(ins["summary"]), ""]
         if ins.get("source"):
-            out += [f"Source: <{ins['source']}>", ""]
+            out += ["Source: " + ", ".join(f"<{s}>" for s in sources(ins)), ""]
         out += ["| Id | Clause | Question | Evidence | Expressible | Required | Evaluable | Verdict | Checked |",
                 "|---|---|---|---|---|---|---|---|---|"]
         for q in d["questions"]:
@@ -127,7 +131,8 @@ def render_page(docs):
                 f"  <p>{e(ins['jurisdiction'])}, {e(ins['kind'])}, {e(ins['published'])}. Applies to: {e(ins['appliesTo'])}.</p>",
                 f"  <p>{e(ins['summary'])}</p>"]
         if ins.get("source"):
-            out.append(f'  <p>Source: <a href="{html.escape(ins["source"])}">{html.escape(ins["source"])}</a></p>')
+            links = ", ".join(f'<a href="{html.escape(s)}">{html.escape(s)}</a>' for s in sources(ins))
+            out.append(f"  <p>Source: {links}</p>")
         out += ["  <table>", "    <thead><tr><th>Question</th><th>Evidence</th><th>Levels</th><th>Verdict</th></tr></thead>", "    <tbody>"]
         for q in d["questions"]:
             ev = "<br>".join(f"<code>{short(x['profile'])}</code> {', '.join(x['rules'])}" for x in q.get("evidence") or []) or "&mdash;"
