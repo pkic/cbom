@@ -628,18 +628,24 @@ state that an application performs an operation, and that a field for the analys
 (CycloneDX/specification discussion 1312). Use the CycloneDX field wherever one exists. For the rest, an
 annotation on the occurrence is possible, but its text is free, so the profile would also have to fix how the
 values are written.
-The discussion went further on 27 and 28 December 2026. The proposal takes in three points:
+The discussion went further on 27 and 28 December 2026. The proposal takes in five points:
 1. The three dimensions apply to every finding, not only to findings from a dependency. Defaults that a tool
    filled in were also found in programs' own code.
 2. The resolution is stated on the occurrence, not on the algorithm entry. In one CBOM, a single ML-KEM-768 entry
    has 195 occurrences. In 80 of them the name is a literal or a constant. In 22 it is the fallback of an
    environment variable, and in 11 of those 22 the program ran ML-KEM-1024.
 3. The runtime observation belongs with the method of each source of facts (R2-46). A tool that only reads code
-   states `not-assessed` once for that source. A finding carries its own value only where it differs. This point
-   was proposed by one contributor in answer to a question from the other. The lifecycle stage cannot replace it,
-   because it says when the document was made and not what was looked at.
-Still to decide: whether the kind is also stated on the occurrence, and at which level a profile asks for each
-dimension. One suggestion is to require them for dependency findings first and to recommend them elsewhere.
+   states `not-assessed` once for that source. A finding carries its own value only where it differs. The lifecycle
+   stage cannot replace it, because it says when the document was made and not what was looked at.
+4. The kind is stated on the occurrence too. When the code of the example above is scanned together with its key and
+   certificate files, the ML-KEM-768 entry has 197 occurrences: the 195 calls, one public key file and one
+   certificate. One kind for the whole entry would be wrong for some of them.
+5. A fifth kind, `material`, says that a key or a certificate is present. A `reference` is only a name in a text.
+   Neither shows that anything ran. Where the key or the certificate has an entry of its own, the occurrence is
+   recorded there, and that entry is linked to the algorithm. The file is then not counted a second time among the
+   occurrences of the algorithm.
+Still to decide: whether `material` is the right word, and at which level a profile asks for each dimension. One
+suggestion is to require them for dependency findings first and to recommend them elsewhere.
 Decide this together with R2-46.
 
 **R2-58 — Whether a product record can cite the CBOM of a library that is linked into it.**
