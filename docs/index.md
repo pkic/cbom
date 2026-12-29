@@ -20,6 +20,7 @@ title: Overview
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="{{ '/methodology/introduction.html' | relative_url }}">Read the methodology</a>
+      <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}">See real examples</a>
       <a class="btn btn-ghost" href="{{ '/checker/' | relative_url }}">Check your CBOM</a>
       <a class="btn btn-ghost" href="#publications">Download the publications</a>
       <a class="btn btn-ghost" href="{{ site.wg.charter }}">Read the charter</a>
@@ -64,6 +65,18 @@ title: Overview
   </div>
 </section>
 
+<section class="band" id="real-examples">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Real examples</h2>
+      <p>CBOMs of real open-source software that we built, ran and measured. Copy one to start your own.</p>
+    </div>
+    <div class="card-grid">
+      {% include example-cards.html %}
+    </div>
+  </div>
+</section>
+
 <section class="wrap cards-section">
   <div class="section-head">
     <h2>Application domain documents</h2>
@@ -71,7 +84,7 @@ title: Overview
   </div>
   <div class="card-grid">
     <a class="feature-card" href="{{ '/assets/publications/CBOM-Profiles-Application-domain-Operational-technology.docx' | relative_url }}" download>
-      <span class="card-kicker">Working Draft 0.2</span>
+      <span class="card-kicker">Working Draft 0.3</span>
       <h3>Operational technology</h3>
       <p>What is specific to industrial control and substation automation: system records,
          certification impact, firmware and long equipment lifetimes, and the OT protocols
@@ -210,6 +223,13 @@ title: Overview
          governance — with a worked Keycloak example and a conformance check you can run.</p>
       <span class="card-cta">Read the methodology &#8594;</span>
     </a>
+    <a class="feature-card" href="{{ '/examples/' | relative_url }}">
+      <span class="card-kicker">{{ site.data.examples.examples | size }} products measured</span>
+      <h3>Real examples</h3>
+      <p>What real software can do, what a server permits and what it negotiates, with the records to
+         copy and the commands to check your own server.</p>
+      <span class="card-cta">See the examples &#8594;</span>
+    </a>
     <a class="feature-card" href="{{ '/use-cases/' | relative_url }}">
       <span class="card-kicker">3 worked · 2 drafted</span>
       <h3>Use cases</h3>
@@ -235,7 +255,7 @@ title: Overview
       <span class="card-cta">Browse the register &#8594;</span>
     </a>
     <a class="feature-card" href="{{ '/methodology/regulation.html' | relative_url }}">
-      <span class="card-kicker">12 instruments</span>
+      <span class="card-kicker">14 instruments</span>
       <h3>Regulation</h3>
       <p>For each regulation and policy, whether a CBOM that conforms to a profile gives a
          reader the facts needed to show the instrument is met, clause by clause, with the gaps.</p>

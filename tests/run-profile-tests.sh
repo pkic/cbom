@@ -930,6 +930,12 @@ printf '%s\n' "$OUT" | tail -1 | sed 's/^/  /'
 if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else printf '%s\n' "$OUT" | grep FAIL -A2; failed=$((failed + 1)); fi
 
 echo
+echo "The starter kit for real examples writes the published records, and its template conforms"
+OUT="$("$PY" "$ROOT/tests/check-real-example-kit.py" 2>&1)"; RC=$?
+printf '%s\n' "$OUT" | tail -1 | sed 's/^/  /'
+if [ "$RC" -eq 0 ]; then passed=$((passed + 1)); else printf '%s\n' "$OUT" | grep FAIL -A3; failed=$((failed + 1)); fi
+
+echo
 echo "The examples catalogue matches the test cases"
 OUT="$("$PY" "$ROOT/tools/build_examples_catalogue.py" --check 2>&1)"; RC=$?
 printf '%s\n' "$OUT" | sed 's/^/  /'
@@ -1039,6 +1045,13 @@ sys.exit(0 if ok and all(ok) and r['policy']['version'] and r['evaluationDate'] 
   ok "a result names the policy version, the date, and every CBOM by digest"
 else
   bad "a result names the policy version, the date, and every CBOM by digest" "missing fields"
+fi
+
+OUT="$("$PY" "$ROOT/tests/check-policy-names.py" 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ]; then
+  ok "an algorithm name that the classification set does not know is listed, and never counts as a missed target"
+else
+  bad "an algorithm name that the classification set does not know is listed, and never counts as a missed target" "$(printf '%s\n' "$OUT" | grep FAIL)"
 fi
 
 # ------------------------------------------------------- demonstration page ---

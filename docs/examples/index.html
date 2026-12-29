@@ -1,0 +1,58 @@
+---
+layout: default
+title: Real examples
+eyebrow: CBOM Profiles · Working Group
+heading: Real examples
+lede: CBOMs of real open-source software that we built, ran and measured. Each one shows what the product can do, what a server was set up to permit, and what was negotiated on the network. Copy one to start your own.
+---
+
+<div class="card-grid">
+{% include example-cards.html %}
+</div>
+
+<div class="callout" style="margin-top:28px">
+  <strong>These examples are drafts.</strong> The working group wrote them, and the software projects have not
+  reviewed them. If you maintain one of these products, please <a href="{{ site.repo.issues }}/new/choose">tell us
+  what we got wrong</a>.
+</div>
+
+<h2 id="use">Use an example</h2>
+<ul>
+  <li><strong>Check your own server.</strong> Each page gives the commands that show whether your server uses post-quantum key exchange.</li>
+  <li><strong>See what a complete record looks like.</strong> Open any record as a readable page, with the result for each profile, or download its JSON.</li>
+  <li><strong>Copy a record.</strong> Change the values to describe your product, then test it in the <a href="{{ '/checker/' | relative_url }}">checker</a>.</li>
+</ul>
+
+<h2 id="own">Add your own</h2>
+<p>The <a href="{{ site.repo.url }}/tree/main/drafts/real-example-kit">starter kit</a> is a file that you fill in and two commands. You do not need to write any Python. Each level is useful on its own, so you can start with the first:</p>
+<table>
+  <thead><tr><th>Level</th><th>What you describe</th><th>What you need</th></tr></thead>
+  <tbody>
+    <tr><td>1. Product record</td><td>What the product can do</td><td>The documentation or the source code</td></tr>
+    <tr><td>2. Configured record</td><td>What one server permits</td><td>A server that you run</td></tr>
+    <tr><td>3. Observed record</td><td>What was negotiated with it</td><td>The same server</td></tr>
+  </tbody>
+</table>
+<ol>
+  <li><strong>Tell us which product.</strong> <a href="{{ site.repo.issues }}/new?template=real-example.md">Open an issue</a>, so that two people do not do the same work.</li>
+  <li><strong>Copy the kit's <code>facts.yml</code></strong> and replace every <code>TODO</code>. Give only facts that you can support.</li>
+  <li><strong>Measure your server.</strong> One command tests what a TLS server permits and negotiates. Skip this step for a product record.</li>
+  <li><strong>Write and check the records.</strong> A second command writes the CBOMs and tells you what is missing.</li>
+  <li><strong>Open a pull request.</strong> State what you did not test.</li>
+</ol>
+<p>The <a href="{{ site.repo.url }}/blob/main/drafts/real-example-kit/README.md">kit's guide</a> explains each step. All the examples here are made with the same kit.</p>
+<p class="toolbar"><a class="btn btn-ghost" href="{{ site.repo.url }}/tree/main/drafts/real-example-kit">Open the starter kit</a></p>
+
+<h2 id="wanted">Examples we would like</h2>
+<table>
+  <thead><tr><th>Product</th><th>What it would show</th></tr></thead>
+  <tbody>
+  {%- for w in site.data.examples.wanted %}
+    <tr><td>{{ w.name }}</td><td>{{ w.why }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+<p>A product record for the certificate authority EJBCA is already being written in <a href="{{ site.repo.url }}/pull/175">pull request #175</a>.</p>
+
+<h2 id="more">More examples</h2>
+<p>The <a href="{{ '/methodology/examples.html' | relative_url }}">examples gallery</a> lists every example record, including these. Many of the others describe invented organisations, and some break one rule on purpose to show what a failure looks like.</p>

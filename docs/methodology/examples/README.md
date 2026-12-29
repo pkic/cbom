@@ -127,6 +127,17 @@ These records belong to application-domain documents that are still drafts. They
 | [`cbom-nginx-lab-hybrid-off-observed.cdx.json`](../../../drafts/nginx-lifecycle/examples/cbom-nginx-lab-hybrid-off-observed.cdx.json) | deployment-disclosure | conforms |
 | [`cbom-nginx-lab-hybrid-not-preferred-configured.cdx.json`](../../../drafts/nginx-lifecycle/examples/cbom-nginx-lab-hybrid-not-preferred-configured.cdx.json) | deployment-disclosure | conforms |
 | [`cbom-nginx-lab-hybrid-not-preferred-observed.cdx.json`](../../../drafts/nginx-lifecycle/examples/cbom-nginx-lab-hybrid-not-preferred-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openssh-10.7p1-product.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-10.7p1-product.cdx.json) | pqc-migration-extended | conforms |
+| [`cbom-openssh-10.7p1-product.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-10.7p1-product.cdx.json) | procurement | conforms |
+| [`cbom-openssh-10.7p1-product.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-10.7p1-product.cdx.json) | change-core | does not conform: gap analysis, 2 failing MUST checks |
+| [`cbom-openssh-lab-default-configured.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-default-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openssh-lab-default-observed.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-default-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openssh-lab-classical-first-configured.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-classical-first-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openssh-lab-classical-first-observed.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-classical-first-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openssh-lab-classical-only-configured.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-classical-only-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openssh-lab-classical-only-observed.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-classical-only-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openssh-lab-old-host-keys-configured.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-old-host-keys-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openssh-lab-old-host-keys-observed.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-old-host-keys-observed.cdx.json) | deployment-disclosure | conforms |
 | [`cbom-keycloak-service-change-planning.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-change-planning.cdx.json) | service-change-planning (draft) | conforms |
 | [`cbom-keycloak-service-key-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody.cdx.json) | service-key-custody (draft) | conforms |
 | [`cbom-keycloak-service-key-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody.cdx.json) | service-key-custody-restricted (draft) | conforms |

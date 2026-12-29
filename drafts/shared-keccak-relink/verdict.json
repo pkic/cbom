@@ -1,0 +1,95 @@
+{
+  "id": "V1",
+  "synthetic": true,
+  "issued": "2026-12-28T11:30:00Z",
+  "policy": {
+    "rule": "README.md#applicability-v1",
+    "documentSHA256": "147ba8cb60b0632ac05490848be3f00481f4c129e80c7c4785b1f6b09689667f"
+  },
+  "records": {
+    "D1": {
+      "bomLink": "urn:cdx:d71d3bce-8f6e-4656-af67-ffc607c82318/1",
+      "path": "examples/cbom-keccak-d1.cdx.json",
+      "sha256": "e274a35d330325abe9849ffca0035294f04ed720617b873041d5e233b0202cf1"
+    },
+    "C1": {
+      "bomLink": "urn:cdx:74c61425-7bb0-45a7-8c08-04d248f7f3de/1",
+      "path": "examples/cbom-client-c1.cdx.json",
+      "sha256": "a83fda61de22cd705911f1293435a6415290514b1ce60b43bd71475ce7b3ab15"
+    },
+    "S1": {
+      "bomLink": "urn:cdx:bd5e3bb6-afe3-4ce9-ae34-fdf2ee52c3db/1",
+      "path": "examples/cbom-service-s1.cdx.json",
+      "sha256": "3d7172741e7996a41306a4a759161d09980c3dc2f3e572ec6b49944791b673df"
+    },
+    "D2": {
+      "bomLink": "urn:cdx:11cecaee-1bbb-48fe-8e0e-79787fe9a178/1",
+      "path": "examples/cbom-keccak-d2.cdx.json",
+      "sha256": "2a0a2df4803da262b6f425adfeffeab52d61461b704c478787c59c527fef4170"
+    },
+    "C2": {
+      "bomLink": "urn:cdx:f68fe6ab-51cf-4661-8fd7-e525ea0b652e/1",
+      "path": "examples/cbom-client-c2.cdx.json",
+      "sha256": "01e368ec18ce6f744719f52d2e888330241c2fdad000c4380a66351a80435c93"
+    },
+    "S2": {
+      "bomLink": "urn:cdx:ae551d87-0687-4f05-beb7-24764e35e472/1",
+      "path": "examples/cbom-service-s2.cdx.json",
+      "sha256": "05feebf82b6980458e72db95f1d8fc8c74b041eec9a9d070c50c9ed2170d8cd0"
+    }
+  },
+  "evidence": {
+    "B1": {
+      "path": "evidence/build-provenance.json",
+      "sha256": "aae67330741203f0bc2e9bbd2f45e549d84163148941055432d0f525bcb997eb"
+    },
+    "T1": {
+      "path": "evidence/test-report.json",
+      "sha256": "6f25725b0d6783f7dca439b192c888d1519fb848bf08d5757be0337543314e2e"
+    }
+  },
+  "scope": {
+    "functionalPerProduct": [
+      "key generation",
+      "encapsulation",
+      "decapsulation",
+      "key checks"
+    ],
+    "serviceOnly": "independent rebuild receipt"
+  },
+  "stillApplies": {
+    "linked": [
+      "C1",
+      "S1",
+      "D1"
+    ],
+    "client": "4/4",
+    "service": "4/5",
+    "basis": "B1 identifies K1 in both outputs. T1 covers those outputs. No rebuild receipt."
+  },
+  "planAtStaging": {
+    "at": "2026-12-28T10:00:00Z",
+    "target": "K2",
+    "dependency": "D2",
+    "unchanged": [
+      "C1",
+      "S1",
+      "D1"
+    ],
+    "client": "0/4",
+    "service": "0/5",
+    "basis": "K2 was staged. Neither executable contained it."
+  },
+  "afterRelink": {
+    "linked": [
+      "C2",
+      "S2",
+      "D2"
+    ],
+    "client": "0/4",
+    "service": "0/5",
+    "basis": "Both executable digests changed. B1 and T1 cover neither.",
+    "needed": "Bind the K2 link to both new outputs, repeat four checks on each and obtain the service rebuild receipt."
+  },
+  "decision": "Hold the planned K2 release pending fresh evidence."
+}

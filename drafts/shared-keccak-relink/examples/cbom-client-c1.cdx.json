@@ -1,0 +1,183 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "Synthetic draft. Partial inventory for a linked-object example.",
+  "serialNumber": "urn:uuid:74c61425-7bb0-45a7-8c08-04d248f7f3de",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-28T09:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ]
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory",
+      "subject": {
+        "type": "application",
+        "bom-ref": "client",
+        "name": "client",
+        "version": "C1",
+        "hashes": [
+          {
+            "alg": "SHA-256",
+            "content": "f9e3a267860a680acf9fd93aebd9d7fec39158e9265e62f7676eaa6021f3cf65"
+          }
+        ],
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "product"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "partial"
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "Example Lab (synthetic)"
+            }
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:generic/example/client@C1"
+              }
+            ]
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "algorithm",
+          "name": "ML-KEM-768",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "kem",
+              "algorithmFamily": "ML-KEM",
+              "parameterSetIdentifier": "768"
+            }
+          }
+        },
+        {
+          "type": "file",
+          "bom-ref": "keccak.o",
+          "name": "keccak.o",
+          "version": "K1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "00a88db11c01d8c17873d5d1274ab909eb04d5c19bd4cb2db019f7c8bbd007af"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "bom",
+              "url": "urn:cdx:d71d3bce-8f6e-4656-af67-ffc607c82318/1#keccak.o",
+              "comment": "examples/cbom-keccak-d1.cdx.json",
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "e274a35d330325abe9849ffca0035294f04ed720617b873041d5e233b0202cf1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "tls",
+          "name": "Example TLS interface",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "interconnect"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "client",
+      "provides": [
+        "algorithm"
+      ],
+      "dependsOn": [
+        "keccak.o"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:d71d3bce-8f6e-4656-af67-ffc607c82318/1",
+      "comment": "examples/cbom-keccak-d1.cdx.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e274a35d330325abe9849ffca0035294f04ed720617b873041d5e233b0202cf1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ]
+    },
+    {
+      "type": "attestation",
+      "url": "https://example.org/shared-keccak-relink/evidence/build-provenance.json",
+      "comment": "evidence/build-provenance.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aae67330741203f0bc2e9bbd2f45e549d84163148941055432d0f525bcb997eb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "build-provenance"
+        }
+      ]
+    },
+    {
+      "type": "test-report",
+      "url": "https://example.org/shared-keccak-relink/evidence/test-report.json",
+      "comment": "evidence/test-report.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6f25725b0d6783f7dca439b192c888d1519fb848bf08d5757be0337543314e2e"
+        }
+      ]
+    }
+  ]
+}

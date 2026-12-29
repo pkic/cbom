@@ -483,26 +483,30 @@ references:
       before sharing a plan (compare [M20]).
 
   - id: M22
-    doc: ETSI TS 119 312 V2.1.1
+    doc: ETSI TS 119 312 V2.2.1
     title: Electronic Signatures and Trust Infrastructures (ESI); Cryptographic Suites
     org: ETSI
-    date: 2026-06
+    date: 2026-12
     category: methodology
     jurisdiction: global
     status: current
-    url: https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.01.01_60/ts_119312v020101p.pdf
-    tags: [etsi, eidas, trust-services, algorithms, pqc]
+    url: https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf
+    tags: [etsi, eidas, trust-services, algorithms, pqc, cbom]
     notes: >-
-      Cryptographic suites for digital signatures, timestamps and related certificates, built on
-      ECCG Agreed Cryptographic Mechanisms version 2.0 (April 2025), since replaced by [E15]. A
-      voluntary specification: ETSI EN 319 411-1 V1.5.1 recommends it for CA key algorithms and
-      lengths (GEN-6.5.1-06, -07), while for qualified certificates Implementing Regulation (EU)
-      2025/1943 requires the ECCG mechanisms [E15] instead (OVR-6.5.1-01A, -01B). It recommends
-      ML-DSA-44/65/87 (pure ML-DSA only) and the 192- and 256-bit SLH-DSA parameter sets; for
-      timestamps (Annex A, Tables A.8 and A.9) TSU keys should support SLH-DSA, XMSS or LMS,
-      and post-quantum cryptography is required for archiving beyond 20 years. Clause 8.4 sets
-      end dates for RSA key sizes; scheduling of the post-quantum transition is planned for a
-      separate document under development (Scope, NOTE 1).
+      Cryptographic suites for digital signatures, timestamps and related certificates and, new
+      in this version, for the confidentiality of trust-service data (ML-KEM, normally only in a
+      hybrid, 6.5.3). Built on ECCG Agreed Cryptographic Mechanisms version 2.0 (April 2025),
+      since replaced by [E15]. A voluntary specification: ETSI EN 319 411-1 V1.5.1 recommends it
+      for CA key algorithms and lengths (GEN-6.5.1-06, -07), while for qualified certificates
+      Implementing Regulation (EU) 2025/1943 requires the ECCG mechanisms [E15] instead
+      (OVR-6.5.1-01A, -01B). The suites are also published as a CBOM: Annex C.3 (informative)
+      names a CycloneDX 1.7 file, 19312cbom.cdx.json, whose metadata still reads "draft V2.1.6
+      (2026-11)". ML-DSA (pure ML-DSA only) should be used in a hybrid with a classical
+      algorithm, not stand-alone, and ML-DSA-44 is restricted (6.2.2.5); the 192- and 256-bit
+      SLH-DSA parameter sets may be used stand-alone (6.2.2.6). TSU keys should support SLH-DSA,
+      XMSS or LMS (Table A.9); for timestamps kept for more than 20 years the TSU should use one
+      of them or a hybrid (A.9). RSA keys of 1,900 to 2,999 bits shall not be used for new
+      certificates after 31 December 2026, nor at all after 31 December 2028 (8.4).
 
   - id: M23
     doc: NAESB WEQ-010, WEQ Version 004.1
@@ -852,7 +856,7 @@ references:
     notes: >-
       Lists the AdES baseline profiles (CAdES, XAdES, PAdES as EN 319 142-1 V1.2.1, JAdES) and
       the ASiC containers that public sector bodies recognise; Articles 1(1) and 3(1) apply from
-      23 February 2027. Names no algorithm. Where SLH-DSA is used in CAdES, XAdES or PAdES,
+      23 February 2027. Names no algorithm. Where SLH-DSA is used in CAdES or PAdES,
       ETSI TS 119 312 [M22] allows only pure SLH-DSA.
 
   # ------------------------------------------------------------ policy — US
@@ -1586,8 +1590,8 @@ references:
     url: https://www.rfc-editor.org/info/rfc9814
     tags: [ietf, cms, slh-dsa, pqc]
     notes: >-
-      SLH-DSA signatures in CMS. ETSI TS 119 312 [M22] allows only pure SLH-DSA in CAdES,
-      PAdES and XAdES.
+      SLH-DSA signatures in CMS. ETSI TS 119 312 [M22] allows only pure SLH-DSA in CAdES
+      and PAdES.
 
   - id: S21
     doc: RFC 9936

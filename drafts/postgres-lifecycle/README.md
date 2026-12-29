@@ -34,7 +34,7 @@ group, and the server still accepts them.
 | `examples/cbom-postgresql-lab-tls-hybrid-configured.cdx.json`, `…-observed.cdx.json` | The same server with the hybrid group added |
 | `evidence/tls-default.json`, `evidence/tls-hybrid.json` | The settings, each captured connection and the active probe |
 | `evidence/mldsa.json`, `evidence/alter-system.json` | Two further experiments, described below |
-| `build.py` | Writes every record. It reads the deployment values from `evidence/` |
+| `facts.yml` | The facts behind every record. The [starter kit](../real-example-kit) writes the records from this file and `evidence/` |
 | `lab/` | The scripts that build the software, run the server and write the evidence |
 
 ## Verdicts
@@ -57,7 +57,7 @@ user called `postgres`. Run the second script as root, because it captures packe
 ```
 bash lab/build_software.sh <work directory>
 bash lab/run_lab.sh <work directory> evidence
-python3 build.py
+python3 ../real-example-kit/build.py .
 ```
 
 Everything runs on one machine, over the loopback interface. The certificates are self-signed.
@@ -85,10 +85,11 @@ The first is corrected (issue #182). The second and third are register entry R2-
 1. **The published PostgreSQL example was wrong on one point.** `cbom-postgres-deployment-configured`
    gave `configured-out-of-band` as its reason for having no management interface. Finding 6 above shows
    that SQL is a management interface of this product.
-2. **The example readiness-gap policy misjudges password login.** It reports SCRAM-SHA-256 as
+2. **The example readiness-gap policy misjudges password login.** Up to version 0.7 it reports SCRAM-SHA-256 as
    `capable-not-enabled`, as though a post-quantum option were waiting to be switched on. SCRAM uses only
    a password and HMAC, so a quantum computer does not break it in the way it breaks a signature. The
    example classification set has no entry for SCRAM.
+   From version 0.8 on, the policy reports `unknown` and names SCRAM-SHA-256 (R2-59).
 3. **The same policy reports storage interfaces as `not-capable`** for key establishment and entity
    authentication. Neither purpose applies to data at rest, so `not-applicable` would be the better class.
 4. **A capability that works only with a condition has no status of its own.** The record gives entity

@@ -1,0 +1,73 @@
+# The Real examples section: docs/examples/, the cards on the home page and the tables of records.
+#
+# An example belongs here when the working group, or a contributor, built or ran the real software and
+# measured the values of its deployment records. Examples with invented operators stay in the gallery
+# (methodology/examples.html), which lists every record, including these.
+#
+# To add one:
+#   1. make its folder under drafts/ with drafts/real-example-kit/, and register its records in tests/check-draft-examples.py;
+#   2. add an entry under 'examples' below, and remove the product from 'wanted';
+#   3. add its page, docs/examples/<id>.html, with the same headings as the other pages.
+# The cards and the tables of records come from this file. tests/check-site-data.py checks that every
+# page, folder and record named here exists.
+#
+# finding   one or two short sentences: what a visitor should remember
+# stage     product, configured, observed or sbom
+
+examples:
+  - id: openssh
+    name: OpenSSH
+    version: "10.7p1"
+    kind: Remote login
+    measured: 2026-12-28
+    folder: drafts/openssh-lifecycle
+    finding: "Post-quantum key exchange and server authentication are on by default. The client decides, and old host keys stay classical."
+    records:
+      - { file: cbom-openssh-10.7p1-product.cdx.json, stage: product, what: "What the OpenSSH server can do: four interfaces" }
+      - { file: cbom-openssh-lab-default-configured.cdx.json, stage: configured, what: "What the server permits: default settings, new host keys" }
+      - { file: cbom-openssh-lab-default-observed.cdx.json, stage: observed, what: "What was negotiated: default settings, new host keys" }
+      - { file: cbom-openssh-lab-classical-first-configured.cdx.json, stage: configured, what: "What the server permits: X25519 listed first" }
+      - { file: cbom-openssh-lab-classical-first-observed.cdx.json, stage: observed, what: "What was negotiated: X25519 listed first" }
+      - { file: cbom-openssh-lab-classical-only-configured.cdx.json, stage: configured, what: "What the server permits: classical key exchange methods only" }
+      - { file: cbom-openssh-lab-classical-only-observed.cdx.json, stage: observed, what: "What was negotiated: classical key exchange methods only" }
+      - { file: cbom-openssh-lab-old-host-keys-configured.cdx.json, stage: configured, what: "What the server permits: old host keys only" }
+      - { file: cbom-openssh-lab-old-host-keys-observed.cdx.json, stage: observed, what: "What was negotiated: old host keys only" }
+      - { file: openssh-10.7p1-sbom.cdx.json, stage: sbom, what: "The SBOM that the product record cites" }
+
+  - id: nginx
+    name: nginx
+    version: "1.30.6"
+    kind: Web server
+    measured: 2026-12-28
+    folder: drafts/nginx-lifecycle
+    finding: "Post-quantum key exchange is on by default with OpenSSL 3.5. One old configuration line switches it off."
+    records:
+      - { file: cbom-nginx-1.30.6-product.cdx.json, stage: product, what: "What nginx can do: eight interfaces" }
+      - { file: cbom-nginx-lab-default-configured.cdx.json, stage: configured, what: "What the server permits: no ssl_ecdh_curve line" }
+      - { file: cbom-nginx-lab-default-observed.cdx.json, stage: observed, what: "What was negotiated: no ssl_ecdh_curve line" }
+      - { file: cbom-nginx-lab-hybrid-off-configured.cdx.json, stage: configured, what: "What the server permits: X25519:prime256v1" }
+      - { file: cbom-nginx-lab-hybrid-off-observed.cdx.json, stage: observed, what: "What was negotiated: X25519:prime256v1" }
+      - { file: cbom-nginx-lab-hybrid-not-preferred-configured.cdx.json, stage: configured, what: "What the server permits: X25519/X25519MLKEM768:prime256v1" }
+      - { file: cbom-nginx-lab-hybrid-not-preferred-observed.cdx.json, stage: observed, what: "What was negotiated: X25519/X25519MLKEM768:prime256v1" }
+      - { file: nginx-1.30.6-sbom.cdx.json, stage: sbom, what: "The SBOM that the product record cites" }
+
+  - id: postgresql
+    name: PostgreSQL
+    version: "18.7"
+    kind: Database
+    measured: 2026-12-24
+    folder: drafts/postgres-lifecycle
+    finding: "Post-quantum key exchange is supported but not permitted by default. One configuration line switches it on."
+    records:
+      - { file: cbom-postgresql-18.7-product.cdx.json, stage: product, what: "What PostgreSQL can do: eight interfaces" }
+      - { file: cbom-postgresql-lab-tls-default-configured.cdx.json, stage: configured, what: "What the server permits: default TLS settings" }
+      - { file: cbom-postgresql-lab-tls-default-observed.cdx.json, stage: observed, what: "What was negotiated: default TLS settings" }
+      - { file: cbom-postgresql-lab-tls-hybrid-configured.cdx.json, stage: configured, what: "What the server permits: one line changed" }
+      - { file: cbom-postgresql-lab-tls-hybrid-observed.cdx.json, stage: observed, what: "What was negotiated: one line changed" }
+      - { file: postgresql-18.7-sbom.cdx.json, stage: sbom, what: "The SBOM that the product record cites" }
+
+# Products we would like to see, each because it teaches something the others do not.
+wanted:
+  - { name: strongSwan, why: "A VPN. Each end can start the connection, so neither is only a server." }
+  - { name: OpenBao, why: "Key management: keys that are stored and used for others, not only TLS." }
+  - { name: Apache Kafka, why: "A Java server, which normally uses Java's own TLS and not OpenSSL." }

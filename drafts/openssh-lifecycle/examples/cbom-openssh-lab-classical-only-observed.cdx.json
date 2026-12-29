@@ -1,0 +1,232 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The same lab server, seen from the network: KexAlgorithms set to classical methods only. The key exchange, the ciphers and the type of the host key come from a packet capture. SSH sends its lists, the host key and the signature on it in clear.",
+  "serialNumber": "urn:uuid:a4b77a99-c9c3-5817-81b4-53a897f3b2f9",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-28T15:52:14Z",
+    "lifecycles": [
+      {
+        "phase": "discovery"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "deployment:openssh-lab",
+        "name": "OpenSSH lab server of the working group",
+        "description": "OpenSSH 10.7p1 with OpenSSL 3.5.9, built and run by the scripts in lab/. Configuration: KexAlgorithms set to classical methods only. It holds no real data.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "deployment"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "partial"
+          },
+          {
+            "name": "pkic:profile:absent:management-interface",
+            "value": "not-reached"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": {
+                  "name": "tag-uri",
+                  "description": "A tag URI (RFC 4151)."
+                },
+                "value": "tag:pkic.org,2026:cbom-lab/openssh"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "service",
+          "bom-ref": "svc-ssh",
+          "name": "SSH on 127.0.0.1:2222",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "SSH"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:lab-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:sshd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "curve25519-sha256"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "chacha20-poly1305@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ssh-mldsa44-ed25519"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ssh-ed25519"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:82c06b66-daea-5d89-9b2c-5635b60cd98f/1#svc-ssh"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:observationMethod",
+              "value": "passive-sensor"
+            },
+            {
+              "name": "pkic:profile:observedAt",
+              "value": "2026-12-28T15:52:14Z"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The OpenSSH 10.7 client with its default settings negotiated curve25519-sha256, and the server signed with ssh-mldsa44-ed25519."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The same client with X25519 listed before the hybrid method negotiated curve25519-sha256."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Every connection came from a test client. The evidence states what each one offered."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "evidence",
+              "url": "https://github.com/pkic/cbom/blob/main/drafts/openssh-lifecycle/evidence/classical-only.json",
+              "comment": "Each connection, with what the client offered: evidence/classical-only.json.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "observation-evidence"
+                }
+              ],
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "3745eaadafd3765e2d53bd5617b66c69ec62a03bb882eb8d698e5d53acfed9a3"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "deployment:openssh-lab",
+      "dependsOn": [
+        "svc-ssh"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "incomplete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:82c06b66-daea-5d89-9b2c-5635b60cd98f/1",
+      "comment": "The product record of the release this server runs.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a4596b90c8e8e5c9883be720f8ba0b954f96eb4b3793f5a527a016b2ffcd8736"
+        }
+      ]
+    },
+    {
+      "type": "bom",
+      "url": "urn:cdx:9ef31575-dea6-5760-abcb-a7021fc691d2/1",
+      "comment": "The configured record of the same configuration.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3d87f7982ed5453c3f715fb1fb5519f08273159dbf891d6d86f4174b3b30681f"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{%- comment -%}
+Cards for the real examples, from _data/examples.yml. Used by the home page and by examples/index.html.
+The last card invites the reader to add another.
+{%- endcomment -%}
+{%- for e in site.data.examples.examples %}
+<a class="feature-card" href="{{ '/examples/' | append: e.id | append: '.html' | relative_url }}">
+  <span class="card-kicker">{{ e.kind }} · measured {{ e.measured | date: "%-d %b %Y" }}</span>
+  <h3>{{ e.name }} {{ e.version }}</h3>
+  <p>{{ e.finding }}</p>
+  <span class="card-cta">See the example &#8594;</span>
+</a>
+{%- endfor %}
+<a class="feature-card" href="{{ '/examples/' | relative_url }}#own">
+  <span class="card-kicker">Your product</span>
+  <h3>Add the next one</h3>
+  <p>A starter kit to describe and measure another product, and a list of the products we would
+     like to see.</p>
+  <span class="card-cta">See how &#8594;</span>
+</a>

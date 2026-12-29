@@ -2,7 +2,7 @@
   "policyFormat": "pkic.cbom.policy",
   "policyFormatVersion": "0.2",
   "policyId": "pkic.example.policy.readiness-gap",
-  "version": "0.7",
+  "version": "0.8",
   "title": "Post-quantum readiness gap, one interface at a time",
   "status": "illustrative",
   "interpretation": "interpretive",
@@ -21,11 +21,11 @@
   },
   "classificationSource": {
     "setId": "pkic.example.classification.algorithms",
-    "version": "0.4",
+    "version": "0.5",
     "file": "pkic-example-algorithms.classification.json",
     "digest": {
       "alg": "SHA-256",
-      "value": "95d615fe778ec58610d48e8ba126b5880de362274b209b15d910b7e09cf4c2be"
+      "value": "af010117a4413699b7f30174b641c639589a91bc2fcffa2a35eebe9abf4447f0"
     }
   },
   "purposes": {
@@ -56,12 +56,18 @@
     "capable-not-enabled": "The product can do it, and the deployment does not permit it. The operator acts, by configuration.",
     "not-capable": "The product cannot do it. The supplier acts, or the product is upgraded or replaced; the product record says what blocks it.",
     "not-applicable": "No algorithm is applied for this purpose at this interface.",
-    "unknown": "A stage needed to decide is missing or declares the value unknown.",
+    "unknown": "A stage needed to decide is missing or declares the value unknown, or the classification set does not know an algorithm name that decides the class. The finding then lists the name and the classes that are possible.",
     "capable": "The product can do it. No deployment record was supplied, so whether it is enabled is not evidenced.",
     "unprotected": "The interface applies no cryptography at all at the latest stage supplied. Its traffic is exposed whatever the product can do.",
     "not-deployed": "The product has the interface and the deployment records do not: it is not configured in this deployment."
   },
   "changelog": [
+    {
+      "version": "0.8",
+      "date": "2026-12-28",
+      "kind": "editorial",
+      "summary": "Uses classification set 0.5, which adds the names that SSH uses (R2-59). An algorithm name that the set does not know no longer counts as one that misses the target. The finding lists such names, and its class is unknown where they decide the class. The results of the published examples are the same apart from the policy version and digest."
+    },
     {
       "version": "0.7",
       "date": "2026-12-28",

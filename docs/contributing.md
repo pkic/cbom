@@ -41,6 +41,13 @@ none of them requires editing files or using a command line.
        says so, and it can be added to the tooling registry.</p>
     <a class="card-cta" href="#suggest-a-tool">How to suggest one &#8595;</a>
   </div>
+  <div class="feature-card">
+    <span class="card-kicker">On GitHub</span>
+    <h3>Add a real example</h3>
+    <p>Do you know an open-source product well? Describe it, run it and measure it, starting from an
+       example that already exists.</p>
+    <a class="card-cta" href="{{ '/examples/' | relative_url }}#own">How to add one &#8594;</a>
+  </div>
 </div>
 
 ## Discuss the methodology
