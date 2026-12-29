@@ -1,7 +1,7 @@
 CBOM Profiles — Publication 2: Profiles and conformance
 =======================================================
 
-Working Draft 0.1 · Nov 15, 2026 · \@Mike
+Working Draft 0.1 · Dec 28, 2026 · \@Mike
 
 Status of the draft
 -------------------

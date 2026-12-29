@@ -11,7 +11,7 @@ Markdown, not the Word files: a change made only in Word is lost at the next bui
 | `src/*.md` | One Markdown file per publication |
 | `src/media/<short>/` | The images of each publication |
 | `templates/reference.docx` | The Word template. Its styles, page size and margins are used for every publication |
-| `links.lua` | Rewrites relative links to a tag or branch on GitHub |
+| `links.lua` | Rewrites relative links to a tag or branch on GitHub, and marks landscape pages |
 | `postprocess.py` | Applies the house layout to the Word file that pandoc builds |
 | `build.sh` | Builds the Word files |
 | `add_links.py` | Turns file and folder names written as inline code into links, at their first mention in each chapter |
@@ -26,7 +26,8 @@ From the repository root:
 bash publications/build.sh
 ```
 
-The build needs pandoc 3 and Python 3. By default the links point to
+The build needs pandoc 3.12.1 or later and Python 3. Older versions write a different file from the same source
+(checked with 3.12.1 to 3.15, 28 December 2026). By default the links point to
 the `main` branch, because Release 1 is not tagged yet. When the publications are
 issued and the repository is tagged (decision 0027), change the default in
 `build.sh` and `links.lua` to `release-1` and rebuild. To build against another tag
@@ -34,8 +35,9 @@ once, set `CBOM_TAG`, for example `CBOM_TAG=release-1 bash publications/build.sh
 To write the output
 somewhere other than `docs/assets/publications/`, set `OUT`.
 
-The build is reproducible. Building an unchanged source gives a byte-identical
-Word file, so git shows a Word file as changed only when its source changed.
+The build is reproducible. Building an unchanged source gives a Word file with the
+same contents. The bytes can still differ, because another version of Python can
+compress the file differently. Commit only the Word files whose source changed.
 The document's created and modified dates are taken from the draft date in its
 header line, for example "Working Draft 0.1 · Nov 26, 2026". Change that date
 when you issue a new draft.
@@ -57,6 +59,8 @@ when you issue a new draft.
 - **Table column widths** are set by the number of dashes in each column of the
   separator row under the table header. The dashes in a row add up to about 100,
   so each count is a percentage of the text width.
+- **Wide tables.** Put `<!-- landscape -->` before the part that needs landscape pages, and
+  `<!-- portrait -->` after it, each on a line of its own. Do not leave out the second one.
 - **Images** go in `src/media/<short>/`, with the size given after the image,
   for example `{width="6.0in"}`.
 - **Straight quotation marks** are kept as they are. The build does not turn

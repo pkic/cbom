@@ -1,7 +1,7 @@
 CBOM Profiles — Application domain: PKI and trust services
 ==========================================================
 
-Working Draft 0.1 · Dec 12, 2026 · \@Mike
+Working Draft 0.1 · Dec 29, 2026 · \@Mike
 
 Purpose
 -------

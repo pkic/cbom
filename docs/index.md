@@ -84,7 +84,7 @@ title: Overview
   </div>
   <div class="card-grid">
     <a class="feature-card" href="{{ '/assets/publications/CBOM-Profiles-Application-domain-Operational-technology.docx' | relative_url }}" download>
-      <span class="card-kicker">Working Draft 0.2</span>
+      <span class="card-kicker">Working Draft 0.3</span>
       <h3>Operational technology</h3>
       <p>What is specific to industrial control and substation automation: system records,
          certification impact, firmware and long equipment lifetimes, and the OT protocols

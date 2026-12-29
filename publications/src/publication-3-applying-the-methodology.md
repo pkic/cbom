@@ -1,7 +1,7 @@
 CBOM Profiles — Publication 3: Applying the methodology
 =======================================================
 
-Working Draft 0.1 · Nov 16, 2026 · \@Mike
+Working Draft 0.1 · Dec 28, 2026 · \@Mike
 
 Status of the draft
 -------------------
