@@ -4,7 +4,7 @@ title: nginx 1.30.6
 example: nginx
 eyebrow: Real examples · Web server
 heading: nginx 1.30.6
-lede: "With OpenSSL 3.5, post-quantum key exchange is on by default. One old configuration line switches it off."
+lede: "nginx uses post-quantum key exchange by default when it is built with OpenSSL 3.5 or later. If you have an older configuration, check it for an ssl_ecdh_curve line, because that setting can turn it off."
 ---
 
 <div class="callout"><strong>Draft.</strong> The working group wrote this example. The nginx project has not reviewed it.</div>

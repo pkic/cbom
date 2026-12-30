@@ -69,7 +69,7 @@ title: Overview
   <div class="wrap">
     <div class="section-head">
       <h2>Real examples</h2>
-      <p>CBOMs of real open-source software that we built, ran and measured. Copy one to start your own.</p>
+      <p>We ran real open-source software, measured the cryptography it used, and wrote CBOMs from the results. You can copy one as the starting point for your own.</p>
     </div>
     <div class="card-grid">
       {% include example-cards.html %}
