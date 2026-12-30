@@ -102,15 +102,13 @@ INGRESS_FACTS = [
     ("authenticationSupported", ["ECDSA-P256-SHA256", "RSA-PSS-2048-SHA256"]),
     ("enablementMethod", "already-enabled"), ("transitionMode", "side-by-side"),
     ("capabilityByPurpose:key-establishment:capabilityStatus", "available"),
-    ("capabilityByPurpose:encryption:capabilityStatus", "available"),
+    ("capabilityByPurpose:encryption:capabilityStatus", "no-change-needed"),
     ("capabilityByPurpose:entity-authentication:capabilityStatus", "under-evaluation"),
     ("capabilityByPurpose:entity-authentication:blockedBy", "standard"),
-    ("capabilityByPurpose:data-integrity:capabilityStatus", "available"),
-    ("capabilityByPurpose:non-repudiation:capabilityStatus", "not-planned"),
-    ("capabilityByPurpose:non-repudiation:blockedBy", "product"),
-    ("capabilityByPurpose:key-protection:capabilityStatus", "not-planned"),
-    ("capabilityByPurpose:key-protection:blockedBy", "product"),
-    ("capabilityByPurpose:key-derivation:capabilityStatus", "available")]
+    ("capabilityByPurpose:data-integrity:capabilityStatus", "no-change-needed"),
+    ("capabilityByPurpose:non-repudiation:capabilityStatus", "not-applicable"),
+    ("capabilityByPurpose:key-protection:capabilityStatus", "not-applicable"),
+    ("capabilityByPurpose:key-derivation:capabilityStatus", "no-change-needed")]
 
 
 MODULE_VALIDATION = ["fips-140-2", "fips-140-3", "iso-19790", "national-crypto-approval", "none"]

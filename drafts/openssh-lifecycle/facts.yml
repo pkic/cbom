@@ -134,7 +134,8 @@ interfaces:
     keysStoredIn: out-of-band
     trustServiceDependencies: none
     terminatedBy: workload
-    capable: [entity-authentication, data-integrity]
+    capable:
+      entity-authentication: available
     defaultState: enabled
     guidance:
       url: https://man.openbsd.org/ssh-keygen
@@ -163,7 +164,8 @@ interfaces:
     keysStoredIn: out-of-band
     trustServiceDependencies: none
     terminatedBy: workload
-    capable: entity-authentication
+    capable:
+      entity-authentication: no-change-needed
     defaultState: enabled
     guidance:
       url: https://man.openbsd.org/sshd_config
@@ -185,7 +187,10 @@ interfaces:
     transitionMode: unknown
     keysStoredIn: product-managed
     trustServiceDependencies: random-bit-generator
-    capable: none
+    capable:
+      encryption: not-planned
+      data-integrity: not-planned
+      key-protection: not-planned
     defaultState: enabled
 
 references:

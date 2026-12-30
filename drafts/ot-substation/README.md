@@ -93,7 +93,7 @@ There are two profiles: one for the component, one for the system.
 | Rule | Requirement | Level |
 |---|---|---|
 | Inherited | All change-core rules, including the conditional update-path rules | as the core |
-| I-OT1 | `certificationImpact` on every interface whose `capabilityStatus` is not `not-planned` | MUST |
+| I-OT1 | `certificationImpact` on every interface whose `capabilityStatus` shows a change that is planned or available | MUST |
 | I-OT2 | `keysStoredIn` on every interface keyed by a group key service | MUST |
 | I-OT3 | `verifierReplaceable` on every update interface | MUST |
 | I-OT5 | Real-time limits stated in `integrationConstraints` where they exist | SHOULD |

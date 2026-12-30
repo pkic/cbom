@@ -203,6 +203,14 @@ def c3_no_instances(prof, vocab_source, f):
                     problems.append(
                         "%s requiredWhen %s %r is not a value in any declared vocabulary"
                         % (rid, key, val))
+        for val in cond.get("in") or []:
+            if isinstance(val, str) and val not in vocab:
+                problems.append("%s requiredWhen in %r is not a value in any declared vocabulary" % (rid, val))
+        for val, table in ((r.get("constraint") or {}).get("contradictedBy") or {}).items():
+            for word in [val] + list(table):
+                if word not in vocab:
+                    problems.append("%s contradictedBy names %r, which is not a value in any declared vocabulary"
+                                    % (rid, word))
 
         # A structural rule must require a controlled interface type.
         spec = (r.get("constraint") or {}).get("minInterfacesOfType")

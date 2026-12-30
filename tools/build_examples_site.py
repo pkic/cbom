@@ -199,9 +199,13 @@ def interfaces(bom):
         sources = [(None, own)] + [(src, pmap(byref.get(src, {}).get("properties"))) for src in provided.get(
             c["bom-ref"], [])]
         for src, pm in sources:
+            # The interface's entry for a purpose replaces the library's as a whole, as in validate_cbom.py (K9).
+            stated = set(grid)
             for k, v in pm.items():
                 if k.startswith("capabilityByPurpose:"):
                     _, purpose, field = k.split(":", 2)
+                    if purpose in stated:
+                        continue
                     cell = grid.setdefault(purpose, {})
                     cell.setdefault(field, v[0])
                     if src:

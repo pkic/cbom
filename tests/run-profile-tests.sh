@@ -330,7 +330,10 @@ expect_output "one interface holds two different statuses" "= 'committed'" "$PRO
 expect_output_fixed "the blocker is evaluated inside the entry" \
               "pqc-migration#G1.2[entity-authentication]" "$PROD" "$PQC"
 expect_output "an available purpose needs no blocker" "not applicable (capabilityStatus='available')" \
+              "$EX/cbom-openssh-10.0p2-product.cdx.json" "$PQC"
+expect_output "nor does a purpose that needs no change" "not applicable (capabilityStatus='no-change-needed')" \
               "$PROD" "$PQC"
+expect_output "nor one that does not arise" "not applicable (capabilityStatus='not-applicable')" "$PROD" "$PQC"
 
 "$PY" - "$PROD" "$TMP" <<'PY'
 import json, sys, os
@@ -355,6 +358,13 @@ for c in everything(bom):
         c["properties"] = [p for p in c["properties"]
                            if p["name"] != "pkic:profile:capabilityByPurpose:key-establishment:blockedBy"]
 json.dump(bom, open(os.path.join(sys.argv[2], "cbom-no-blocker.json"), "w"))
+# An interface that names a key exchange and says that key establishment does not arise there.
+bom = load()
+for c in everything(bom):
+    if c.get("bom-ref") == "crypto:protocol:tls-https":
+        c["properties"].append({"name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+                                "value": "not-applicable"})
+json.dump(bom, open(os.path.join(sys.argv[2], "cbom-contradiction.json"), "w"))
 PY
 expect_output_fixed "a missing in-scope purpose is named" "purpose[entity-authentication]" \
               "$TMP/cbom-no-entity-auth.json" "$PQC"
@@ -364,6 +374,10 @@ expect_output "a missing out-of-scope purpose still fails" "no entry for this pu
 expect_output "and the baseline is unaffected by any of it" "CONFORMS" "$TMP/cbom-no-deferred.json" "$BASE"
 expect_output_fixed "a blocker removed from the library fails on every interface it provides" \
               "tls-https/pqc-migration#G1.2[key-establishment]" "$TMP/cbom-no-blocker.json" "$PQC"
+expect_exit   "not-applicable fails where the interface names an algorithm for the purpose" 1 \
+              "$TMP/cbom-contradiction.json" "$PQC"
+expect_output "and the report names both statements" "= 'not-applicable', but the interface states keyExchange" \
+              "$TMP/cbom-contradiction.json" "$PQC"
 
 # ------------------------------------------------- accepted lifecycle stages ---
 echo

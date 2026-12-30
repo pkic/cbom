@@ -104,7 +104,7 @@ These records belong to application-domain documents that are still drafts. They
 | [`cbom-example-payment-hsm-product.cdx.json`](../../../drafts/hsm-product/examples/cbom-example-payment-hsm-product.cdx.json) | hsm-product (draft) | conforms |
 | [`cbom-example-payment-hsm-product.cdx.json`](../../../drafts/hsm-product/examples/cbom-example-payment-hsm-product.cdx.json) | hsm-key-hierarchy (draft) | conforms |
 | [`cbom-example-payment-hsm-product-fail-I1.cdx.json`](../../../drafts/hsm-product/examples/cbom-example-payment-hsm-product-fail-I1.cdx.json) | hsm-product (draft) | fails `hsm-product#I1` |
-| [`cbom-thales-luna-t7-fw-7.15.1.cdx.json`](../../../drafts/hsm-luna-t7/examples/cbom-thales-luna-t7-fw-7.15.1.cdx.json) | hsm-key-hierarchy (draft) | does not conform: gap analysis, 52 failing MUST checks |
+| [`cbom-thales-luna-t7-fw-7.15.1.cdx.json`](../../../drafts/hsm-luna-t7/examples/cbom-thales-luna-t7-fw-7.15.1.cdx.json) | hsm-key-hierarchy (draft) | does not conform: gap analysis, 47 failing MUST checks |
 | [`cbom-aws-payment-cryptography-service.cdx.json`](../../../drafts/fs-payment-cryptography-service/examples/cbom-aws-payment-cryptography-service.cdx.json) | service-disclosure | does not conform: gap analysis, 22 failing MUST checks |
 | [`cbom-libiec61850-1.6.2-product.cdx.json`](../../../drafts/ot-libiec61850/examples/cbom-libiec61850-1.6.2-product.cdx.json) | interface-enumeration | conforms |
 | [`cbom-libiec61850-1.6.2-product.cdx.json`](../../../drafts/ot-libiec61850/examples/cbom-libiec61850-1.6.2-product.cdx.json) | interface-disclosure | conforms |

@@ -142,7 +142,11 @@ interfaces:
     keysStoredIn: none
     trustServiceDependencies: random-bit-generator
     terminatedBy: workload
-    capable: [key-establishment, encryption, data-integrity, key-derivation]
+    capable:
+      key-establishment: available
+      encryption: no-change-needed
+      data-integrity: no-change-needed
+      key-derivation: no-change-needed
     defaultState: disabled
     uses: [peer-ike]
 
@@ -176,7 +180,12 @@ interfaces:
       protection of its own.
     keysStoredIn: sto-private
     trustServiceDependencies: none
-    capable: none
+    capable:
+      key-establishment: not-planned
+      encryption: not-planned
+      entity-authentication: no-change-needed
+      data-integrity: not-planned
+      key-derivation: not-planned
     defaultState: enabled
     uses: [sto-private]
 
@@ -193,7 +202,10 @@ interfaces:
     transitionMode: unknown
     keysStoredIn: out-of-band
     trustServiceDependencies: none
-    capable: none
+    capable:
+      encryption: no-change-needed
+      data-integrity: not-planned
+      key-protection: not-planned
     defaultState: enabled
     guidance:
       url: https://docs.strongswan.org/docs/latest/swanctl/swanctlDir.html

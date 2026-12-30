@@ -32,11 +32,11 @@ def capability(status_by_purpose):
     """G1: one entry per cryptographic purpose."""
     pairs = []
     for p in PURPOSES:
-        status, blocker = status_by_purpose.get(p, ("available", None))
+        status, blocker = status_by_purpose.get(p, ("not-applicable", None))
         pairs.append(("capabilityByPurpose:%s:capabilityStatus" % p, status))
-        if status == "available":
+        if status == "no-change-needed":
             pairs.append(("capabilityByPurpose:%s:validatedModeAvailability" % p, "in-validated-mode"))
-        else:
+        elif blocker:
             pairs.append(("capabilityByPurpose:%s:blockedBy" % p, blocker))
     return pairs
 
@@ -54,9 +54,12 @@ COMMON = [
     ("trustServiceDependencies", "none"),
     ("defaultState", "enabled"),
 ]
+# AES, TDEA, HMAC and the derivation functions built on them. The retirement of TDEA is a separate migration.
+SYMMETRIC = {p: ("no-change-needed", None) for p in ("encryption", "data-integrity", "key-derivation")}
 PQC_PLAN = {"key-establishment": ("committed", "product"),
-            "entity-authentication": ("planned", "certification"),
-            "non-repudiation": ("planned", "certification")}
+            "entity-authentication": ("planned", "certification"), **SYMMETRIC}
+# The console also wraps keys, and it verifies the signature of a firmware update.
+MGMT_PLAN = {**PQC_PLAN, "key-protection": ("no-change-needed", None), "non-repudiation": ("planned", "certification")}
 
 HOST = {"type": "service", "bom-ref": "service:svc-host-commands",
         "name": "Host command interface (mutually authenticated TLS)",
@@ -97,7 +100,7 @@ MGMT = {"type": "service", "bom-ref": "service:mgmt-console",
             ("updateMechanism", "local-network"),
             ("updateVerificationAlgorithm", "RSA-4096-PKCS1-1.5-SHA-384"),
             ("verifierReplaceable", "in-field"),
-            *COMMON, *capability(PQC_PLAN))}
+            *COMMON, *capability(MGMT_PLAN))}
 
 RKL = {"type": "service", "bom-ref": "service:int-rkl-tr34",
        "name": "Remote key loading to terminals (TR-34)",
@@ -113,8 +116,7 @@ RKL = {"type": "service", "bom-ref": "service:int-rkl-tr34",
            ("integrationConstraints", "No post-quantum key transport is standardised for TR-34 yet"),
            ("keysStoredIn", "service:sto-key-db"),
            *COMMON, *capability({"key-establishment": ("not-planned", "standard"),
-                                 "entity-authentication": ("not-planned", "standard"),
-                                 "non-repudiation": ("planned", "certification")}))}
+                                 "entity-authentication": ("not-planned", "standard"), **SYMMETRIC}))}
 
 def store(ref, name, block_format, protected_by, note):
     return {"type": "service", "bom-ref": ref, "name": name,
@@ -124,7 +126,8 @@ def store(ref, name, block_format, protected_by, note):
                 ("algorithmSelection", "Not applicable"), ("integrationConstraints", note),
                 ("keysStoredIn", "service:mgmt-console"),
                 ("protectedBy", protected_by), ("keyBlockFormats", block_format),
-                *COMMON, *capability({"non-repudiation": ("planned", "certification")}))}
+                *COMMON, *capability({p: ("no-change-needed", None)
+                                     for p in ("encryption", "data-integrity", "key-protection")}))}
 
 LMK = store("service:sto-lmk", "Local master key store (inside the tamper-responsive boundary)",
             "proprietary", "hardware-root",

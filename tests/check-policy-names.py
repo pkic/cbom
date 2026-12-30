@@ -49,7 +49,39 @@ for case, want in {"default": ENN, "hybrid-off": CNE, "hybrid-not-preferred": EN
     report("nginx %s" % case, gap(lab("nginx-1.30.6", "nginx", "nginx-lifecycle", case), "svc-tls", KE)["class"], want)
 pg = lab("postgresql-18.7", "postgresql", "postgres-lifecycle", "tls-hybrid")
 f = gap(pg, "svc-login", EA)
-report("PostgreSQL password login: SCRAM is not in the set", (f["class"], "SCRAM-SHA-256" in f["unclassified"]), ("unknown", True))
+report("PostgreSQL password login: the record states that no change is needed, and the unknown name is still listed",
+       (f["class"], "SCRAM-SHA-256" in f["unclassified"]), ("target-met", True))
+report("PostgreSQL server key: key establishment does not arise at a file store", gap(pg, "sto-serverkey", KE)["class"],
+       "not-applicable")
+
+
+def restated(paths, interface, purpose, status, work, **attributes):
+    """Copies of the records in which the product record gives one purpose another status."""
+    pre, out = "pkic:profile:", []
+    for p in paths:
+        with open(p, encoding="utf-8") as fh:
+            bom = json.load(fh)
+        if p.endswith("-product.cdx.json"):
+            c = next(c for c in bom["inventories"][0]["components"] if c["bom-ref"] == interface)
+            entry = pre + "capabilityByPurpose:%s:" % purpose
+            c["properties"] = [x for x in c["properties"] if not x["name"].startswith(entry)
+                               and x["name"][len(pre):] not in attributes]
+            c["properties"] += [{"name": entry + "capabilityStatus", "value": status}]
+            c["properties"] += [{"name": pre + k, "value": v} for k, v in attributes.items()]
+        q = os.path.join(work, os.path.basename(p))
+        with open(q, "w", encoding="utf-8") as fh:
+            json.dump(bom, fh)
+        out.append(q)
+    return out
+
+
+with tempfile.TemporaryDirectory() as work:
+    f = gap(restated(pg, "svc-login", EA, "no-change-needed", work, authenticationSupported="RSA-2048"), "svc-login", EA)
+    report("no-change-needed does not stand against a quantum-vulnerable name",
+           (f["class"] != "target-met", "RSA-2048" in f.get("note", "")), (True, True))
+with tempfile.TemporaryDirectory() as work:
+    f = gap(restated(pg, "svc-login", EA, "not-planned", work), "svc-login", EA)
+    report("without that statement, a name that the set does not know gives unknown", f["class"], "unknown")
 
 
 def renamed(paths, old, new, work):

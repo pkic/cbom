@@ -123,7 +123,7 @@ interfaces:
     keysStoredIn: none
     trustServiceDependencies: none
     terminatedBy: none
-    capable: none
+    capable: unprotected
     defaultState: enabled
 
   svc-login:
@@ -154,7 +154,9 @@ interfaces:
     transitionMode: side-by-side
     keysStoredIn: sto-data
     trustServiceDependencies: random-bit-generator
-    capable: [entity-authentication, data-integrity, key-derivation]
+    capable:
+      entity-authentication: no-change-needed
+      key-derivation: no-change-needed
     defaultState: disabled
     uses: [sto-data]
 
@@ -184,7 +186,9 @@ interfaces:
     transitionMode: side-by-side
     keysStoredIn: sto-data
     trustServiceDependencies: random-bit-generator
-    capable: [entity-authentication, data-integrity, key-derivation]
+    capable:
+      entity-authentication: no-change-needed
+      key-derivation: no-change-needed
     defaultState: enabled
     uses: [sto-data]
 
@@ -238,7 +242,10 @@ interfaces:
     keysStoredIn: out-of-band
     trustServiceDependencies: random-bit-generator
     terminatedBy: workload
-    capable: none
+    capable:
+      encryption: not-planned
+      entity-authentication: not-planned
+      data-integrity: not-planned
     defaultState: disabled
 
   sto-serverkey:
@@ -256,7 +263,10 @@ interfaces:
     transitionMode: unknown
     keysStoredIn: out-of-band
     trustServiceDependencies: none
-    capable: none
+    capable:
+      encryption: no-change-needed
+      data-integrity: not-planned
+      key-protection: not-planned
     defaultState: disabled
     guidance:
       url: https://www.postgresql.org/docs/18/runtime-config-connection.html
@@ -279,7 +289,10 @@ interfaces:
     transitionMode: unknown
     keysStoredIn: none
     trustServiceDependencies: none
-    capable: none
+    capable:
+      encryption: not-planned
+      data-integrity: not-planned
+      key-protection: not-planned
     defaultState: enabled
 
 references:

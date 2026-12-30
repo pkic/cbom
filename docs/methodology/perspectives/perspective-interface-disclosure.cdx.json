@@ -135,6 +135,12 @@
           "rationale": "Required when interfaceType is not storage."
         },
         {
+          "expression": "$.inventories[*].components[*].properties[?(@.name=='pkic:profile:integrityProtection')]",
+          "nativeName": "interface-disclosure#I15 integrityProtection",
+          "relevance": "optional",
+          "rationale": "Required when interfaceType is storage."
+        },
+        {
           "expression": "$.externalReferences[?(@.properties[?(@.name=='pkic:profile:context' && @.value=='sbom')])]",
           "nativeName": "interface-disclosure#R1 sbom",
           "relevance": "required",

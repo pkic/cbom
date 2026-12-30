@@ -26,7 +26,12 @@ P = "pkic:profile:"
 WG = {"name": "PKI Consortium CBOM Profiles Working Group (worked example)", "url": "https://pkic.org"}
 PURPOSES = ["key-establishment", "encryption", "entity-authentication", "data-integrity", "key-derivation",
             "non-repudiation", "key-protection"]
-CAPABLE = {"none": [], "tls": PURPOSES[:5]}
+OPEN = ["committed", "planned", "under-evaluation", "not-planned"]
+CHANNEL = ["key-establishment", "encryption", "entity-authentication", "data-integrity", "key-derivation"]
+SYMMETRIC = ["encryption", "data-integrity", "key-derivation"]
+# The two cases that need no list of purposes. A purpose that is not named does not arise at the interface.
+CAPABLE = {"tls": {p: "no-change-needed" if p in SYMMETRIC else "available" for p in CHANNEL},
+           "unprotected": {p: "not-planned" for p in CHANNEL}}
 GROUP = {"X25519": "x25519", "X448": "x448", "prime256v1": "secp256r1", "P-256": "secp256r1", "P-384": "secp384r1",
          "P-521": "secp521r1"}
 PROFILES = {"product": ["interface-enumeration", "interface-disclosure", "pqc-migration", "pqc-migration-extended",
@@ -149,16 +154,33 @@ def digest(data):
 
 
 def capabilities(value):
-    """'tls', 'none', or the purposes for which a post-quantum option is available."""
-    have = CAPABLE.get(value, [value]) if isinstance(value, str) else value
-    for p in have:
-        if p not in PURPOSES:
-            raise Problem("capable: '%s' is not known. Use tls, none, or purposes from: %s" % (p, ", ".join(PURPOSES)))
+    """'tls', 'unprotected', or a status for each purpose that arises at the interface."""
+    if isinstance(value, str) and value in CAPABLE:
+        value = CAPABLE[value]
+    if not isinstance(value, dict):
+        raise Problem("capable: write tls, unprotected, or a status for each purpose that arises at the interface, "
+                      "for example 'encryption: no-change-needed'")
     out = []
+    for p in value:
+        if p not in PURPOSES:
+            raise Problem("capable: '%s' is not known. The purposes are: %s" % (p, ", ".join(PURPOSES)))
     for p in PURPOSES:
-        pre = "capabilityByPurpose:%s:" % p
-        out += ([(pre + "capabilityStatus", "available"), (pre + "validatedModeAvailability", "no-validated-mode")]
-                if p in have else [(pre + "capabilityStatus", "not-planned"), (pre + "blockedBy", "product")])
+        entry = value.get(p, "not-applicable")
+        entry = dict(entry) if isinstance(entry, dict) else {"status": entry}
+        status, pre = entry.pop("status", None), "capabilityByPurpose:%s:" % p
+        if status not in ["available", "no-change-needed", "not-applicable"] + OPEN:
+            raise Problem("capable: '%s' is not a status for %s" % (status, p))
+        known = {"blockedBy", "roadmapRef"} if status in OPEN else set()
+        if set(entry) - known:
+            raise Problem("capable: %s does not take %s with the status %s" % (p, ", ".join(sorted(set(entry) - known)),
+                                                                              status))
+        out.append((pre + "capabilityStatus", status))
+        if status == "available":
+            out.append((pre + "validatedModeAvailability", "no-validated-mode"))
+        if status in OPEN:
+            out.append((pre + "blockedBy", entry.get("blockedBy", "product")))
+            if entry.get("roadmapRef"):
+                out.append((pre + "roadmapRef", entry["roadmapRef"]))
     return out
 
 

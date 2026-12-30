@@ -136,59 +136,43 @@
             },
             {
               "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
               "value": "available"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
               "value": "no-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "not-planned"
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "no-change-needed"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
-              "value": "product"
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "no-change-needed"
             },
             {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
-              "value": "not-planned"
+              "value": "available"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
-              "value": "product"
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:validatedModeAvailability",
+              "value": "no-validated-mode"
             },
             {
               "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
-              "value": "product"
+              "value": "no-change-needed"
             }
           ]
         },
@@ -354,36 +338,12 @@
               "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
-              "value": "available"
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
-              "value": "no-validated-mode"
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
             },
             {
               "name": "pkic:profile:defaultState",
@@ -575,6 +535,10 @@
             },
             {
               "name": "pkic:profile:integrationConstraints",
+              "value": "A key that is imported travels under an RSA-4096 wrapping key, according to the API documentation. This was not tested."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
               "value": "A key can leave OpenBao only if it was made with exportable=true or allow_plaintext_backup=true. Both are off by default, and neither can be switched off again for that key."
             },
             {
@@ -594,12 +558,20 @@
               "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
-              "value": "available"
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "planned"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:validatedModeAvailability",
-              "value": "no-validated-mode"
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:roadmapRef",
+              "value": "https://openbao.org/community/rfcs/pqc/"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "no-change-needed"
             },
             {
               "name": "pkic:profile:defaultState",
@@ -786,20 +758,24 @@
               "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
-              "value": "available"
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
-              "value": "no-validated-mode"
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
-              "value": "available"
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:validatedModeAvailability",
-              "value": "no-validated-mode"
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
             },
             {
               "name": "pkic:profile:defaultState",
@@ -938,36 +914,24 @@
               "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
-              "value": "available"
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "planned"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
               "value": "product"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:roadmapRef",
+              "value": "https://openbao.org/community/rfcs/pqc/"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
-              "value": "no-validated-mode"
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
             },
             {
               "name": "pkic:profile:defaultState",
@@ -1029,12 +993,20 @@
               "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "not-planned"
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
-              "value": "product"
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
             },
             {
               "name": "pkic:profile:defaultState",
