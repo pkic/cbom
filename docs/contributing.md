@@ -7,8 +7,8 @@ heading: Contributing
 lede: You don't need to be a developer, and you don't need to install anything. Most participation happens on GitHub in the browser; suggesting a reference is a simple email.
 ---
 
-There are a few ways to take part, depending on what you want to do. Pick whichever fits —
-none of them requires editing files or using a command line.
+There are a few ways to take part, depending on what you want to do. Most of them do
+not require you to edit files or use a command line.
 
 <div class="card-grid contrib-grid">
   <div class="feature-card">
@@ -23,8 +23,8 @@ none of them requires editing files or using a command line.
     <span class="card-kicker">Open-ended</span>
     <h3>Start a discussion</h3>
     <p>For a topic that hasn't narrowed to a single decision yet, open a
-       <a href="{{ site.repo.discussions }}">Discussion</a>. It can be promoted to an aspect
-       issue once it's ready to converge.</p>
+       <a href="{{ site.repo.discussions }}">Discussion</a>. When the discussion
+       reaches a concrete proposal, a maintainer opens an issue for it.</p>
     <a class="card-cta" href="{{ site.repo.discussions }}">Go to discussions &#8599;</a>
   </div>
   <div class="feature-card">
@@ -68,8 +68,8 @@ starts from them. To take part:
   are unsure, start a Discussion: it can become an issue later.
 
 We keep **deliberation** (issues and discussions), **decisions** (records in `/decisions`), and
-the **artifact** (the spec text, changed by pull request) deliberately separate, and we work by
-lazy consensus. The full lifecycle is in [CONTRIBUTING.md]({{ site.repo.url }}/blob/main/CONTRIBUTING.md).
+the **artifact** (the published text, changed by pull request) separate. We work by lazy consensus:
+a proposal stands unless someone objects within the notice period. The full lifecycle is in [CONTRIBUTING.md]({{ site.repo.url }}/blob/main/CONTRIBUTING.md).
 
 ## Suggest a reference
 
@@ -136,17 +136,15 @@ topic you care about is being taken before you decide to attend; a past one carr
 where one was made, and the [slides]({{ '/presentations/' | relative_url }}) presented, which you
 can download.
 
-Meetings are open to working group members — see the [working group page]({{ site.wg.url }}) for
-how to join. Nothing on this page other than this section needs a meeting: the aspects, the
-discussions and the reference suggestions all work asynchronously, and that is where most of the
-work happens.
+Meetings are open to working group members. See the [working group page]({{ site.wg.url }}) for
+how to join. You can comment, discuss and suggest references at any time, without attending a
+meeting. Most of the work happens that way.
 
 ## Edit the specification (optional, later)
 
 When there is draft specification text to improve, you can propose a change straight from the
 browser: open the file, click the pencil ✏️ icon, make your edit, and click **Propose
-changes**. GitHub turns it into a pull request for others to review — you never touch a command
-line.
+changes**. GitHub creates a pull request, and other members review it.
 
 <hr>
 

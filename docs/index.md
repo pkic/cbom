@@ -13,10 +13,10 @@ title: Overview
     <p class="eyebrow">PKI Consortium · Working Group</p>
     <h1 class="hero-title">CBOM&nbsp;Profiles<br><span class="accent">a neutral methodology for cryptography bills of materials</span></h1>
     <p class="hero-lede">
-      The working home of the PKI Consortium CBOM Profiles Working Group. We are developing a
-      single deliverable: a vendor-neutral, format-independent methodology for defining CBOM
-      <em>profiles</em> — one that any sector can follow and that maps cleanly onto both
-      CycloneDX and SPDX.
+      A CBOM profile says what a Cryptography Bill of Materials must contain for one purpose, and
+      how to check it. This PKI Consortium working group publishes a method for writing profiles,
+      example profiles and CBOMs, and tools to check them. The method does not depend on one vendor
+      or one format.
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="{{ '/methodology/introduction.html' | relative_url }}">Read the methodology</a>
@@ -161,21 +161,18 @@ title: Overview
 <section class="band">
   <div class="wrap">
     <div class="section-head">
-      <h2>What we're building</h2>
-      <p>A profile, not another format.</p>
+      <h2>What a CBOM profile is</h2>
     </div>
     <div class="lead-columns">
       <p>
-        A <strong>CBOM profile</strong> is a constrained, use-case-specific specification of
-        what a Cryptography Bill of Materials should contain, how its fields are interpreted,
-        and what validation rules apply. Our methodology describes how to define one —
-        independently of any single base standard.
+        A <strong>CBOM profile</strong> is a list of rules for one use case. It states which facts a
+        Cryptography Bill of Materials must contain, what each fact means, and how a tool checks
+        it. Our methodology explains how to write one.
       </p>
       <p>
-        Profiles are designed to <strong>map onto existing BOM standards</strong> such as
-        CycloneDX and SPDX rather than compete with them. The PKIC output is intended to become
-        the reference any industry consults when creating a CBOM profile for a particular use
-        case.
+        A profile is not a new file format. The CBOM is still written in an
+        <strong>existing BOM standard</strong> such as CycloneDX. We want any industry to be able
+        to use this work when it writes a CBOM profile for its own needs.
       </p>
     </div>
   </div>
@@ -213,14 +210,13 @@ title: Overview
 <section class="wrap cards-section">
   <div class="section-head">
     <h2>Explore the project</h2>
-    <p>Ten places to dig in.</p>
   </div>
   <div class="card-grid">
     <a class="feature-card" href="{{ '/methodology/' | relative_url }}">
       <span class="card-kicker">Working draft</span>
       <h3>Methodology</h3>
-      <p>The deliverable itself — profiles, the relationship model, format mappings and
-         governance — with a worked Keycloak example and a conformance check you can run.</p>
+      <p>The method explained page by page: the model, profiles, formats and governance. It uses
+         Keycloak as the example, and you can run the checks yourself.</p>
       <span class="card-cta">Read the methodology &#8594;</span>
     </a>
     <a class="feature-card" href="{{ '/examples/' | relative_url }}">
@@ -231,12 +227,12 @@ title: Overview
       <span class="card-cta">See the examples &#8594;</span>
     </a>
     <a class="feature-card" href="{{ '/use-cases/' | relative_url }}">
-      <span class="card-kicker">3 worked · 2 drafted</span>
+      <span class="card-kicker">4 worked · 1 drafted</span>
       <h3>Use cases</h3>
       <p>Every purpose a profile has been proposed for, in four groups: disclosure, change
          planning, operation and assurance. PQC migration, procurement and deployment disclosure are worked
-         on Keycloak with published profiles; IoT device estates and substation automation are drafted;
-         the rest are described or held as placeholders.</p>
+         on Keycloak with published profiles. Substation automation is worked for the component side, and IoT device
+         estates are drafted. The rest are described or proposed.</p>
       <span class="card-cta">See the use cases &#8594;</span>
     </a>
     <a class="feature-card" href="{{ '/training/' | relative_url }}">
@@ -278,8 +274,8 @@ title: Overview
     <a class="feature-card" href="{{ '/contributing/' | relative_url }}">
       <span class="card-kicker">No install required</span>
       <h3>Contributing</h3>
-      <p>How to take part — join a discussion, raise an aspect topic, or suggest a reference by
-         email. No command line, no YAML.</p>
+      <p>How to take part: comment on a draft, join a discussion, or suggest a reference by email. You
+         do not need a command line.</p>
       <span class="card-cta">Read the guide &#8594;</span>
     </a>
     <a class="feature-card" href="{{ site.wg.url }}">
@@ -305,10 +301,9 @@ title: Overview
         inventory should look like.
       </p>
       <p>
-        India's CERT-In guidelines are the exception that proves the rule — they name the CBOM
-        outright. Everywhere else the obligation is stated and the format is left open. A
-        neutral CBOM profile is what turns "keep an inventory" into something producers and
-        consumers can actually exchange and verify. The <a href="{{ '/references/' | relative_url }}">reference register</a>
+        India's CERT-In guidelines are an exception: they ask for a CBOM by name. Elsewhere the
+        obligation is stated and the format is left open. A CBOM profile states what the inventory
+        must contain, so that suppliers can provide the data and buyers can check it. The <a href="{{ '/references/' | relative_url }}">reference register</a>
         is the evidence base for that argument.
       </p>
     </div>
@@ -318,19 +313,19 @@ title: Overview
 <section class="wrap cards-section">
   <div class="section-head">
     <h2>How we work</h2>
-    <p>Deliberation, decision and artifact are kept deliberately separate.</p>
+    <p>We keep the discussion, the decision and the published text separate.</p>
   </div>
   <div class="inside-grid">
     <div class="inside-item">
       <h3>Deliberation</h3>
-      <p>The open argument — options, trade-offs and questions — lives in a GitHub
+      <p>Members discuss options, trade-offs and questions in a GitHub
          <a href="{{ site.repo.issues }}">Issue</a> or
          <a href="{{ site.repo.discussions }}">Discussion</a>.</p>
     </div>
     <div class="inside-item">
       <h3>Decision</h3>
-      <p>The agreed outcome, with its reasoning, is captured as a short record in the
-         <code>/decisions</code> folder — the project's permanent memory.</p>
+      <p>Each agreed outcome is recorded, with its reasons, in the <code>decisions</code>
+         folder.</p>
     </div>
     <div class="inside-item">
       <h3>Artifact</h3>
@@ -345,7 +340,7 @@ title: Overview
     <div>
       <h2>Take part</h2>
       <p>You don't need to be a developer or install anything. If you can use a web forum, you
-         can contribute fully — pick an aspect and say your piece.</p>
+         can contribute. Comment on a draft, or start a discussion.</p>
     </div>
     <a class="btn btn-primary" href="{{ '/contributing/' | relative_url }}">How to contribute</a>
   </div>

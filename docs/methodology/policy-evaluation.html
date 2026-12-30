@@ -24,7 +24,7 @@ nav: policyeval
 <main>
   <div class="crumb">PUBLICATION 2 · PROFILES AND CONFORMANCE</div>
   <h1>Policy evaluation</h1>
-  <div class="pubref"><span class="pubref-where">Sections 10.1–10.4 of chapter 10</span> This page explains sections 10.1–10.4 of chapter 10, <em>Facts, judgements and vulnerabilities</em>, of <em>Profiles and conformance</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
+  <div class="pubref"><span class="pubref-where">Sections 10.1–10.4 of chapter 10</span> This page explains sections 10.1–10.4 of chapter 10, <em>Facts, judgements and vulnerabilities</em>, of <em>Profiles and conformance</em>. If the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
   <p class="lead">A CBOM records facts. A judgement about those facts (for example, whether an interface is post-quantum-safe) is a separate matter. Such judgements should be produced by an external policy applied to the facts at evaluation time, rather than stored as attributes within the CBOM, because the criteria on which they depend change over time.</p>
 
   <h2>Facts versus evaluations</h2>
@@ -88,7 +88,7 @@ nav: policyeval
   <p>For this reason, the working group removed <code>pqcPosture</code> from the baseline's attributes. The attribute was carried in an early working draft, before v0.1, and nobody ever authored a document against that draft. The changelog records only changes between published versions. The removal therefore appears in the profile specification's revision rationale rather than in its changelog. The profile requires disclosure of the facts from which posture is derived. These facts are the protocol, the key exchange, encryption and authentication algorithms, and the implementing library. An external policy computes the posture itself at evaluation time. The same applies to any cryptographic maturity assessment. The baseline lists derived judgements among its exclusions for the same reason.</p>
 
   <h2 id="policy-artefacts">Policies are artefacts</h2>
-  <p>The separation between facts and judgements is concrete. A policy is a file in the repository. It holds <strong>versioned data plus a named evaluation method</strong>. The data says what the criteria are. The method says how an evaluator applies them. Policies sit outside CBOMs and outside profiles, because the criteria change while the facts do not.</p>
+  <p>The separation between facts and judgements is concrete. A policy is a file in the repository. It holds <strong>versioned data plus a named evaluation method</strong>. The data says what the criteria are. The method says how an evaluator applies them. Policies are kept outside CBOMs and outside profiles, because the criteria change while the facts do not.</p>
   <table>
     <thead><tr><th>Artefact</th><th>File (in <code>docs/methodology/</code>)</th><th>What it is</th></tr></thead>
     <tbody>

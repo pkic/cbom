@@ -2,7 +2,9 @@
 
 > **Status:** Illustrative. Part of the consolidated baseline of 25 October 2026.
 > The target carrier is **CycloneDX 2.0**, pinned to `CycloneDX/specification` branch `2.0-dev`,
-> commit `76f185c` (23 October 2026). Ecma is expected to ratify the release in December 2026.
+> commit `76f185c` (23 October 2026). The draft has changed since: by 29 December 2026
+> it had renamed `bom-ref` to `refId`, removed `metadata.supplier`, and replaced `cipherSuites` with
+> `composition`. The rows below describe the pinned commit.
 > The pinned schema is in `tests/schemas/cyclonedx-2.0/` in the repository. When 2.0 is
 > released, the working group replaces the schema, regenerates the examples and revises any
 > location that moved.

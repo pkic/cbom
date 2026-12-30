@@ -52,7 +52,7 @@ nav: uc-iot
     </tbody>
   </table>
   </div>
-  <p>Fleet remediation is the use case developed from here on. The other two candidates are recorded to show that fleet remediation was chosen deliberately from several options.</p>
+  <p>Fleet remediation is the use case developed from here on. The other two candidates are recorded to show that fleet remediation was chosen from several options.</p>
 
   <h2>1 · The decision being supported</h2>
   <p>An operator runs an estate of devices it did not build, cannot inspect, and in most cases cannot reach without sending somebody. Cryptography on some of those devices will have to change. For each device model in the estate the operator is choosing between four actions. The four actions differ in cost by orders of magnitude.</p>
@@ -175,7 +175,7 @@ nav: uc-iot
   </div>
 
   <h2>5 · A worked interface</h2>
-  <p>The worked example should be one real interface on one real device model, filled in completely. The most useful candidate is the least convenient one: a battery-powered sensor reaching a gateway over a constrained radio link, where the honest answer to several attributes is that the model cannot do it and never will.</p>
+  <p>The worked example should be one real interface on one real device model, filled in completely. The most useful candidate is the least convenient one: a battery-powered sensor reaching a gateway over a constrained radio link, where the supplier has to state for several attributes that the device cannot support them.</p>
   <div class="fill">
     <span class="fill-label">to fill in</span>
     <div style="overflow:auto">
@@ -200,9 +200,9 @@ nav: uc-iot
     <p>Then the same interface on a device that <em>can</em> be updated, so the two can be read against each other. Read together, the two examples should show that the profile can separate the four actions, not just describe them.</p>
   </div>
 
-  <h2>6 · What the profile deliberately excludes</h2>
+  <h2>6 · What the profile excludes</h2>
   <p>Three exclusions can be argued now. A fourth is open.</p>
-  <p><strong>No device verdict.</strong> Whether a device model is quantum-safe, or safe at all, is a judgement against criteria that change while the device sits in a field. The profile states facts, and an external <a href="../methodology/policy-evaluation.html">policy</a> reaches a dated verdict. This matters more here than elsewhere because the device will outlive several revisions of the criteria.</p>
+  <p><strong>No device verdict.</strong> Whether a device model is quantum-safe, or safe at all, is a judgement against criteria that change while the device is in use. The profile states facts, and an external <a href="../methodology/policy-evaluation.html">policy</a> reaches a dated verdict. This matters more here than elsewhere because the device will outlive several revisions of the criteria.</p>
   <p><strong>Nothing per instance.</strong> No serial numbers, no locations, no deployment configuration. The producer does not know them. A profile that asks for them cannot be satisfied by the party that has to fill it in. The operator links the document to the matching entries in its own inventory. <a href="../methodology/objects.html">Objects</a> sets out why the subject of a document and the subject of a decision are separate objects.</p>
   <p><strong>No firmware component inventory.</strong> What libraries the firmware is built from is an SBOM question. The two questions do overlap. The boundary between a CBOM and an SBOM is the one drawn in <a href="../methodology/model.html">Model</a>. Restating that boundary here would put the same requirement in two places.</p>
   <div class="fill">
