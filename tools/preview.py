@@ -80,9 +80,16 @@ def read_nav(nav: Path) -> list[tuple[str, list[tuple[str, str, str]]]]:
     return groups
 
 
+# The script of the real includes: it closes the menu on a narrow screen.
+NAV_SCRIPT = (DOCS / "_includes" / "methodology-nav.html").read_text(encoding="utf-8")
+NAV_SCRIPT = NAV_SCRIPT[NAV_SCRIPT.index("  <script>"):NAV_SCRIPT.index("</aside>")].rstrip()
+
+
 def render_nav(groups, current: str | None, label: str) -> str:
     """Reproduce a section's navigation include for one page."""
-    out = [f'<aside class="sidenav" aria-label="{label}">']
+    summary = "All methodology pages" if label.startswith("Methodology") else "All use case pages"
+    out = [f'<aside class="sidenav" aria-label="{label}">',
+           '  <details class="sidenav-menu" open>', f"  <summary>{summary}</summary>"]
     for name, items in groups:
         out.append(f'  <div class="sidenav-group">{name}</div>')
         out.append("  <ul>")
@@ -90,7 +97,7 @@ def render_nav(groups, current: str | None, label: str) -> str:
             active = ' class="active" aria-current="page"' if item_id == current else ""
             out.append(f'    <li><a href="{url}"{active}>{title}</a></li>')
         out.append("  </ul>")
-    out.append("</aside>")
+    out += ["  </details>", NAV_SCRIPT, "</aside>"]
     return "\n".join(out)
 
 
