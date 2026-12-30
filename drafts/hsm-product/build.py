@@ -10,10 +10,12 @@ realistic for a payment HSM, not taken from any real product.
 
 Usage: python3 drafts/hsm-product/build.py
 """
-import copy, json, os
+import copy, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EX = os.path.join(HERE, "examples")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools"))
+from state_once import state_once  # noqa: E402
 PURPOSES = ["key-establishment", "encryption", "entity-authentication", "data-integrity",
             "non-repudiation", "key-protection", "key-derivation"]
 
@@ -177,13 +179,13 @@ def product(interfaces, serial):
              "properties": [{"name": "pkic:profile:context", "value": "roadmap"}]}]}
 
 os.makedirs(EX, exist_ok=True)
-good = product(INTERFACES, "urn:uuid:7e5a0000-0000-4000-8000-00000000a000")
+good = product(copy.deepcopy(INTERFACES), "urn:uuid:7e5a0000-0000-4000-8000-00000000a000")
 bad_mgmt = copy.deepcopy(MGMT)
 bad_mgmt["properties"] = [p for p in bad_mgmt["properties"] if p["name"] != "pkic:profile:keyBlockFormatsSupported"]
-bad = product([HOST, bad_mgmt, RKL, LMK, KEYDB], "urn:uuid:7e5a0000-0000-4000-8000-00000000a0f1")
+bad = product(copy.deepcopy([HOST, bad_mgmt, RKL, LMK, KEYDB]), "urn:uuid:7e5a0000-0000-4000-8000-00000000a0f1")
 bad["$comment"] += " Non-conforming variant: the management interface omits keyBlockFormatsSupported (hsm-product I1)."
 for name, doc in (("cbom-example-payment-hsm-product.cdx.json", good),
                   ("cbom-example-payment-hsm-product-fail-I1.cdx.json", bad)):
     with open(os.path.join(EX, name), "w") as f:
-        json.dump(doc, f, indent=2); f.write("\n")
+        json.dump(state_once(doc), f, indent=2); f.write("\n")
     print("wrote examples/" + name)

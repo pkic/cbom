@@ -138,6 +138,32 @@ These records belong to application-domain documents that are still drafts. They
 | [`cbom-openssh-lab-classical-only-observed.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-classical-only-observed.cdx.json) | deployment-disclosure | conforms |
 | [`cbom-openssh-lab-old-host-keys-configured.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-old-host-keys-configured.cdx.json) | deployment-disclosure | conforms |
 | [`cbom-openssh-lab-old-host-keys-observed.cdx.json`](../../../drafts/openssh-lifecycle/examples/cbom-openssh-lab-old-host-keys-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openbao-2.7.4-product.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-2.7.4-product.cdx.json) | pqc-migration-extended | conforms |
+| [`cbom-openbao-2.7.4-product.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-2.7.4-product.cdx.json) | procurement | fails `procurement#P2` |
+| [`cbom-openbao-lab-default-configured.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-lab-default-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openbao-lab-default-observed.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-lab-default-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openbao-lab-hybrid-only-configured.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-lab-hybrid-only-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openbao-lab-hybrid-only-observed.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-lab-hybrid-only-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openbao-lab-classical-only-configured.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-lab-classical-only-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openbao-lab-classical-only-observed.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-lab-classical-only-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openbao-lab-mldsa-certificate-configured.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-lab-mldsa-certificate-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-openbao-lab-mldsa-certificate-observed.cdx.json`](../../../drafts/openbao-lifecycle/examples/cbom-openbao-lab-mldsa-certificate-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-6.2.0-product.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-6.2.0-product.cdx.json) | pqc-migration-extended | conforms |
+| [`cbom-strongswan-6.2.0-product.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-6.2.0-product.cdx.json) | procurement | conforms |
+| [`cbom-strongswan-lab-default-configured.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-default-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-default-observed.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-default-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-configured.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-observed.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-optional-configured.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-optional-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-optional-observed.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-optional-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-then-default-configured.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-then-default-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-then-default-observed.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-then-default-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-default-then-hybrid-configured.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-default-then-hybrid-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-default-then-hybrid-observed.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-default-then-hybrid-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-ike-only-configured.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-ike-only-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-ike-only-observed.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-ike-only-observed.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-mldsa-configured.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-mldsa-configured.cdx.json) | deployment-disclosure | conforms |
+| [`cbom-strongswan-lab-hybrid-mldsa-observed.cdx.json`](../../../drafts/strongswan-lifecycle/examples/cbom-strongswan-lab-hybrid-mldsa-observed.cdx.json) | deployment-disclosure | conforms |
 | [`cbom-keycloak-service-change-planning.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-change-planning.cdx.json) | service-change-planning (draft) | conforms |
 | [`cbom-keycloak-service-key-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody.cdx.json) | service-key-custody (draft) | conforms |
 | [`cbom-keycloak-service-key-custody.cdx.json`](../../../drafts/saas-services/examples/cbom-keycloak-service-key-custody.cdx.json) | service-key-custody-restricted (draft) | conforms |

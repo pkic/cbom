@@ -12,6 +12,8 @@ Styling is the methodology's, in methodology/styles.css under "section
 navigation", which these pages link directly.
 {%- endcomment -%}
 <aside class="sidenav" aria-label="Use case sections">
+  <details class="sidenav-menu" open>
+  <summary>All use case pages</summary>
   {%- for grp in site.data.usecases_nav %}
   <div class="sidenav-group">{{ grp.group }}</div>
   <ul>
@@ -20,4 +22,13 @@ navigation", which these pages link directly.
     {%- endfor %}
   </ul>
   {%- endfor %}
+  </details>
+  <script>
+  (function (menu) {
+    var wide = window.matchMedia("(min-width:1100px)");
+    function set() { menu.open = wide.matches; }
+    set();
+    wide.addEventListener("change", set);
+  })(document.currentScript.previousElementSibling);
+  </script>
 </aside>

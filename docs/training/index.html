@@ -484,9 +484,13 @@ const RULES={
  I6:{g:'i',t:'endpointRoles',lvl:'MUST',why:'Says who is at each end, so the reader can place the interface in a topology.'},
  I7:{g:'i',t:'interfaceType',lvl:'MUST',why:'One of five values, including service, management and interconnect. Product rule P2 is checked against this attribute.'},
  I8:{g:'i',t:'lifecycleStage',lvl:'MUST',why:'Says whether the values were implemented, configured or observed. This tells the reader how much weight to give them. It must agree with the stage the document declares under P6. The baseline does not accept intended.'},
- I9:{g:'i',t:'implementingLibrary',lvl:'MUST',wh:true,why:'Names the library that implements the interface, so an advisory against that library can be matched. This is the only rule in the profile that a producer may answer by withholding the value.'},
+ I9:{g:'i',t:'implementingLibrary',lvl:'MUST',wh:true,why:'Names the library that implements the interface, so an advisory against that library can be matched. This is the only MUST rule in the profile that a producer may answer by withholding the value.'},
  I10:{g:'i',t:'keyWrapping',lvl:'MUST',why:'On a storage interface: how stored keys are protected. Keycloak stores its realm keys in the database in plaintext.'},
  I11:{g:'i',t:'defaultState',lvl:'SHOULD',why:'At implemented: whether the interface is enabled or disabled as shipped. Keycloak\'s plaintext HTTP listener is disabled by default.'},
+ I12:{g:'i',t:'intrinsicData',lvl:'MAY',wh:true,why:'Which data the interface carries for the product\'s own operation, such as credentials or configuration.'},
+ I13:{g:'i',t:'credentialLifetime',lvl:'MAY',wh:true,why:'How long a credential, key or token that the interface carries stays valid.'},
+ I14:{g:'i',t:'terminatedBy',lvl:'MAY',wh:true,why:'What terminates the interface\'s cryptography: the product itself, or another component such as an ingress.'},
+ I15:{g:'i',t:'integrityProtection',lvl:'MAY',wh:true,why:'On a storage interface: how the stored content is protected against unauthorised change.'},
  R1:{g:'r',t:'Point to the SBOM',lvl:'MUST',why:'Product records only. The SBOM lists the components, so the CBOM does not repeat them.'},
  R2:{g:'r',t:'Point to the vendor\'s vulnerability statements, or state that none are published',lvl:'MUST',why:'Product records only. Upstream Keycloak publishes no VEX statements, so its record says not-published.'},
  R3:{g:'r',t:'Point to an advisory source and its access protocol',lvl:'SHOULD',why:'For Keycloak, the OSV API. The reader queries it with the library package URLs from I9.'},
@@ -560,7 +564,7 @@ const OUTCOMES=[
  {n:'undeclared',cls:'c-fail',tag:'guess',front:'Nothing is said at all.',says:'Nothing. The reader cannot tell which of the other three applies.',must:'No.'}
 ];
 const QUIZ_F2=[
- {q:'Document A describes eleven Keycloak interfaces accurately and in full, but leaves out the Admin REST API and the management listener. Against the Interface Disclosure Baseline it:',o:['Conforms, because every statement in it is true','Fails P2, because conformance is measured against what the decision needs','Fails I1 to I11, because the interface rules are incomplete'],a:1,e:'Accuracy is not the test. The profile asks whether the document carries what its reader needs to decide.'},
+ {q:'Document A describes eleven Keycloak interfaces accurately and in full, but leaves out the Admin REST API and the management listener. Against the Interface Disclosure Baseline it:',o:['Conforms, because every statement in it is true','Fails P2, because conformance is measured against what the decision needs','Fails I1 to I15, because the interface rules are incomplete'],a:1,e:'Accuracy is not the test. The profile asks whether the document carries what its reader needs to decide.'},
  {q:'Why does "send us everything" fail as a request?',o:['CBOM formats cannot encode every operation','A complete list buries the few facts the decision depends on, and no supplier will produce it','Large documents cannot be signed'],a:1,e:'Completeness is relative to a purpose. A profile sets the minimum a decision needs and then stops.'},
  {q:'The OIDC interface in Document B marks its implementing library as withheld. What happens under the baseline?',o:['It fails I9','It passes, because I9 is marked withholdable','It is treated as undeclared'],a:1,e:'Withheld is a declared position. It satisfies a MUST rule only where the profile marks that rule withholdable, and I9 is the one such rule.'},
  {q:'Which of these is a use case that a profile can be written for?',o:['The telecom sector','The CycloneDX cryptoProperties field','A migration lead choosing which interfaces to upgrade first, from a stated set of actions'],a:2,e:'A use case needs a named consumer, a decision between actions, and the questions behind it. A sector or a format field is only a setting.'},
@@ -629,7 +633,7 @@ F1.push({min:1.5,render:()=>`${head('standards','Standards and who is asking','F
   <div class="tbl wide"><table><thead><tr><th>Item</th><th>What it provides</th><th>Status</th></tr></thead><tbody>
    <tr><td><b>CycloneDX 1.6</b></td><td>First version with cryptographic assets: algorithms, certificates, protocols, keys and related material</td><td><span class="chip c-pass">Published 2024</span></td></tr>
    <tr><td><b>CycloneDX 1.7 / ECMA-424 2nd edition</b></td><td>Adds the Cryptography Registry for consistent algorithm names</td><td><span class="chip c-pass">Published</span></td></tr>
-   <tr><td><b>CycloneDX 2.0</b></td><td>The carrier the methodology targets. Native fields for module validation, product certification and key rotation. 1.6 and 1.7 documents are still read, as legacy</td><td><span class="chip c-mute">Pinned to 2.0-dev; Ecma ratification expected Dec 2026</span></td></tr>
+   <tr><td><b>CycloneDX 2.0</b></td><td>The carrier the methodology targets. Native fields for module validation, product certification and key rotation. 1.6 and 1.7 documents are still read, as legacy</td><td><span class="chip c-mute">Pinned to 2.0-dev; not released on 30 Dec 2026</span></td></tr>
    <tr><td><b>SPDX 3.x</b></td><td>Cryptographic object model</td><td><span class="chip c-mute">In development</span></td></tr>
    <tr><td><b>2026 SBOM minimum elements</b><br><span class="note">CISA, NSA, FBI and 15+ international agencies</span></td><td>Baseline for any BOM: author signature, generation context, tool, version, unknown versus withheld</td><td><span class="chip c-pass">Published 29 Jul 2026</span></td></tr>
    <tr><td><b>CBOM profiles methodology</b><br><span class="note">PKI Consortium working group</span></td><td>How to state which facts a CBOM must carry for a purpose, in CycloneDX or SPDX</td><td><span class="chip c-mute">Draft</span></td></tr>
@@ -699,7 +703,7 @@ F2.push({min:1.5,render:()=>`${head('iface','The problem, in one example','An ac
   <ol class="steps">
    <li><span class="n">1</span><div><b>Three months later</b>A weakness is published that affects the interfaces administrators use to manage the server. You have to say whether the product is affected, and if it is, which of your several hundred instances.</div></li>
    <li><span class="n">2</span><div><b>Document A cannot answer</b>It describes eleven interfaces in full. It says nothing about the Admin REST API or the management listener that administrators connect to.</div></li>
-   <li><span class="n">3</span><div><b>The vendor was not careless</b>Nothing required it to declare the management interface. Document A is the ordinary result of asking for a CBOM without saying what it is for.</div></li>
+   <li><span class="n">3</span><div><b>The vendor was not careless</b>Nothing required it to declare the management interface. Suppliers often send a document like this when the buyer has not said what the CBOM is for.</div></li>
   </ol>
   ${concept('A CBOM format defines what a document <i>may</i> record. It does not define what a document <i>must</i> record. Document A complies with the format and leaves the buyer no better off.')}`});
 
@@ -741,21 +745,21 @@ F2.push({min:1.5,render:()=>`${head('rules','What a profile is','A minimum repor
   </div>
   ${concept('No rule asks whether the cryptography is any good. Post-quantum readiness is a judgement made against criteria that change. It lives in versioned policy outside the CBOM. The CBOM carries the facts, and the policy reaches a dated verdict.')}`});
 
-F2.push({min:2,render:()=>`${head('rules','The twenty-three rules','Interface Disclosure Baseline v0.10')}
+F2.push({min:2,render:()=>`${head('rules','The twenty-seven rules','Interface Disclosure Baseline v0.10')}
   ${cue('Select a rule to see what it requires and why')}
   <div class="rules">
    <div>
     <div class="rgroup"><div class="eyebrow">Product rules · the document and its set of interfaces</div><div class="rgrid">${['P1','P2','P3','P4','P5','P6'].map(k=>`<button class="rbtn p" data-rule="${k}" aria-pressed="false">${k}</button>`).join('')}</div></div>
-    <div class="rgroup"><div class="eyebrow">Interface rules · every declared interface</div><div class="rgrid">${['I1','I2','I3','I4','I5','I6','I7','I8','I9','I10','I11'].map(k=>`<button class="rbtn i" data-rule="${k}" aria-pressed="false">${k}</button>`).join('')}</div></div>
+    <div class="rgroup"><div class="eyebrow">Interface rules · every declared interface</div><div class="rgrid">${['I1','I2','I3','I4','I5','I6','I7','I8','I9','I10','I11','I12','I13','I14','I15'].map(k=>`<button class="rbtn i" data-rule="${k}" aria-pressed="false">${k}</button>`).join('')}</div></div>
     <div class="rgroup"><div class="eyebrow">Reference rules · pointers to context</div><div class="rgrid">${['R1','R2','R3','R4','R5','R6'].map(k=>`<button class="rbtn r" data-rule="${k}" aria-pressed="false">${k}</button>`).join('')}</div></div>
-    <p class="note" id="rcount">0 of 23 rules viewed</p>
+    <p class="note" id="rcount">0 of 27 rules viewed</p>
    </div>
    <div class="rdetail" id="rdetail" aria-live="polite"></div>
   </div>
   ${concept('Product rules catch omissions, which no rule about a single attribute can do. A document can describe its service interface perfectly, pass every interface rule, and still fail P2.')}`,
   init(){const seen=new Set();const sel=k=>{const r=RULES[k];seen.add(k);
     document.querySelectorAll('[data-rule]').forEach(b=>{const on=b.dataset.rule===k;b.setAttribute('aria-pressed',on);if(seen.has(b.dataset.rule))b.classList.add('seen')});
-    document.getElementById('rcount').textContent=`${seen.size} of 23 rules viewed`;
+    document.getElementById('rcount').textContent=`${seen.size} of 27 rules viewed`;
     document.getElementById('rdetail').innerHTML=`<div class="rid">${k} · ${r.g==='p'?'product rule':r.g==='r'?'reference rule':'interface rule'}</div><h3>${r.g==='i'?`<span class="mono" style="font-size:.9em">${r.t}</span>`:r.t}</h3><p style="margin:0">${r.why}</p>
      <dl><dt>Level</dt><dd><span class="chip c-info">${r.lvl}</span>${r.wh?'<span class="chip c-warn">withholdable</span>':''}</dd>${r.c?`<dt>Constraint</dt><dd class="mono">${r.c}</dd>`:''}<dt>Applies to</dt><dd>${r.g==='p'?'The document as a whole.':r.g==='r'?'The pointers the document carries. The validator checks the pointer, never the target.':'Each interface the document declares, however many there are.'}</dd></dl>`};
     document.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>sel(b.dataset.rule));sel('P2');}});
@@ -1324,7 +1328,7 @@ const A1_FIG_ONE=`<svg viewBox="0 0 720 230" role="img" aria-label="One unchange
  <rect class="s-passbox" x="430" y="20" width="274" height="32" rx="8"/><text class="t-pass" x="446" y="41" font-size="12.5">interface enumeration v0.3</text>
  <rect class="s-passbox" x="430" y="62" width="274" height="32" rx="8"/><text class="t-pass" x="446" y="83" font-size="12.5">interface disclosure baseline v0.10</text>
  <rect class="s-passbox" x="430" y="104" width="274" height="32" rx="8"/><text class="t-pass" x="446" y="125" font-size="12.5">PQC migration v0.8</text>
- <rect class="s-passbox" x="430" y="146" width="274" height="32" rx="8"/><text class="t-pass" x="446" y="167" font-size="12.5">PQC migration, extended v0.2</text>
+ <rect class="s-passbox" x="430" y="146" width="274" height="32" rx="8"/><text class="t-pass" x="446" y="167" font-size="12.5">PQC migration, extended v0.3</text>
  <rect class="s-passbox" x="430" y="188" width="274" height="32" rx="8"/><text class="t-pass" x="446" y="209" font-size="12.5">procurement v0.2</text>
 </svg>`;
 
@@ -1390,9 +1394,9 @@ const A1_SORT=[
 ];
 const A1_DIAG=[
  {s:'The draft lists cipherSuites, tlsGroups and cryptoRefArray. Nobody can say which question each one answers.',o:['Starting from the format','Encoding a judgement','Naming an instance'],a:0,e:'The attribute list copies the fields a format offers. Go back to step 1 and derive the questions before opening any schema.'},
- {s:'Every review adds an attribute. Each suggestion sounds reasonable, and nothing is ever ruled out.',o:['Treating absence as one thing','No named decision','A depth that becomes a permanent floor'],a:1,e:'Without a decision stated as a choice, there is no test that rules a suggestion out. State the choice, and suggestions that do not affect it fall out of scope.'},
+ {s:'Every review adds an attribute. Each suggestion sounds reasonable, and nothing is ever ruled out.',o:['Treating absence as one thing','No named decision','A first depth that suppliers never go beyond'],a:1,e:'Without a decision stated as a choice, there is no test that rules a suggestion out. State the choice, and suggestions that do not affect it fall out of scope.'},
  {s:'A rule requires the interface identifier to be "tls-https".',o:['Naming an instance','Starting from the format','No named decision'],a:0,e:'The profile now applies to one product only. Constrain kinds and counts instead. The baseline was corrected for exactly this.'},
- {s:'The first depth covers key establishment and says nothing about authentication. Three years later, suppliers still report nothing about authentication.',o:['Encoding a judgement','A depth that becomes a permanent floor','Treating absence as one thing'],a:1,e:'A depth may defer the detail of a subject, but it should still ask for a one-word status on it. Otherwise the shallow depth becomes the permanent answer.'},
+ {s:'The first depth covers key establishment and says nothing about authentication. Three years later, suppliers still report nothing about authentication.',o:['Encoding a judgement','A first depth that suppliers never go beyond','Treating absence as one thing'],a:1,e:'A depth may defer the detail of a subject, but it should still ask for a one-word status on it. Otherwise the shallow depth becomes the permanent answer.'},
  {s:'A buyer cannot tell whether a supplier lacks the library version or has chosen not to publish it.',o:['Naming an instance','Treating absence as one thing','Starting from the format'],a:1,e:'Apply the four disclosure outcomes, and decide for each attribute whether the producer may withhold it.'}
 ];
 const QUIZ_A1=[
@@ -1405,7 +1409,7 @@ const QUIZ_A1=[
 
 const A1=[];
 A1.push(titleScreen(MODULES.find(m=>m.id==='A1'),{sub:'The twelve steps for defining a CBOM profile, in five stages, with the test that tells you whether each step is done. Worked against the published profiles and the Keycloak product record.',
- obj:['Start a profile from a use case: a consumer, a decision with options, and the questions behind it.','Name the five stages and the twelve steps in order.','Apply the test at each step, including the fact-or-judgement test.','Tell per-interface, structural and reference rules apart.','Release a profile as a family of depths without creating a permanent floor.','Recognize the six ways a profile goes wrong.'],
+ obj:['Start a profile from a use case: a consumer, a decision with options, and the questions behind it.','Name the five stages and the twelve steps in order.','Apply the test at each step, including the fact-or-judgement test.','Tell per-interface, structural and reference rules apart.','Release a profile as a family of depths, so that suppliers do not stop at the first one.','Recognize the six ways a profile goes wrong.'],
  req:['Review the eight sections.','Pass the knowledge check with a score of 80% or higher.'],pre:'C2 Anatomy of a profile.',aud:'Working-group members, sector bodies and anyone drafting a profile',level:'Practitioner'}));
 
 A1.push({min:1.5,render:()=>`${head('decision','Start from a use case','A profile exists to support a decision')}
@@ -1558,11 +1562,11 @@ const A2_FIG_IFACES=`<svg viewBox="0 0 720 320" role="img" aria-label="Keycloak 
  </g>
 </svg>`;
 
-const A2_FIG_FAMILY=`<svg viewBox="0 0 720 240" role="img" aria-label="Four profiles stacked by depth. Interface enumeration v0.4 at the bottom, the interface disclosure baseline v0.10 above it, PQC migration v0.8 above that, and the extended depth v0.2 at the top. A document that conforms to a higher profile conforms to every profile below it.">
+const A2_FIG_FAMILY=`<svg viewBox="0 0 720 240" role="img" aria-label="Four profiles stacked by depth. Interface enumeration v0.4 at the bottom, the interface disclosure baseline v0.10 above it, PQC migration v0.8 above that, and the extended depth v0.3 at the top. A document that conforms to a higher profile conforms to every profile below it.">
  <rect class="s-soft" x="16" y="186" width="330" height="38" rx="8"/><text class="t-ink" x="32" y="210" font-size="12.5" font-weight="600">interface enumeration v0.3</text>
  <rect class="s-soft" x="46" y="140" width="330" height="38" rx="8"/><text class="t-ink" x="62" y="164" font-size="12.5" font-weight="600">interface disclosure baseline v0.10</text>
  <rect class="s-key" x="76" y="94" width="330" height="38" rx="8"/><text class="t-acc" x="92" y="118" font-size="12.5" font-weight="700">pqc-migration v0.8</text>
- <rect class="s-key" x="106" y="48" width="330" height="38" rx="8"/><text class="t-acc" x="122" y="72" font-size="12.5" font-weight="700">pqc-migration-extended v0.2</text>
+ <rect class="s-key" x="106" y="48" width="330" height="38" rx="8"/><text class="t-acc" x="122" y="72" font-size="12.5" font-weight="700">pqc-migration-extended v0.3</text>
  <g font-size="11.5">
   <text class="t-muted" x="456" y="62">key management surfaces, key stores,</text><text class="t-muted" x="456" y="77">trust-service dependencies, storage declared</text>
   <text class="t-muted" x="426" y="108">capability per purpose, enablement,</text><text class="t-muted" x="426" y="123">blockers, module validation</text>
@@ -1714,7 +1718,7 @@ A2.push({min:0,next:null,render:()=>`${head('key','Worked example: PQC migration
   <h3 style="margin-top:22px">Follow these practices</h3>
   ${dash(['Plan migration one interface at a time, and treat a token signature and its TLS carrier as separate interfaces.','Ask for capability per cryptographic purpose, as a status and a blocker.','Keep target releases in a roadmap entry that interfaces reference, never as dates in the CBOM.','Treat a standard blocker as a reason to stop waiting and prepare compensating measures.','Ask for the extended depth when you need to sequence key management, storage and dependent services.','Insist on the implementing library: it decides whether an update path exists.'])}
   <div class="nextup"><button class="btn" data-goto="A3">Next module: A3 Encoding →</button><button class="btn ghost" data-goto="hub">All modules</button></div>
-  <p class="src">Sources: PKI Consortium CBOM Profiles methodology (draft): Use Cases, PQC Migration; profile-pqc-migration.rules.json v0.8 and profile-pqc-migration-extended.rules.json v0.2; the Keycloak 26.7.3 example documents and roadmap context example.</p>
+  <p class="src">Sources: PKI Consortium CBOM Profiles methodology (draft): Use Cases, PQC Migration; profile-pqc-migration.rules.json v0.8 and profile-pqc-migration-extended.rules.json v0.3; the Keycloak 26.7.3 example documents and roadmap context example.</p>
   <p class="disclaimer">The methodology is a draft for comment from the PKIC CBOM Profiles Working Group, and its positions are settled provisionally. Attribute names are proposals made for this example, and the roadmap document is not a statement by the Keycloak project.</p>`});
 
 /* ================= A3 Encoding: CycloneDX, SPDX and versions ================= */
@@ -1857,7 +1861,7 @@ A3.push({min:1.5,render:()=>`${head('mapping','One profile, several carriers','T
   <p>A PKIC CBOM profile is defined without reference to any file format. A mapping then places each attribute, and the count of interfaces, at one location in a concrete document. CycloneDX 2.0 is the target carrier. The validator still reads CycloneDX 1.6 and 1.7, as legacy, because the tools that produce CBOMs today emit 1.x.</p>
   ${A3_fig(A3_FIG_CARRIERS,'<b>Figure 1.</b> One profile, three carrier situations. SPDX 3.0.1 has no cryptographic object model, so an SPDX SBOM references a CBOM written in CycloneDX.')}
   <div class="two">
-   <div class="box"><h3>Pinned to a development commit</h3><p style="margin:0">CycloneDX 2.0 is not yet released. The profiles are pinned to the 2.0-dev branch at commit <span class="mono">76f185c</span> (23 October 2026). Ecma is expected to ratify the release in December 2026. The working group will then swap the pinned schema for the released one and regenerate the examples.</p></div>
+   <div class="box"><h3>Pinned to a development commit</h3><p style="margin:0">CycloneDX 2.0 is not yet released. The profiles are pinned to the 2.0-dev branch at commit <span class="mono">76f185c</span> (23 October 2026). The draft has changed since, and it had not been released on 30 December 2026. After the release, the working group will replace the pinned schema and regenerate the examples.</p></div>
    <div class="box"><h3>One location per fact</h3><p style="margin:0">Both formats let a producer write the same fact in more than one valid place. The mapping names a single canonical location for each attribute. A consumer that follows the mapping reads each value from one place and does not have to handle every variant.</p></div>
   </div>
   ${concept('When a format gains capability, the mapping changes and the profile rules stay the same. Keeping the profile separate from any format is what makes that possible.')}`});
@@ -2130,7 +2134,7 @@ A4.push({min:0,next:null,render:()=>`${head('signed','Governance: signing, prove
   ${dash(['Bind every conformance claim to the document digest and the exact profile version.','Sign each revision, and choose the signature algorithm by the same rules as the cryptography it describes.','Record the tool, its version, the inputs, the lifecycle stage and any conversion.','Pick the CBOM and SBOM arrangement deliberately: unified for a build-time product record, a referenced pair when cryptography changes on its own schedule.','Cite other documents by BOM-Link and SHA-256, inside signed content.','Correct by issuing a new revision. Keep every published revision and every published profile version.'])}
   <div class="concept" style="margin-top:22px"><small>APPLYING IT TRACK COMPLETE</small>You have finished the Applying it modules. The Electives cover the use-case groups, sector examples and data exposure.</div>
   <div class="nextup"><button class="btn" data-goto="hub">All modules</button></div>
-  <p class="src">Sources: PKI Consortium CBOM Profiles methodology (draft): Governance, Versioning and Context Pointers; Deployment Disclosure profile v0.2 (rule P1 and correspondsTo); Keycloak 26.7.3 product and deployment records in CycloneDX 2.0; 2026 Minimum Elements for an SBOM (CISA et al., 29 Jul 2026).</p>
+  <p class="src">Sources: PKI Consortium CBOM Profiles methodology (draft): Governance, Versioning and Context Pointers; Deployment Disclosure profile v0.3 (rule P1 and correspondsTo); Keycloak 26.7.3 product and deployment records in CycloneDX 2.0; 2026 Minimum Elements for an SBOM (CISA et al., 29 Jul 2026).</p>
   <p class="disclaimer">The methodology is a draft for comment from the PKIC CBOM Profiles Working Group, and its positions are settled provisionally.</p>`});
 
 /* ================= C1 Relationships, endpoints and assets ================= */
@@ -2342,7 +2346,7 @@ const C2_FIG_KINDS=`<svg viewBox="0 0 720 170" role="img" aria-label="Four kinds
  </g>
 </svg>`;
 
-const C2_FIG_FAMILY=`<svg viewBox="0 0 720 260" role="img" aria-label="Composition. Left: one CBOM evaluated independently against three profiles, each with its own verdict. Right: an extension chain. The interface disclosure baseline v0.10 is extended by PQC migration v0.8, procurement v0.2 and deployment disclosure v0.2. PQC migration extended v0.2 extends PQC migration.">
+const C2_FIG_FAMILY=`<svg viewBox="0 0 720 260" role="img" aria-label="Composition. Left: one CBOM evaluated independently against three profiles, each with its own verdict. Right: an extension chain. The interface disclosure baseline v0.10 is extended by PQC migration v0.8, procurement v0.2 and deployment disclosure v0.3. PQC migration extended v0.3 extends PQC migration.">
  <text class="t-ink" x="160" y="22" text-anchor="middle" font-weight="700" font-size="13">Independent evaluation</text>
  <rect class="s-key" x="20" y="100" width="110" height="56" rx="10"/><text class="t-ink" x="75" y="124" text-anchor="middle" font-weight="600" font-size="12.5">One CBOM</text><text class="t-muted" x="75" y="142" text-anchor="middle" font-size="10.5">published once</text>
  <rect class="s-panel" x="180" y="44" width="140" height="40" rx="8"/><text class="t-ink" x="250" y="69" text-anchor="middle" font-size="11.5">procurement profile</text>
@@ -2352,11 +2356,11 @@ const C2_FIG_FAMILY=`<svg viewBox="0 0 720 260" role="img" aria-label="Compositi
  <text class="t-muted" x="250" y="236" text-anchor="middle" font-size="11">a verdict per profile</text>
  <path class="l-mute" d="M360 20v226" style="stroke-dasharray:none;stroke:var(--line)"/>
  <text class="t-ink" x="540" y="22" text-anchor="middle" font-weight="700" font-size="13">Extension</text>
- <rect class="s-key" x="460" y="40" width="160" height="40" rx="9"/><text class="t-ink" x="540" y="65" text-anchor="middle" font-size="12" font-weight="600">baseline v0.9</text>
- <rect class="s-panel" x="384" y="122" width="104" height="40" rx="8"/><text class="t-ink" x="436" y="139" text-anchor="middle" font-size="11">procurement</text><text class="t-muted" x="436" y="154" text-anchor="middle" font-size="10.5">v0.1</text>
+ <rect class="s-key" x="460" y="40" width="160" height="40" rx="9"/><text class="t-ink" x="540" y="65" text-anchor="middle" font-size="12" font-weight="600">baseline v0.10</text>
+ <rect class="s-panel" x="384" y="122" width="104" height="40" rx="8"/><text class="t-ink" x="436" y="139" text-anchor="middle" font-size="11">procurement</text><text class="t-muted" x="436" y="154" text-anchor="middle" font-size="10.5">v0.2</text>
  <rect class="s-panel" x="498" y="122" width="104" height="40" rx="8"/><text class="t-ink" x="550" y="139" text-anchor="middle" font-size="11">PQC migration</text><text class="t-muted" x="550" y="154" text-anchor="middle" font-size="10.5">v0.8</text>
- <rect class="s-panel" x="612" y="122" width="100" height="40" rx="8"/><text class="t-ink" x="662" y="139" text-anchor="middle" font-size="11">deployment</text><text class="t-muted" x="662" y="154" text-anchor="middle" font-size="10.5">v0.1</text>
- <rect class="s-panel" x="490" y="200" width="120" height="40" rx="8"/><text class="t-ink" x="550" y="217" text-anchor="middle" font-size="11">PQC migration</text><text class="t-muted" x="550" y="232" text-anchor="middle" font-size="10.5">extended v0.2</text>
+ <rect class="s-panel" x="612" y="122" width="100" height="40" rx="8"/><text class="t-ink" x="662" y="139" text-anchor="middle" font-size="11">deployment</text><text class="t-muted" x="662" y="154" text-anchor="middle" font-size="10.5">v0.3</text>
+ <rect class="s-panel" x="490" y="200" width="120" height="40" rx="8"/><text class="t-ink" x="550" y="217" text-anchor="middle" font-size="11">PQC migration</text><text class="t-muted" x="550" y="232" text-anchor="middle" font-size="10.5">extended v0.3</text>
  <path class="l-acc" d="M436 122V100H662V122M550 100V80M550 162V200"/>
  <text class="t-acc" x="572" y="186" font-size="10.5">extends</text>
 </svg>`;
@@ -2389,7 +2393,7 @@ const C2_RULES={
  I6:{k:'I',t:'endpointRoles',lvl:'MUST',c:'at least two endpoints; not on storage',w:'Places the interface in a topology.'},
  I7:{k:'I',t:'interfaceType',lvl:'MUST',c:'management, service, interconnect, peer or storage',w:'P2 is checked against this attribute.'},
  I8:{k:'I',t:'lifecycleStage',lvl:'MUST',c:'implemented, configured or observed',w:'The interface\'s own value, or the document\'s stage where it has none. The two must agree.'},
- I9:{k:'I',t:'implementingLibrary',lvl:'MUST',wh:true,c:'Package URL of the implementing library',w:'Lets an advisory against the library be matched. The only rule here where a withheld marker passes.'},
+ I9:{k:'I',t:'implementingLibrary',lvl:'MUST',wh:true,c:'Package URL of the implementing library',w:'Lets an advisory against the library be matched. The only MUST rule here where a withheld marker passes.'},
  I10:{k:'I',t:'keyWrapping',lvl:'MUST on storage',c:'algorithm protecting data keys at rest, or none',w:'Takes the place of I3 on a storage interface, which has no protocol, peer or handshake.'},
  I11:{k:'I',t:'defaultState',lvl:'SHOULD at implemented',c:'enabled or disabled',w:'Keycloak\'s plaintext HTTP listener is present and off by default. Without this value it reads as an active plaintext interface.'},
  R1:{k:'R',t:'sbom',lvl:'MUST',c:'product: BOM-Link with SHA-256',w:'The SBOM of the same subject.'},
@@ -2434,7 +2438,7 @@ C2.push(titleScreen(MODULES.find(m=>m.id==='C2'),{sub:'What is inside a profile:
  req:['Review the eight sections.','Pass the knowledge check with a score of 80% or higher.'],pre:'F2 Why a buyer names a profile, and C1.',aud:'Profile authors, CBOM producers, tool builders and procurement leads',level:'Concepts'}));
 
 C2.push({min:1,render:()=>`${head('rules','One rules file, two readers','A profile is product-independent')}
-  <p>The Interface Disclosure Baseline v0.10 says which kinds of cryptographic interface must exist, what each must disclose, and which context the document must point to. No rule names a product or an interface instance. An early draft required <span class="mono">interfaceId</span> to equal one product's listener name. That was wrong: rules constrain the set of interfaces and the attributes of each one.</p>
+  <p>The Interface Disclosure Baseline v0.10 says which kinds of cryptographic interface must exist, what each must disclose, and which context the document must point to. No rule names a product or an interface instance. Rules constrain the set of interfaces and the attributes of each one.</p>
   ${fig(C2_FIG_RECORDS,'<b>Figure 1.</b> The vendor and the operator use the rules as a specification. Whoever receives the document uses the same rules as a checklist.')}
   <p class="note">The carrier target is CycloneDX 2.0, pinned to the 2.0-dev schema of 23 October 2026 until Ecma ratifies it. CycloneDX 2.0 has its own profiles element. Where confusion is possible, the methodology says "PKIC CBOM profile".</p>`});
 
@@ -2467,7 +2471,7 @@ C2.push({min:2,render:()=>`${head('withheld','Literals and disclosure states','W
    ${C2_VALS.map((v,i)=>`<tr><td>${v.v.startsWith('An')||v.v.startsWith('Nothing')?v.v:`<span class="mono">${v.v}</span>`}</td>${['implemented','configured','observed'].map(s=>`<td><button class="c2cell" data-c2v="${i}" data-c2s="${s}" aria-pressed="false" aria-label="${v.v} at ${s}">${v.r[s][0]?'<span class="chip c-pass">passes</span>':'<span class="chip c-fail">fails</span>'}</button></td>`).join('')}</tr>`).join('')}
   </tbody></table></div>
   <div class="box" id="c2vd" aria-live="polite"></div>
-  ${concept('A rule that no honest subject can satisfy is wrong, not strict. Before the two stage-restricted literals existed, a truthful build record of Keycloak failed I5 on 7 of its 13 interfaces.')}`,
+  ${concept('A rule should not require an answer that the supplier cannot give truthfully. Before the two stage-restricted literals existed, a truthful build record of Keycloak failed I5 on 7 of its 13 interfaces.')}`,
   init(){const sel=(i,s)=>{document.querySelectorAll('[data-c2v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2v===i&&b.dataset.c2s===s));const v=C2_VALS[i];
     document.getElementById('c2vd').innerHTML=`<div class="eyebrow">${v.v} at ${s}</div><p style="margin:8px 0 0">${v.r[s][1]}</p>`};
    document.querySelectorAll('[data-c2v]').forEach(b=>b.onclick=()=>sel(+b.dataset.c2v,b.dataset.c2s));sel(3,'configured');}});
@@ -2510,8 +2514,8 @@ C2.push({min:1.5,render:()=>`${head('verdict','From rules to a verdict and a cla
   <pre class="doc">Document: cbom-keycloak-product.cdx.json (sha-256 1b8fff9d...)
 Conforms to:
   pkic.example.pqc-migration v0.8 (tag: pqc-migration)
-    extending pkic.example.interface-disclosure v0.9
-  pkic.example.interface-disclosure v0.9 (independently evaluated)
+    extending pkic.example.interface-disclosure v0.10
+  pkic.example.interface-disclosure v0.10 (independently evaluated)
 Carrier: CycloneDX 2.0</pre>
   <p style="margin-top:14px">A claim is bound to one document by digest, lists each profile with its own verdict and pinned chain, carries the disclosure states, and lists what it does not assert. A consumer re-checks it with <span class="mono">validate_cbom.py &lt;cbom&gt; &lt;claim&gt; --verify-claim</span>. A mismatch exits with 5, because it is a finding about the claim, not the document.</p>
   ${concept('A claim that verifies does not prove the values are true. A producer who states TLS 1.3 for an interface running TLS 1.2 produces a claim that verifies perfectly. The claim says so in its own notAsserted list. Module C3 covers conformance in full.')}`});
@@ -2669,11 +2673,11 @@ C3.push({min:1.5,render:()=>`${head('signed','Making and recording a claim','The
 <span class="k">digest      </span> sha-256 1b8f…6897
 <span class="k">subject     </span> Keycloak 26.7.3
 <span class="k">carrier     </span> CycloneDX 2.0
-<span class="k">profile     </span> interface-disclosure v0.9
+<span class="k">profile     </span> interface-disclosure v0.10
 <span class="k">  verdict   </span> <span class="s">conforms</span>
 <span class="k">  undeclared</span> R6
 <span class="k">profile     </span> pqc-migration v0.8
-<span class="k">  pins      </span> interface-disclosure v0.9
+<span class="k">  pins      </span> interface-disclosure v0.10
 <span class="k">  verdict   </span> <span class="s">conforms</span>
 <span class="k">assertedBy  </span> validate_cbom.py
 <span class="k">notAsserted </span> six statements</pre></div>
@@ -2713,11 +2717,11 @@ const C4_FIG_LADDER=`<svg viewBox="0 0 720 300" role="img" aria-label="Keycloak 
 
 const C4_FIG_FAMILY=`<svg viewBox="0 0 720 250" role="img" aria-label="The example family. Interface Enumeration and the baseline are two depths of one decision. PQC Migration, Procurement and Deployment Disclosure are branches that extend the baseline. PQC Migration Extended is a depth within the migration branch.">
  <rect class="s-panel" x="12" y="98" width="140" height="54" rx="10"/><text class="t-ink" x="82" y="120" text-anchor="middle" font-weight="600" font-size="12.5">Enumeration</text><text class="t-muted" x="82" y="138" text-anchor="middle" font-size="11">v0.3 · entry</text>
- <rect class="s-key" x="200" y="98" width="140" height="54" rx="10"/><text class="t-ink" x="270" y="120" text-anchor="middle" font-weight="600" font-size="12.5">Baseline</text><text class="t-muted" x="270" y="138" text-anchor="middle" font-size="11">v0.9 · inventory</text>
+ <rect class="s-key" x="200" y="98" width="140" height="54" rx="10"/><text class="t-ink" x="270" y="120" text-anchor="middle" font-weight="600" font-size="12.5">Baseline</text><text class="t-muted" x="270" y="138" text-anchor="middle" font-size="11">v0.10 · inventory</text>
  <rect class="s-panel" x="400" y="16" width="140" height="54" rx="10" style="stroke:var(--mgmt)"/><text class="t-ink" x="470" y="38" text-anchor="middle" font-weight="600" font-size="12.5">PQC Migration</text><text class="t-muted" x="470" y="56" text-anchor="middle" font-size="11">v0.8 · both</text>
- <rect class="s-panel" x="572" y="16" width="136" height="54" rx="10" style="stroke:var(--mgmt)"/><text class="t-ink" x="640" y="38" text-anchor="middle" font-weight="600" font-size="12.5">PQC Extended</text><text class="t-muted" x="640" y="56" text-anchor="middle" font-size="11">v0.1 · both</text>
- <rect class="s-panel" x="400" y="98" width="140" height="54" rx="10" style="stroke:var(--mgmt)"/><text class="t-ink" x="470" y="120" text-anchor="middle" font-weight="600" font-size="12.5">Procurement</text><text class="t-muted" x="470" y="138" text-anchor="middle" font-size="11">v0.1 · inventory</text>
- <rect class="s-panel" x="400" y="180" width="140" height="54" rx="10" style="stroke:var(--mgmt)"/><text class="t-ink" x="470" y="202" text-anchor="middle" font-weight="600" font-size="12.5">Deployment</text><text class="t-muted" x="470" y="220" text-anchor="middle" font-size="11">v0.1 · inventory</text>
+ <rect class="s-panel" x="572" y="16" width="136" height="54" rx="10" style="stroke:var(--mgmt)"/><text class="t-ink" x="640" y="38" text-anchor="middle" font-weight="600" font-size="12.5">PQC Extended</text><text class="t-muted" x="640" y="56" text-anchor="middle" font-size="11">v0.3 · both</text>
+ <rect class="s-panel" x="400" y="98" width="140" height="54" rx="10" style="stroke:var(--mgmt)"/><text class="t-ink" x="470" y="120" text-anchor="middle" font-weight="600" font-size="12.5">Procurement</text><text class="t-muted" x="470" y="138" text-anchor="middle" font-size="11">v0.2 · inventory</text>
+ <rect class="s-panel" x="400" y="180" width="140" height="54" rx="10" style="stroke:var(--mgmt)"/><text class="t-ink" x="470" y="202" text-anchor="middle" font-weight="600" font-size="12.5">Deployment</text><text class="t-muted" x="470" y="220" text-anchor="middle" font-size="11">v0.3 · inventory</text>
  <path class="l-acc" d="M152 125H200" style="stroke-width:3"/><text class="t-acc" x="176" y="114" text-anchor="middle" font-size="10.5" font-weight="600">depth</text>
  <path class="l-mgmt" d="M340 116C372 116 370 43 400 43M340 125H400M340 134C372 134 370 207 400 207"/>
  <text class="t-mgmt" x="372" y="119" text-anchor="middle" font-size="10.5" font-weight="600">branch</text>
@@ -2730,9 +2734,9 @@ const C4_PROF={
  enum:{t:'Interface Enumeration v0.4',rel:'Entry depth',chip:'c-info',ask:'What the subject is, and whether it is a product or a deployment. Which interfaces it exposes, what each one speaks and at which version, which stage the report describes, and whether the list is the whole list.',rules:'P1, P3, P4, P5, P6, I1, I2, I7, I8',orient:'inventory',stages:'All four, including intended. A first inventory takes whatever a producer can report.'},
  base:{t:'Interface Disclosure Baseline v0.10',rel:'One depth deeper',chip:'c-info',ask:'Everything the entry profile asks, plus the algorithms for each cryptographic job, the endpoint roles, the implementing library, key wrapping on storage, the default state, a management interface or a stated reason there is none, and pointers to context the document does not carry.',rules:'Shares nine rules unchanged and adds P2, I3, I4, I5, I6, I9, I10, I11 (at SHOULD), plus reference rules R1 to R6',orient:'inventory',stages:'implemented, configured and observed. A design intention answers nothing about deployed interfaces.'},
  pqc:{t:'PQC Migration v0.8',rel:'Branch from the baseline',chip:'c-mgmt',ask:'For a product as built: capability per interface and cryptographic purpose, what enabling it requires, what blocks it, module validation, and key-wrapping capability on storage.',rules:'Extends the baseline. Adds I1 to I12, the group rule G1, R1 (support lifecycle) and R2 (roadmap). Makes I9 non-withholdable.',orient:'both',stages:'implemented only, for a product'},
- ext:{t:'PQC Migration Extended v0.2',rel:'Depth within the migration branch',chip:'c-info',ask:'Everything PQC Migration asks, plus key management and storage: the key types the management interfaces can generate, where keys are stored, the trust services they depend on, and storage interfaces or a stated absence.',rules:'Extends PQC Migration. Adds P1, P2, I1 to I10, and tightens pqc-migration#G1.4.',orient:'both',stages:'Inherited from PQC Migration. A derived profile cannot widen them.'},
+ ext:{t:'PQC Migration Extended v0.3',rel:'Depth within the migration branch',chip:'c-info',ask:'Everything PQC Migration asks, plus key management and storage: the key types the management interfaces can generate, where keys are stored, the trust services they depend on, and storage interfaces or a stated absence.',rules:'Extends PQC Migration. Adds P1, P2, I1 to I10, and tightens pqc-migration#G1.4.',orient:'both',stages:'Inherited from PQC Migration. A derived profile cannot widen them.'},
  proc:{t:'Procurement v0.2',rel:'Branch from the baseline',chip:'c-mgmt',ask:'For a product offered in a tender: a storage interface or a stated absence, coverage of all interfaces or all external ones, and the implementing library with no withholding.',rules:'Extends the baseline. Adds P5 and P6. Makes I9 non-withholdable.',orient:'inventory',stages:'implemented only, for a product'},
- dep:{t:'Deployment Disclosure v0.2',rel:'Branch from the baseline',chip:'c-mgmt',ask:'For a deployment: the records it cites by BOM-Link and hash, the product interface each of its interfaces realises, and how and when each observed value was obtained. It may also name the interface at the far end of each connection.',rules:'Extends the baseline. Adds P1, I1 to I4 (I4 at MAY) and R1 to R4.',orient:'inventory',stages:'configured and observed, for a deployment'}
+ dep:{t:'Deployment Disclosure v0.3',rel:'Branch from the baseline',chip:'c-mgmt',ask:'For a deployment: the records it cites by BOM-Link and hash, the product interface each of its interfaces realises, and how and when each observed value was obtained. It may also name the interface at the far end of each connection.',rules:'Extends the baseline. Adds P1, I1 to I4 (I4 at MAY) and R1 to R4.',orient:'inventory',stages:'configured and observed, for a deployment'}
 };
 
 const C4_PAIRS=[
@@ -2744,7 +2748,7 @@ const C4_PAIRS=[
 ];
 
 const C4_NOT=[
- {n:'A permanent floor',f:'Suppliers treat the entry depth as the most they ever need to supply.',b:'The profile cannot prevent this, and it is not the profile\'s job. The buyer controls it by naming the profile and version it requires, and a date by which the deeper profile is required.'},
+ {n:'Suppliers stop at the entry depth',f:'Suppliers treat the entry depth as the most they ever need to supply.',b:'The profile cannot prevent this, and it is not the profile\'s job. The buyer controls it by naming the profile and version it requires, and a date by which the deeper profile is required.'},
  {n:'A floor set too high',f:'The entry depth asks for more than most producers can deliver.',b:'Then nobody conforms and nobody can show progress. The methodology was in this state: its shallowest profile asked for nine facts per interface, including the implementing library.'},
  {n:'Renamed SHOULD rules',f:'A shallow depth made by demoting some rules of one profile to SHOULD.',b:'A SHOULD rule never decides a verdict. Raising it to MUST later changes the verdict on documents already published. A deeper depth is a new profile with its own version, so earlier verdicts stay as they were.'},
  {n:'A list of what comes later',f:'An entry profile that names every deeper profile.',b:'The deeper profiles do not exist when the entry profile is published. Naming them would force a re-release each time the family grows. The family is recorded in the register described in Governance.'}
@@ -2822,7 +2826,7 @@ C4.push({min:1.5,render:()=>`${head('warn','What a depth must not become','Four 
     <div class="face front"><span class="name" style="font-family:var(--font-ui);font-weight:600;font-size:16px">${o.n}</span><p>${o.f}</p><span class="turn">Turn over ↻</span></div>
     <div class="face back"><span class="name" style="font-family:var(--font-ui);font-weight:600;font-size:16px">${o.n}</span><p>${o.b}</p></div>
    </div></button>`).join('')}</div>
-  ${concept('The control against a permanent floor lies with the buyer. A buyer asks for a named profile and version, and a date by which the deeper profile is required. A claim names the profile it met, so "conforms" always shows which depth was reached.')}`,
+  ${concept('The buyer controls whether suppliers stop at the first depth. A buyer asks for a named profile and version, and a date by which the deeper profile is required. A claim names the profile it met, so "conforms" always shows which depth was reached.')}`,
   init(){document.querySelectorAll('[data-c4f]').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'))}});
 
 C4.push({min:1.5,render:()=>`${head('method','Moving up, and asking for more','The validator writes the work list')}

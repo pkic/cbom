@@ -1,0 +1,66 @@
+---
+layout: default
+title: strongSwan 6.2.0
+example: strongswan
+eyebrow: Real examples · VPN
+heading: strongSwan 6.2.0
+lede: "ML-KEM is supported but not in the default proposals. The gateway that answers decides, so the same two gateways can give a different result when the other one starts."
+---
+
+<div class="callout"><strong>Draft.</strong> The working group wrote this example. The strongSwan developers have not reviewed it.</div>
+
+<p>strongSwan connects networks with IPsec. Two gateways first agree on keys with the protocol IKEv2, and then protect the traffic with ESP. Either gateway can start the connection. strongSwan adds ML-KEM as a second key exchange after a classical one, so an attacker has to break both.</p>
+
+<h2>What we did</h2>
+<p>On 30 December 2026 we built strongSwan 6.2.0 with OpenSSL 3.5.9 and ran two gateways with seven configurations. Each pair connected three times in each direction. We captured the traffic between them.</p>
+
+<h2>What the records show</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Stage</th><th style="min-width:190px">Question it answers</th><th>No proposals set</th><th>ML-KEM required</th><th>ML-KEM optional</th><th>ML-KEM first, then the defaults</th></tr></thead>
+  <tbody>
+    <tr><td><code>implemented</code></td><td>What can the product do?</td><td colspan="4">It supports ML-KEM and ML-DSA. All configurations share this product record.</td></tr>
+    <tr><td><code>configured</code></td><td>Does this gateway permit ML-KEM?</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td><code>configured</code></td><td>Does it refuse a peer without ML-KEM?</td><td>No</td><td>Yes</td><td>No</td><td>No</td></tr>
+    <tr><td><code>observed</code></td><td>What did it negotiate with a peer that requires ML-KEM?</td><td>Refused</td><td>X25519 and ML-KEM-768</td><td>X25519 and ML-KEM-768</td><td>X25519 and ML-KEM-768</td></tr>
+    <tr><td><code>observed</code></td><td>What did it negotiate with a peer that sets no proposals?</td><td>P-256</td><td>Refused</td><td>X25519</td><td>P-256</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Another configuration lists the defaults first and ML-KEM second. We connected it with the last one in the table. When the gateway with the defaults first started, they used ML-KEM. When the other one started, they used P-256. The gateway that answers follows its own order.</p>
+
+<h2 id="check">If you run a strongSwan gateway</h2>
+<p>See what your connections use now:</p>
+<pre><code>swanctl --list-sas</code></pre>
+<p>A connection with ML-KEM shows <code>KE1_ML_KEM_768</code>, or another ML-KEM size, in the line of the IKE SA. If it is missing, add both of these lines to <code>swanctl.conf</code>, the first to the connection and the second to its child:</p>
+<pre><code>proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768
+esp_proposals = aes256gcm16-x25519-ke1_mlkem768</code></pre>
+<p>These lines refuse a peer without ML-KEM, so change both gateways together. During a migration, add <code>, default</code> to the end of each line. A peer without ML-KEM can then still connect, and strongSwan does not warn you about it.</p>
+<p>We also found the following:</p>
+<ul>
+  <li><strong>Put ML-KEM first on both gateways.</strong> Otherwise the result depends on which gateway starts.</li>
+  <li><strong>Change both lines, not only the first.</strong> When one gateway required ML-KEM in <code>esp_proposals</code> and the other did not set it, the tunnel came up and carried traffic. The first renewal of its keys then failed. By default that is after about an hour.</li>
+  <li><strong>Block traffic that should be in the tunnel.</strong> When we let the keys of that tunnel expire, the traffic went on without encryption. Our lab had an ordinary route between the gateways and no firewall. Check that yours would stop such traffic. The lab did not use the ESP of the Linux kernel, so this result still has to be repeated there.</li>
+  <li><strong>Do not trust the message of <code>swanctl --rekey</code>.</strong> It reported success also when the renewal failed. <code>swanctl --list-sas</code> shows the result.</li>
+</ul>
+
+<h2 id="lessons">If you write CBOMs</h2>
+<ul>
+  <li><strong>Say who decides, and who started.</strong> In <a href="openssh.html">OpenSSH</a> the client decides. Here it is the gateway that answers. An observed result means little without this (<a href="{{ site.repo.url }}/blob/main/questions-after-release-1.md">question R2-48</a>).</li>
+  <li><strong>Name two key exchanges as one value.</strong> The records use <code>X25519+ML-KEM-768</code>, in the order in which the exchanges run (question R2-42).</li>
+  <li><strong>Describe IKE and ESP as two interfaces.</strong> They have separate settings, and one can be post-quantum while the other is not.</li>
+  <li><strong>A network sensor can see ML-KEM in IKEv2.</strong> The first two messages are not encrypted and name the chosen methods. The certificates and signatures are encrypted, so they need another source.</li>
+</ul>
+
+<h2 id="records">The records</h2>
+<p>Every record is valid CycloneDX 2.0. <em>Read</em> opens it as a page, with the result for each profile.</p>
+{% include example-records.html %}
+<p>The <a href="{{ site.repo.url }}/tree/main/drafts/strongswan-lifecycle">example's folder</a> also holds the evidence and the scripts. Its README explains how to repeat the lab and lists every result.</p>
+
+<h2 id="limits">Limits</h2>
+<p>The lab used one machine, and both gateways ran the same release. The kernel of that machine has no ESP, so strongSwan's own ESP encrypted the traffic. We changed one part of the source so that it runs without IPv6. We did not test post-quantum pre-shared keys, composite signatures, EAP or other IKEv2 products. A strongSwan package from a Linux distribution can have other plugins and another cryptographic library.</p>
+
+<p class="toolbar">
+  <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}">All real examples</a>
+  <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}#own">Add your own</a>
+</p>

@@ -77,8 +77,7 @@ def crumb(p, pub):
 
 def banner(p, pub):
     return ('\n  <div class="pubref"><span class="pubref-where">%s</span> '
-            "This page explains %s, <em>%s</em>, of <em>%s</em>, with diagrams, worked examples and checks "
-            "you can run. The publication is the authoritative text: where the two differ, the publication "
+            "This page explains %s, <em>%s</em>, of <em>%s</em>. If the two differ, the publication "
             'applies. <a href="%s%s" download>Download Publication %d (Word)</a></div><!-- /pubref -->'
             % (html.escape(where(p)), html.escape(where(p)[0].lower() + where(p)[1:]),
                html.escape(p["chapter"]), html.escape(pub["title"]), DOWNLOADS, pub["file"], p["pub"]))

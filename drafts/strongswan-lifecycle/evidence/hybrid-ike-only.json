@@ -1,0 +1,534 @@
+{
+ "configuration": "hybrid-ike-only",
+ "observedAt": "2026-12-30T10:31:23Z",
+ "software": {
+  "strongSwan": "strongSwan 6.2.0 swanctl",
+  "certificates": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "kernel": "6.18.44-fc-v5796"
+ },
+ "settings": {
+  "proposals": "aes256gcm16-prfsha384-x25519-ke1_mlkem768",
+  "esp_proposals": "not set",
+  "certificate": "ECDSA P-256"
+ },
+ "sessions": [
+  {
+   "ikeKeyExchange": "X25519+ML-KEM-768",
+   "ikeEncryption": "AES-256-GCM",
+   "ikeProposal": "AES_GCM_16-256/PRF_HMAC_SHA2_384/CURVE_25519/KE1_ML_KEM_768",
+   "ikeKeyExchangeAfterRekey": "X25519+ML-KEM-768",
+   "firstChildProposal": "AES_GCM_16-256",
+   "childEncryption": "AES-256-GCM",
+   "childRekeyFailed": [
+    "[CFG]   no acceptable ADDITIONAL_KEY_EXCHANGE_1 found"
+   ],
+   "authentication": [
+    "ECDSA_WITH_SHA256_DER"
+   ],
+   "traffic": "ping ok",
+   "encryptedPackets": 4,
+   "clearPackets": 0,
+   "messages": {
+    "IKE_SA_INIT": 2,
+    "IKE_INTERMEDIATE": 3,
+    "IKE_AUTH": 2,
+    "CREATE_CHILD_SA": 4,
+    "IKE_FOLLOWUP_KE": 3,
+    "INFORMATIONAL": 4
+   },
+   "warnings": [],
+   "peer": "hybrid",
+   "gatewayRole": "initiator",
+   "repetitions": 3,
+   "identicalNegotiation": true,
+   "ikeSaInit": [
+    {
+     "from": "requester",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 248,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    },
+    {
+     "from": "responder",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 281,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    }
+   ]
+  },
+  {
+   "ikeKeyExchange": "X25519+ML-KEM-768",
+   "ikeEncryption": "AES-256-GCM",
+   "ikeProposal": "AES_GCM_16-256/PRF_HMAC_SHA2_384/CURVE_25519/KE1_ML_KEM_768",
+   "ikeKeyExchangeAfterRekey": "X25519+ML-KEM-768",
+   "firstChildProposal": "AES_GCM_16-256",
+   "childEncryption": "AES-256-GCM",
+   "childRekeyFailed": "no new Child SA",
+   "authentication": [
+    "ECDSA_WITH_SHA256_DER"
+   ],
+   "traffic": "ping ok",
+   "encryptedPackets": 4,
+   "clearPackets": 0,
+   "messages": {
+    "IKE_SA_INIT": 2,
+    "IKE_INTERMEDIATE": 3,
+    "IKE_AUTH": 2,
+    "CREATE_CHILD_SA": 4,
+    "IKE_FOLLOWUP_KE": 3,
+    "INFORMATIONAL": 4
+   },
+   "warnings": [],
+   "peer": "hybrid",
+   "gatewayRole": "responder",
+   "repetitions": 3,
+   "identicalNegotiation": true,
+   "ikeSaInit": [
+    {
+     "from": "requester",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 248,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    },
+    {
+     "from": "responder",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 281,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    }
+   ]
+  },
+  {
+   "ikeKeyExchange": "X25519+ML-KEM-768",
+   "ikeEncryption": "AES-256-GCM",
+   "ikeProposal": "AES_GCM_16-256/PRF_HMAC_SHA2_384/CURVE_25519/KE1_ML_KEM_768",
+   "ikeKeyExchangeAfterRekey": "X25519+ML-KEM-768",
+   "firstChildProposal": "AES_GCM_16-256",
+   "childEncryption": "AES-256-GCM",
+   "childKeyExchangeAtRekey": "X25519",
+   "childProposalAtRekey": "AES_GCM_16-256/CURVE_25519",
+   "authentication": [
+    "ECDSA_WITH_SHA256_DER"
+   ],
+   "traffic": "ping ok",
+   "encryptedPackets": 4,
+   "clearPackets": 0,
+   "messages": {
+    "IKE_SA_INIT": 2,
+    "IKE_INTERMEDIATE": 3,
+    "IKE_AUTH": 2,
+    "CREATE_CHILD_SA": 6,
+    "INFORMATIONAL": 6,
+    "IKE_FOLLOWUP_KE": 3
+   },
+   "warnings": [],
+   "peer": "hybrid-optional",
+   "gatewayRole": "initiator",
+   "repetitions": 3,
+   "identicalNegotiation": true,
+   "ikeSaInit": [
+    {
+     "from": "requester",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 248,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    },
+    {
+     "from": "responder",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 281,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    }
+   ]
+  },
+  {
+   "ikeKeyExchange": "X25519+ML-KEM-768",
+   "ikeEncryption": "AES-256-GCM",
+   "ikeProposal": "AES_GCM_16-256/PRF_HMAC_SHA2_384/CURVE_25519/KE1_ML_KEM_768",
+   "ikeKeyExchangeAfterRekey": "X25519+ML-KEM-768",
+   "firstChildProposal": "AES_GCM_16-256",
+   "childEncryption": "AES-256-GCM",
+   "childKeyExchangeAtRekey": "X25519",
+   "childProposalAtRekey": "AES_GCM_16-256/CURVE_25519",
+   "authentication": [
+    "ECDSA_WITH_SHA256_DER"
+   ],
+   "traffic": "ping ok",
+   "encryptedPackets": 4,
+   "clearPackets": 0,
+   "messages": {
+    "IKE_SA_INIT": 2,
+    "IKE_INTERMEDIATE": 3,
+    "IKE_AUTH": 2,
+    "CREATE_CHILD_SA": 4,
+    "INFORMATIONAL": 6,
+    "IKE_FOLLOWUP_KE": 3
+   },
+   "warnings": [],
+   "peer": "hybrid-optional",
+   "gatewayRole": "responder",
+   "repetitions": 3,
+   "identicalNegotiation": true,
+   "ikeSaInit": [
+    {
+     "from": "requester",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 256,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768",
+        "NONE"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    },
+    {
+     "from": "responder",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 281,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    }
+   ]
+  }
+ ],
+ "refusedSessions": [
+  {
+   "refused": "NO_PROPOSAL_CHOSEN",
+   "messages": {
+    "IKE_SA_INIT": 2
+   },
+   "peer": "default",
+   "gatewayRole": "initiator",
+   "repetitions": 3,
+   "identicalNegotiation": true,
+   "ikeSaInit": [
+    {
+     "from": "requester",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 248,
+     "proposals": [
+      {
+       "encr": [
+        "20/256"
+       ],
+       "prf": [
+        6
+       ],
+       "ke": [
+        "CURVE_25519"
+       ],
+       "ake1": [
+        "ML_KEM_768"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "CURVE_25519",
+      "bytes": 32
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED",
+      "INTERMEDIATE_EXCHANGE_SUPPORTED"
+     ]
+    },
+    {
+     "from": "responder",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 36,
+     "notify": [
+      "NO_PROPOSAL_CHOSEN"
+     ]
+    }
+   ]
+  },
+  {
+   "refused": "NO_PROPOSAL_CHOSEN",
+   "messages": {
+    "IKE_SA_INIT": 2
+   },
+   "peer": "default",
+   "gatewayRole": "responder",
+   "repetitions": 3,
+   "identicalNegotiation": true,
+   "ikeSaInit": [
+    {
+     "from": "requester",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 780,
+     "proposals": [
+      {
+       "encr": [
+        "12/128",
+        "12/192",
+        "12/256",
+        "13/128",
+        "13/192",
+        "13/256",
+        "23/128",
+        "23/192",
+        "23/256",
+        "24/128",
+        "24/192",
+        "24/256"
+       ],
+       "integ": [
+        12,
+        13,
+        14
+       ],
+       "prf": [
+        5,
+        6,
+        7,
+        4,
+        8
+       ],
+       "ke": [
+        "ECP_256",
+        "ECP_384",
+        "ECP_521",
+        "ECP_256_BP",
+        "ECP_384_BP",
+        "ECP_512_BP",
+        "CURVE_25519",
+        "CURVE_448",
+        "MODP_3072",
+        "MODP_4096",
+        "MODP_6144",
+        "MODP_8192",
+        "MODP_2048"
+       ]
+      },
+      {
+       "encr": [
+        "20/128",
+        "20/192",
+        "20/256",
+        "16/128",
+        "16/192",
+        "16/256",
+        28
+       ],
+       "prf": [
+        5,
+        6,
+        7,
+        4,
+        8
+       ],
+       "ke": [
+        "ECP_256",
+        "ECP_384",
+        "ECP_521",
+        "ECP_256_BP",
+        "ECP_384_BP",
+        "ECP_512_BP",
+        "CURVE_25519",
+        "CURVE_448",
+        "MODP_3072",
+        "MODP_4096",
+        "MODP_6144",
+        "MODP_8192",
+        "MODP_2048"
+       ]
+      }
+     ],
+     "keyShare": {
+      "method": "ECP_256",
+      "bytes": 64
+     },
+     "notify": [
+      "IKEV2_FRAGMENTATION_SUPPORTED"
+     ]
+    },
+    {
+     "from": "responder",
+     "exchange": "IKE_SA_INIT",
+     "bytes": 36,
+     "notify": [
+      "NO_PROPOSAL_CHOSEN"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -24,9 +24,9 @@ nav: randomness
 <main>
   <div class="crumb">PUBLICATION 2 · PROFILES AND CONFORMANCE</div>
   <h1>Randomness and entropy</h1>
-  <div class="pubref"><span class="pubref-where">Section 7.3 of chapter 7</span> This page explains section 7.3 of chapter 7, <em>Attributes and vocabularies</em>, of <em>Profiles and conformance</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
+  <div class="pubref"><span class="pubref-where">Section 7.3 of chapter 7</span> This page explains section 7.3 of chapter 7, <em>Attributes and vocabularies</em>, of <em>Profiles and conformance</em>. If the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
   <p class="lead">Every key, nonce and signature depends on random numbers. If the generator behind them is weak, correct code with a strong algorithm still produces keys an attacker can guess. Yet a CBOM records randomness differently from everything else it describes. It is not a cryptographic purpose with its own entry on each interface. It is a run-time dependency that an interface draws on. This page explains why, what a CBOM records, and what it cannot tell you.</p>
-  <div class="banner">Settled. The working group closed this question on 16 November 2026 (decision 0010, Q27). Randomness is not a cryptographic purpose, and the purpose vocabulary keeps its seven entries. A random bit generator outside the product is recorded as the run-time dependency <code>random-bit-generator</code> under rule <code>pqc-migration-extended#I9</code>, from PQC Migration Extended v0.2.</div>
+  <div class="banner">Settled. The working group closed this question on 16 November 2026 (decision 0010, Q27). Randomness is not a cryptographic purpose, and the purpose vocabulary keeps its seven entries. A random bit generator outside the product is recorded as the run-time dependency <code>random-bit-generator</code> under rule <code>pqc-migration-extended#I9</code>, from PQC Migration Extended v0.3.</div>
 
   <h2>Why randomness matters</h2>
   <p>Failure mode 9 in the <a href="lifecycle.html#failure-modes">failure-mode table</a> is <em>entropy and environment</em>: correct code receives poor randomness from the platform it runs on. The algorithm is sound, the implementation is sound, and the keys are still weak.</p>
@@ -55,7 +55,7 @@ nav: randomness
       <tr><td><code>none</code></td><td>The interface depends on no outside service. This is a complete answer, and it passes the rule.</td></tr>
     </tbody>
   </table>
-  <p>The value records that the dependency exists and that the operator must be able to rely on it. It does not name a make or model of generator, and it says nothing about its quality.</p>
+  <p>The value records that the dependency exists and that the operator must be able to rely on it. It does not name a make or model of generator, and it does not describe its quality.</p>
 
   <h3 id="keycloak">The Keycloak product record</h3>
   <p>The <a href="examples.html">Keycloak 26.7.3 product record</a> names the generator on each interface whose cryptography draws on it.</p>

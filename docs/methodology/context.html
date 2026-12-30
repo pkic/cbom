@@ -24,7 +24,7 @@ nav: context
 <main>
   <div class="crumb">PUBLICATION 2 · PROFILES AND CONFORMANCE</div>
   <h1>Context pointers</h1>
-  <div class="pubref"><span class="pubref-where">Chapter 12</span> This page explains chapter 12, <em>Context pointers</em>, of <em>Profiles and conformance</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
+  <div class="pubref"><span class="pubref-where">Chapter 12</span> This page explains chapter 12, <em>Context pointers</em>, of <em>Profiles and conformance</em>. If the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
   <p class="lead">A CBOM records cryptographic facts about one subject at one stage. A consumer usually needs more than those facts: the SBOM of the same product, the vendor's vulnerability statements, the configuration a deployment record was read from, the evidence behind an observation. These artefacts change on their own schedule, or another party holds them. A CBOM therefore does not carry them. It points to them. A profile states which pointers a document must contain, and the validator checks them.</p>
 
   <h2>The construct</h2>
@@ -42,7 +42,7 @@ nav: context
     <thead><tr><th>Field</th><th>What it says</th></tr></thead>
     <tbody>
       <tr><td><code>context</code></td><td>The context kind the pointer must have.</td></tr>
-      <tr><td><code>at</code></td><td>Where the pointer sits: on the <code>document</code> (the subject) or on each <code>interface</code>.</td></tr>
+      <tr><td><code>at</code></td><td>Where the pointer is written: on the <code>document</code> (the subject) or on each <code>interface</code>.</td></tr>
       <tr><td><code>level</code></td><td>MUST, SHOULD or MAY.</td></tr>
       <tr><td><code>hashRequired</code></td><td>Whether the pointer must carry a hash of the target. The value <code>when-document</code> requires a hash only when the target is a document.</td></tr>
       <tr><td><code>withholdable</code></td><td>Whether the producer may withhold the pointer. See <a href="confidentiality.html">Confidentiality</a>.</td></tr>
@@ -133,7 +133,7 @@ nav: context
   <p>The join runs through these documents. The record's I9 names a library's package URL. The SBOM entry for that library carries the same package URL. A VEX statement names the SBOM entry. A consumer can therefore go from an interface to the statements that concern its library without the CBOM carrying any vulnerability data. <code>tests/check-context.py</code> checks that each hash matches, that each VEX statement and each library link resolves, that every <code>deployment-defined</code> value has guidance, and that the roadmap agrees with the record's capability statuses.</p>
 
   <h2>How a pointer is carried in CycloneDX</h2>
-  <p>A pointer is an entry in <code>externalReferences</code>. A document-level pointer sits on the subject. An interface-level pointer, such as configuration guidance or observation evidence, sits on the interface's component. Each entry carries four things:</p>
+  <p>A pointer is an entry in <code>externalReferences</code>. A document-level pointer is written on the subject. An interface-level pointer, such as configuration guidance or observation evidence, is written on the interface's component. Each entry carries four things:</p>
   <ul>
     <li>a CycloneDX reference <code>type</code>, from the carrier types of its kind;</li>
     <li>the property <code>pkic:profile:context</code>, which names the kind. The property is needed because kinds share types: <code>documentation</code> alone can carry configuration guidance, design intent, an issuer policy or a support lifecycle;</li>
@@ -159,7 +159,7 @@ nav: context
 ]</code></pre>
   <p>A stated absence is a property on the subject, named after the kind. The Keycloak product record carries <code>pkic:profile:absent:support-lifecycle</code> with the value <code>not-published</code>. The record exercising the disclosure states carries the same for <code>vulnerability-statements</code>.</p>
 
-  <h2>What is deliberately not pointed to</h2>
+  <h2>What a CBOM does not point to</h2>
   <ul>
     <li><strong>Judgements made after the record.</strong> A record does not point to a conformance claim or a policy result about itself. Those point to the record by digest.</li>
     <li><strong>The vulnerability data itself.</strong> The record points to where advisories and VEX statements are published. It carries none of them. <a href="vulnerabilities.html#end-to-end">Vulnerabilities</a> follows the join from the record to the advisories.</li>

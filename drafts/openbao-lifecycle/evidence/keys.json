@@ -1,0 +1,211 @@
+{
+ "observedAt": "2026-12-30T09:48:26Z",
+ "software": {
+  "server": "OpenBao v2.7.4 (d4c90227aed1b223f313500d5aaccef7c39fdc3f), committed 2026-12-17T15:05:40Z",
+  "check": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+ },
+ "seal": {
+  "shares": 5,
+  "threshold": 3,
+  "shareBytes": 33,
+  "type": "shamir",
+  "sealed": false,
+  "storage_type": "raft"
+ },
+ "barrier": {
+  "enabled": true,
+  "interval": 0,
+  "max_operations": 3865470566
+ },
+ "transit": [
+  {
+   "requested": "(no type given)",
+   "type": "aes256-gcm96",
+   "encrypts": true,
+   "signs": false,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused"
+  },
+  {
+   "requested": "aes256-gcm96",
+   "type": "aes256-gcm96",
+   "encrypts": true,
+   "signs": false,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused"
+  },
+  {
+   "requested": "chacha20-poly1305",
+   "type": "chacha20-poly1305",
+   "encrypts": true,
+   "signs": false,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused"
+  },
+  {
+   "requested": "ecdsa-p256",
+   "type": "ecdsa-p256",
+   "encrypts": false,
+   "signs": true,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused",
+   "signatureBytes": 72,
+   "verified": true
+  },
+  {
+   "requested": "ed25519",
+   "type": "ed25519",
+   "encrypts": false,
+   "signs": true,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused",
+   "signatureBytes": 64,
+   "verified": true
+  },
+  {
+   "requested": "rsa-2048",
+   "type": "rsa-2048",
+   "encrypts": true,
+   "signs": true,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused",
+   "signatureBytes": 256,
+   "verified": true
+  },
+  {
+   "requested": "mldsa-44",
+   "type": "mldsa-44",
+   "encrypts": false,
+   "signs": true,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused",
+   "signatureBytes": 2420,
+   "verified": true,
+   "publicKeyBytes": 1312,
+   "verifiedByOpenSSL": "Signature Verified Successfully"
+  },
+  {
+   "requested": "mldsa-65",
+   "type": "mldsa-65",
+   "encrypts": false,
+   "signs": true,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused",
+   "signatureBytes": 3309,
+   "verified": true,
+   "publicKeyBytes": 1952,
+   "verifiedByOpenSSL": "Signature Verified Successfully"
+  },
+  {
+   "requested": "mldsa-87",
+   "type": "mldsa-87",
+   "encrypts": false,
+   "signs": true,
+   "exportable": false,
+   "plaintextBackup": false,
+   "deletionAllowed": false,
+   "export": "refused",
+   "signatureBytes": 4627,
+   "verified": true,
+   "publicKeyBytes": 2592,
+   "verifiedByOpenSSL": "Signature Verified Successfully"
+  },
+  {
+   "requested": "mlkem-768",
+   "refused": " transit/keys/k-mlkem-768: Error making API request. URL: PUT https://127.0.0.1:8200/v1/transit/keys/k-mlkem-768 Code: 400. Errors: * unknown key type mlkem-768"
+  },
+  {
+   "requested": "ml-kem-768",
+   "refused": "ansit/keys/k-ml-kem-768: Error making API request. URL: PUT https://127.0.0.1:8200/v1/transit/keys/k-ml-kem-768 Code: 400. Errors: * unknown key type ml-kem-768"
+  }
+ ],
+ "exportableKey": {
+  "exportable": true,
+  "export": "allowed",
+  "madeNonExportableAgain": true
+ },
+ "pki": [
+  {
+   "key_type": "(not given)",
+   "options": [],
+   "caKey": "rsaEncryption",
+   "bits": "2048",
+   "caSignature": "sha256WithRSAEncryption",
+   "defaultRole": {
+    "key_type": "rsa",
+    "key_bits": 2048
+   },
+   "leaf": {
+    "key": "rsaEncryption",
+    "signature": "sha256WithRSAEncryption",
+    "chain": "/tmp/tmp.mya28tK2dU/l.pem: OK",
+    "privateKeyReturned": true
+   }
+  },
+  {
+   "key_type": "mldsa",
+   "options": [
+    "key_bits=65"
+   ],
+   "caKey": "ML-DSA-65",
+   "bits": null,
+   "caSignature": "ML-DSA-65",
+   "defaultRole": {
+    "key_type": "rsa",
+    "key_bits": 2048
+   },
+   "leaf": {
+    "key": "rsaEncryption",
+    "signature": "ML-DSA-65",
+    "chain": "/tmp/tmp.mya28tK2dU/l.pem: OK",
+    "privateKeyReturned": true
+   }
+  },
+  {
+   "key_type": "mldsa",
+   "options": [],
+   "caKey": "ML-DSA-44",
+   "bits": null,
+   "caSignature": "ML-DSA-44",
+   "defaultRole": {
+    "key_type": "rsa",
+    "key_bits": 2048
+   },
+   "leaf": {
+    "key": "rsaEncryption",
+    "signature": "ML-DSA-44",
+    "chain": "/tmp/tmp.mya28tK2dU/l.pem: OK",
+    "privateKeyReturned": true
+   }
+  }
+ ],
+ "clusterPort": [
+  "Negotiated TLS1.3 group: <NULL>",
+  "New, (NONE), Cipher is (NONE)",
+  "80A0823F407F0000:error:0A000458:SSL routines:ssl3_read_bytes:tlsv1 unrecognized name:ssl/record/rec_layer_s3.c:918:SSL alert number 112"
+ ],
+ "storage": {
+  "files": [
+   "raft.db",
+   "vault.db"
+  ],
+  "keyNamesReadable": true,
+  "PEMprivateKeysReadable": false
+ }
+}

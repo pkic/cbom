@@ -3,7 +3,7 @@
 Working draft, 28 December 2026. Use this kit to describe a real product in CBOMs and measure how it behaves. You fill
 in one file, `facts.yml`, and one command writes the records and checks them. You do not need to write any Python.
 
-The [OpenSSH](../openssh-lifecycle), [nginx](../nginx-lifecycle) and [PostgreSQL](../postgres-lifecycle) examples are made with this kit. You can read
+The [strongSwan](../strongswan-lifecycle), [OpenBao](../openbao-lifecycle), [OpenSSH](../openssh-lifecycle), [nginx](../nginx-lifecycle) and [PostgreSQL](../postgres-lifecycle) examples are made with this kit. You can read
 the results on the [Real examples](https://pkic.github.io/cbom/examples/) page.
 
 ## Choose how far to go
@@ -76,10 +76,15 @@ The meaning and the permitted values of each attribute are on the
 | `capable: tls` | States that a post-quantum option is available for the five purposes that TLS has. Use it only if this is true for your build, for the signature of the certificate too |
 | `capable: none` | States that no purpose has a post-quantum option |
 | `capable: [encryption, data-integrity]` | States it for the purposes in the list only. The others are `key-establishment`, `entity-authentication`, `key-derivation`, `non-repudiation` and `key-protection` |
+| `library: provides` | The interfaces that the library implements. An interface whose `implementingLibrary` is the library's package URL is added to the list |
 | `interface-defaults` | Facts that are the same for every interface. An interface can state its own value |
 | `uses` | The other interfaces that this one depends on, such as the storage of its key |
 | `correspondsTo: product` | Links a deployed interface to the interface with the same name in the product record |
 | `guidance` | The page that tells an operator how to configure the interface |
+
+Write every fact on its interface in `facts.yml`. If most interfaces of a library share a fact about the implementation,
+such as `executionEnvironment` or a capability, the kit writes it once on the library, and the interfaces inherit it. An
+interface keeps only a value that differs. The validator reads both forms in the same way.
 
 For a purpose without a post-quantum option, the kit writes `not-planned`. For an available one, it writes that no
 validated mode exists. If this is wrong for your product, for example because its module is FIPS 140-3 validated, please

@@ -1,0 +1,394 @@
+# strongSwan 6.2.0 at three lifecycle stages. drafts/real-example-kit/build.py writes the records in examples/
+# from this file and from evidence/. The product facts come from the public source of release 6.2.0.
+#
+#   python3 drafts/real-example-kit/build.py drafts/strongswan-lifecycle
+
+written: "2026-12-30T13:00:00Z"
+
+lists:
+  # What charon offers without a 'proposals' line, in its order. A name with '+' is two exchanges, one after the other
+  # (RFC 9370), written as register item R2-42 proposes.
+  default-ke: &default-ke
+    [secp256r1, secp384r1, secp521r1, brainpoolP256r1, brainpoolP384r1, brainpoolP512r1, X25519, X448, MODP-3072,
+     MODP-4096, MODP-6144, MODP-8192, MODP-2048]
+  supported-ke: &supported-ke
+    [X25519+ML-KEM-512, X25519+ML-KEM-768, X25519+ML-KEM-1024, secp256r1+ML-KEM-768, secp384r1+ML-KEM-1024, ML-KEM-512,
+     ML-KEM-768, ML-KEM-1024, secp256r1, secp384r1, secp521r1, brainpoolP256r1, brainpoolP384r1, brainpoolP512r1,
+     X25519, X448, MODP-3072, MODP-4096, MODP-6144, MODP-8192, MODP-2048]
+  signatures: &signatures
+    [ML-DSA-44, ML-DSA-65, ML-DSA-87, "composite ML-DSA with RSA, ECDSA or EdDSA (RFC 10073)", ECDSA-secp256r1,
+     ECDSA-secp384r1, ECDSA-secp521r1, Ed25519, Ed448, RSA-PSS-SHA-256, RSA-PSS-SHA-384, RSA-PSS-SHA-512,
+     RSA-PKCS1-1.5-SHA-256, RSA-PKCS1-1.5-SHA-384, RSA-PKCS1-1.5-SHA-512, pre-shared key]
+  ike-encryption: &ike-encryption
+    [AES-128-CBC, AES-192-CBC, AES-256-CBC, AES-128-CTR, AES-192-CTR, AES-256-CTR, Camellia-CBC, Camellia-CTR,
+     AES-128-GCM, AES-192-GCM, AES-256-GCM, AES-CCM, ChaCha20-Poly1305]
+  esp-encryption: &esp-encryption
+    [AES-128-GCM, AES-192-GCM, AES-256-GCM, AES-128-CBC, AES-192-CBC, AES-256-CBC]
+
+product:
+  id: strongswan
+  name: strongSwan
+  version: "6.2.0"
+  purl: &product pkg:github/strongswan/strongswan@6.2.0
+  licence: GPL-2.0-or-later
+  description: >-
+    The strongSwan IKE daemon charon with swanctl, built from the source release with OpenSSL 3.5.9 and the default
+    plugins. This build has IKEv2 only, and no EAP method, no plugin that fetches CRLs or OCSP answers, and no FIPS
+    setting. Described by the working group from the public source, not by the strongSwan developers.
+  supplier:
+    name: strongSwan project
+    url: https://www.strongswan.org
+  subject:
+    coverage: all-external
+    productCertificationScheme: none
+    absent:vulnerability-statements: not-published
+    absent:support-lifecycle: not-published
+    absent:roadmap: not-published
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. strongSwan 6.2.0 built with OpenSSL 3.5.9. Real values from the
+    public source, partly confirmed in a lab. Not reviewed by the strongSwan developers. ML-KEM is supported but not in
+    the default proposals, so a gateway that sets no proposals uses classical key exchange only.
+
+library:
+  id: openssl
+  name: OpenSSL
+  version: "3.5.9"
+  purl: &library pkg:generic/openssl@3.5.9
+  provides: []
+
+interface-defaults:
+  executionEnvironment: software
+  moduleValidationScheme: none
+  certificationImpact: not-applicable
+
+interfaces:
+
+  peer-ike:
+    name: IKE security association with another gateway (UDP 500 and 4500)
+    type: peer
+    protocol: IKEv2
+    protocolVersion: "2"
+    endpointRole:initiator: endpoint:gateway
+    endpointRole:responder: endpoint:gateway
+    keyExchange: *default-ke
+    encryption: *ike-encryption
+    authentication: deployment-defined
+    implementingLibrary: *library
+    protocolVersionsSupported: "2"
+    keyExchangeSupported: *supported-ke
+    authenticationSupported: *signatures
+    algorithmSelection: >-
+      connections.<name>.proposals in swanctl.conf. The certificate decides the signature.
+    enablementMethod: configuration
+    enablementSetting: "proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768"
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        Without a proposals line, ML-KEM is neither offered nor accepted.
+      - >-
+        The gateway that answers chooses, by default in the order of its own proposals
+        (charon.prefer_configured_proposals). Either gateway can start the connection, so two gateways with different
+        orders negotiate different methods, depending on which one starts.
+      - >-
+        A proposal with ke1_mlkem768 alone refuses a peer without ML-KEM. Adding ke1_none, or a second classical
+        proposal, admits that peer without ML-KEM.
+      - >-
+        ML-KEM runs as a second exchange (IKE_INTERMEDIATE, RFC 9242) after the classical one. Up to seven more exchanges
+        can be added (RFC 9370). The supported list names common pairs, not every combination.
+      - >-
+        A post-quantum pre-shared key (ppk_id, RFC 8784) is a further option. ppk_required is off by default.
+    keysStoredIn: sto-private
+    trustServiceDependencies: [certificate-authority, random-bit-generator]
+    terminatedBy: workload
+    capable: tls
+    defaultState: disabled
+    uses: [sto-private]
+    guidance:
+      url: https://docs.strongswan.org/docs/latest/swanctl/swanctlConf.html
+      comment: proposals, esp_proposals, ppk_id and the credentials.
+
+  peer-esp:
+    name: Child security association, which carries the traffic (ESP)
+    type: peer
+    protocol: ESP
+    protocolVersion: "3"
+    endpointRole:initiator: endpoint:gateway
+    endpointRole:responder: endpoint:gateway
+    keyExchange: *default-ke
+    encryption: *esp-encryption
+    authentication: none
+    implementingLibrary: *product
+    protocolVersionsSupported: "3"
+    keyExchangeSupported: *supported-ke
+    authenticationSupported: none
+    algorithmSelection: connections.<name>.children.<child>.esp_proposals in swanctl.conf.
+    enablementMethod: configuration
+    enablementSetting: "esp_proposals = aes256gcm16-x25519-ke1_mlkem768"
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        The keys of the first Child SA come from the IKE SA, so the key exchange listed here is used only when the Child
+        SA is rekeyed, or when a further one is made. The default rekey time is one hour.
+      - >-
+        esp_proposals does not follow proposals. A gateway with ML-KEM in proposals only still rekeys its Child SA with a
+        classical exchange. Those keys also depend on the IKE SA (RFC 7296, 2.17), so they keep its ML-KEM protection.
+      - >-
+        If the two gateways have no key exchange in common for the Child SA, the connection still comes up and carries
+        traffic. Its first rekeying fails later.
+      - >-
+        The methods in the default proposal are optional: 'none' is also in the list, so a peer can rekey without a new
+        key exchange.
+      - The Linux kernel normally encrypts the traffic. charon only gives it the keys.
+    keysStoredIn: none
+    trustServiceDependencies: random-bit-generator
+    terminatedBy: workload
+    capable: [key-establishment, encryption, data-integrity, key-derivation]
+    defaultState: disabled
+    uses: [peer-ike]
+
+  mgmt-vici:
+    name: Control socket (charon.vici), which swanctl uses
+    type: management
+    protocol: VICI
+    protocolVersion: "1"
+    endpointRole:administrator: endpoint:swanctl
+    endpointRole:server: endpoint:charon
+    keyExchange: none
+    encryption: none
+    authentication: file permissions of the operating system
+    implementingLibrary: *product
+    protocolVersionsSupported: "1"
+    keyExchangeSupported: none
+    authenticationSupported: file permissions of the operating system
+    algorithmSelection: Not applicable. The socket is a local file.
+    managesKeys: "yes"
+    keyOperations: import
+    keyTypesSupported:
+      [ML-DSA-44, ML-DSA-65, ML-DSA-87, "composite ML-DSA with RSA, ECDSA or EdDSA (RFC 10073)", RSA, ECDSA, Ed25519, Ed448]
+    keyTypes: deployment-defined
+    keyStoreFormatsSupported: [pem, der, pkcs8]
+    keyStoreFormats: deployment-defined
+    keyStoreLocation: software
+    enablementMethod: not-available
+    transitionMode: unknown
+    integrationConstraints: >-
+      swanctl sends private keys through this socket. charon.plugins.vici.socket can move it to a TCP address, which has no
+      protection of its own.
+    keysStoredIn: sto-private
+    trustServiceDependencies: none
+    capable: none
+    defaultState: enabled
+    uses: [sto-private]
+
+  sto-private:
+    name: Private keys and pre-shared keys (swanctl/private and swanctl.conf)
+    type: storage
+    encryption: deployment-defined
+    keyWrapping: none
+    keyWrappingSupported: none
+    implementingLibrary: *library
+    algorithmSelection: The operator chooses the format of each key file. swanctl can decrypt a file with a passphrase.
+    integrationConstraints: Pre-shared keys stand in clear in the configuration file.
+    enablementMethod: not-available
+    transitionMode: unknown
+    keysStoredIn: out-of-band
+    trustServiceDependencies: none
+    capable: none
+    defaultState: enabled
+    guidance:
+      url: https://docs.strongswan.org/docs/latest/swanctl/swanctlDir.html
+      comment: Where swanctl looks for keys and certificates.
+
+references:
+  - type: advisories
+    url: https://www.strongswan.org/blog/
+    context: advisories
+    comment: Release and vulnerability announcements of strongSwan.
+  - type: security-contact
+    url: https://github.com/strongswan/strongswan/security
+    context: security-contact
+    comment: How to report a security problem to the strongSwan developers.
+
+# ---------------------------------------------------------------------- the lab gateway
+deployment:
+  id: strongswan-lab
+  name: strongSwan lab gateway of the working group
+  description: >-
+    strongSwan 6.2.0 with OpenSSL 3.5.9, built and run by the scripts in lab/. Configuration: ${title}. It holds no
+    real data. One change to the source lets the user-space ESP run on a machine without IPv6 (lab/no-ipv6.patch).
+  tag: tag:pkic.org,2026:cbom-lab/strongswan
+
+evidence:
+  lab: ${name}           # evidence/<configuration>.json, from lab/run_lab.py
+
+configurations:
+  default:
+    title: no proposals and no esp_proposals, and an ECDSA P-256 certificate
+    effect: Only classical methods are permitted. A peer that requires ML-KEM is refused.
+    ike: *default-ke
+    child: *default-ke
+    ike-enc: *ike-encryption
+    child-enc: *esp-encryption
+    signature: ECDSA-secp256r1
+  hybrid:
+    title: x25519-ke1_mlkem768 for IKE and for ESP, and an ECDSA P-256 certificate
+    effect: ML-KEM is required. A peer without it is refused, whichever gateway starts the connection.
+    ike: X25519+ML-KEM-768
+    child: X25519+ML-KEM-768
+    ike-enc: AES-256-GCM
+    child-enc: AES-256-GCM
+    signature: ECDSA-secp256r1
+  hybrid-optional:
+    title: x25519-ke1_mlkem768-ke1_none for IKE and for ESP, and an ECDSA P-256 certificate
+    effect: ML-KEM is used if the peer has it. A peer without it connects with X25519 alone.
+    ike: [X25519+ML-KEM-768, X25519]
+    child: [X25519+ML-KEM-768, X25519]
+    ike-enc: AES-256-GCM
+    child-enc: AES-256-GCM
+    signature: ECDSA-secp256r1
+  hybrid-then-default:
+    title: x25519-ke1_mlkem768 first and the default proposal second, for IKE and for ESP, and an ECDSA P-256 certificate
+    effect: ML-KEM is used if the peer has it. A peer without it connects with a method of the default proposal.
+    ike: [X25519+ML-KEM-768, *default-ke]
+    child: [X25519+ML-KEM-768, *default-ke]
+    ike-enc: *ike-encryption
+    child-enc: *esp-encryption
+    signature: ECDSA-secp256r1
+  default-then-hybrid:
+    title: the default proposal first and x25519-ke1_mlkem768 second, for IKE and for ESP, and an ECDSA P-256 certificate
+    effect: As the gateway that answers, it chooses a classical method also if the peer prefers ML-KEM.
+    ike: [*default-ke, X25519+ML-KEM-768]
+    child: [*default-ke, X25519+ML-KEM-768]
+    ike-enc: *ike-encryption
+    child-enc: *esp-encryption
+    signature: ECDSA-secp256r1
+  hybrid-ike-only:
+    title: x25519-ke1_mlkem768 for IKE, no esp_proposals, and an ECDSA P-256 certificate
+    effect: >-
+      ML-KEM is required for the IKE SA. The Child SA is rekeyed with a classical method. With a peer that requires ML-KEM
+      for the Child SA too, the rekeying fails.
+    ike: X25519+ML-KEM-768
+    child: *default-ke
+    ike-enc: AES-256-GCM
+    child-enc: *esp-encryption
+    signature: ECDSA-secp256r1
+  hybrid-mldsa:
+    title: x25519-ke1_mlkem768 for IKE and for ESP, and an ML-DSA-65 certificate
+    effect: ML-KEM is required, and both gateways sign with ML-DSA-65.
+    ike: X25519+ML-KEM-768
+    child: X25519+ML-KEM-768
+    ike-enc: AES-256-GCM
+    child-enc: AES-256-GCM
+    signature: ML-DSA-65
+
+configured:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab gateway: ${title}. The lists follow from the settings in
+    swanctl.conf and from the proposals that charon wrote to its log.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "The settings of the gateway: evidence/${name}.json."
+  interfaces:
+    peer-ike:
+      name: IKE with the other lab gateway
+      type: peer
+      protocol: IKEv2
+      protocolVersion: "2"
+      endpointRole:initiator: endpoint:lab-gateway
+      endpointRole:responder: endpoint:lab-gateway
+      keyExchange: ${ike}
+      encryption: ${ike-enc}
+      authentication: ${signature}
+      implementingLibrary: *library
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-private
+      integrationConstraints: ["${effect}"]
+      terminatedBy: workload
+    peer-esp:
+      name: Child SA with the other lab gateway
+      type: peer
+      protocol: ESP
+      protocolVersion: "3"
+      endpointRole:initiator: endpoint:lab-gateway
+      endpointRole:responder: endpoint:lab-gateway
+      keyExchange: ${child}
+      encryption: ${child-enc}
+      authentication: none
+      implementingLibrary: *product
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: none
+      integrationConstraints: The key exchange applies from the first rekeying on. The first keys come from the IKE SA.
+      terminatedBy: workload
+    mgmt-vici:
+      name: Control socket
+      type: management
+      protocol: VICI
+      protocolVersion: "1"
+      endpointRole:administrator: endpoint:swanctl
+      endpointRole:server: endpoint:charon
+      keyExchange: none
+      encryption: none
+      authentication: file permissions of the operating system
+      implementingLibrary: *product
+      managesKeys: "yes"
+      keyTypes: ${signature}
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-private
+      terminatedBy: workload
+    sto-private:
+      name: Private key file of the gateway
+      type: storage
+      encryption: none
+      keyWrapping: none
+      implementingLibrary: *library
+      correspondsTo: product
+
+observed:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The same lab gateway with its test peers: ${title}. The key exchange of
+    the IKE SA comes from a packet capture and was compared with the report of swanctl. The signature and the Child SA are
+    encrypted on the network, so they come from swanctl and the log.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "Each session, with the settings of the peer and who started it: evidence/${name}.json."
+  subject:
+    absent:management-interface: not-reached
+  interfaces:
+    peer-ike:
+      name: IKE with the other lab gateway
+      type: peer
+      protocol: IKEv2
+      protocolVersion: "2"
+      endpointRole:initiator: endpoint:lab-gateway
+      endpointRole:responder: endpoint:lab-gateway
+      keyExchange: ${lab.sessions | each ikeKeyExchange}
+      encryption: ${lab.sessions | each ikeEncryption}
+      authentication: ${signature}
+      implementingLibrary: *library
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      observationMethod: [passive-sensor, endpoint-query]
+      observedAt: ${lab.observedAt}
+      integrationConstraints: >-
+        Every session was with a test gateway. The evidence states its settings, and lists the sessions that were refused.
+      terminatedBy: workload
+    peer-esp:
+      name: Child SA with the other lab gateway
+      type: peer
+      protocol: ESP
+      protocolVersion: "3"
+      endpointRole:initiator: endpoint:lab-gateway
+      endpointRole:responder: endpoint:lab-gateway
+      keyExchange: ${lab.sessions | each childKeyExchangeAtRekey}
+      encryption: ${lab.sessions | each childEncryption}
+      authentication: none
+      implementingLibrary: *product
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      observationMethod: endpoint-query
+      observedAt: ${lab.observedAt}
+      integrationConstraints: The key exchange is that of the first rekeying, which the test asked for. The evidence also lists rekeyings that failed.
+      terminatedBy: workload

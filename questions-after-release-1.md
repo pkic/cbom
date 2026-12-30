@@ -385,6 +385,15 @@ and the two exchanges are not one hybrid group. Left: how a record names them.
 Proposed. Name the combination as one value, in the order the exchanges run, the way hybrid TLS groups are
 named, for example `ECDH-P384+ML-KEM-1024`. The classification set treats such a name as one hybrid and adds
 the convention to its naming rules at its next version.
+Tested on 30 December 2026 on the strongSwan 6.2.0 lab example, in seven configurations. The form works in every record.
+Three points came up.
+1. The spelling has to be fixed. The classification set recognises `X25519+ML-KEM-768` only because names are compared
+   without punctuation, so it equals the TLS group `X25519MLKEM768`. It does not recognise `ECDH-P384+ML-KEM-1024`.
+   Proposed: name the first method as TLS names the curve, `secp384r1+ML-KEM-1024`, and add the common pairs to the set.
+2. The second exchange can be optional. One strongSwan proposal, `x25519-ke1_mlkem768-ke1_none`, permits two results.
+   Proposed: list both, `X25519+ML-KEM-768` and `X25519`.
+3. A product that supports RFC 9370 can combine any of its methods. Naming every combination is not practical. Left
+   open: whether `keyExchangeSupported` lists the common pairs, as the example does, or the methods for each round.
 
 **R2-43 — Whether an interface can use AES.**
 From: the financial services document (6.2 and 6.3). Release 1 has `Supported` forms for key exchange,
@@ -507,6 +516,12 @@ The class `permitted-not-preferred` must not be given to an interface that state
 permit or refuse a method, but cannot prefer one.
 SSH applies the same rule to signatures and ciphers. Left open: whether `peer-decides` is stated once for the
 interface, or for each of the three.
+Tested again on 30 December 2026 on the strongSwan 6.2.0 lab example. In IKEv2 the gateway that answers chooses, and
+strongSwan by default follows its own order. Two gateways permit the same methods in opposite orders. They negotiated
+X25519 with ML-KEM-768 when one of them started the connection, and P-256 when the other did. The definition fits:
+`keyExchangePreferred` is `X25519+ML-KEM-768` for one gateway and `secp256r1` for the other. But a preference takes
+effect only where the endpoint answers. Proposed: say so in the definition, and let an observation state which end
+started the connection. No attribute states that today.
 
 **R2-49 — Resolved profiles for tools, and a closed top level in the rules-file schema.**
 From: an external suggestion on a formal schema and "compiled" output for the rules files, 20 December 2026.
@@ -699,3 +714,49 @@ Still to decide:
 - what class an interface gets when its configuration permits both the target and a classical value and nothing was
   observed. The method reports `capable-not-enabled` today, which says that the deployment does not permit the
   target. This is wrong for the login with user keys in the OpenSSH example. Decide it together with case 1 of R2-48.
+  The OpenBao example has a second case, the port between cluster nodes. It prefers the hybrid group and was not in the
+  observed record. It gets the same class as a server on which the hybrid groups are switched off.
+
+**R2-60 — A purpose that does not arise at an interface.**
+From: the review of the example CBOMs, 30 December 2026. Settled: rule G1 asks for a status for all seven purposes on
+every interface, so that a supplier cannot leave a subject out (Publication 2, 6.6). In a policy result,
+`not-applicable` means that no algorithm is applied for that purpose at that interface (Publication 2, 10.4). Left:
+the CBOM itself has no value for this. The examples therefore write `not-planned`, blocked by `product`, both for a
+purpose that the supplier has decided not to migrate and for a purpose that does not arise. For example, the
+interface that stores nginx's server key states that key establishment is not planned. A buyer reads this as a
+refusal. Across the conforming example records, 260 entries have this value.
+Proposed. Add `not-applicable` to the vocabulary of `capabilityStatus`. It needs no `blockedBy`. Every purpose still has
+an entry, so an omission stays visible. An interface that could protect its traffic and does not, such as plain
+HTTP, keeps `not-planned`, because there the supplier has made a choice. The alternative is to let an interface leave
+out a purpose that does not arise. That gives a smaller file, but a reader can no longer tell an answer from an
+omission. Decide this together with R2-56, which raises the same point for the readiness-gap policy. Not yet applied.
+
+**R2-61 — Implementation facts of a product that is its own implementation.**
+From: the same review. Settled: a fact about the implementation is stated once, on the library that provides the
+interface, and the interface inherits it (decision 0022, K9). Left: where the product implements the cryptography
+itself, as OpenSSH does, the provider is the subject of the record and not a library component. The validator
+inherits from components only, so the record repeats the facts on every interface.
+Proposed. Let an interface inherit the same facts from the subject when the subject provides it. The producer then
+does not have to list the product as a library of itself. Not yet applied.
+
+**R2-62 — Keys that a product holds for others.**
+From: the OpenBao 2.7.4 lab example, 30 December 2026. Settled: a management interface with `managesKeys: yes` states the
+key types that it can make (I3), the key types that it holds (I4) and the life-cycle operations that it offers (I2).
+Left: three gaps for a product whose purpose is to hold keys, such as a key manager or an HSM.
+1. No example policy reads these attributes. The readiness-gap policy looks at the key exchange and the authentication
+   of each interface. OpenBao's connection is post-quantum by default, while its PKI engine makes an RSA-2048 CA unless
+   it is told otherwise. The policy result does not mention the CA.
+2. No attribute states the default. A product record can say that ML-DSA is supported. It cannot say that an
+   application which names no type gets RSA. In the example, an ML-DSA CA issued certificates for RSA keys, because the
+   default of the role is separate.
+3. `keyOperations` covers the life of a key. It has no value for using a key for a caller: encrypt, decrypt, sign,
+   verify, encapsulate, decapsulate. OpenBao's Transit engine can sign with ML-DSA but has no ML-KEM type. A reader
+   has to work this out from the list of key types.
+Proposed.
+1. Add a purpose `managed-keys` to the readiness-gap method. It compares `keyTypesSupported` in the product record with
+   `keyTypes` in the deployment record. It applies only where `managesKeys` is `yes`.
+2. Add `keyTypeDefault` to pqc-migration-extended at MAY.
+3. Add an attribute for the operations that the product performs for callers, separate from `keyOperations`.
+Still to decide: whether the target of `managed-keys` depends on what a key is for. A symmetric AES-256 key is not a
+gap, and a signing key and an encryption key have different targets. Test the proposal on the payment HSM and the Luna
+records before it enters a publication. Not yet applied.

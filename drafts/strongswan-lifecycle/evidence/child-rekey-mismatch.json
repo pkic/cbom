@@ -1,0 +1,143 @@
+{
+ "hybrid (initiator) with hybrid": {
+  "samples": [
+   {
+    "second": 2,
+    "ping": "answered",
+    "encryptedPackets": 4,
+    "clearPackets": 0,
+    "ikeSA": true,
+    "childSAs": [
+     "AES_GCM_16-256"
+    ]
+   },
+   {
+    "second": 14,
+    "ping": "answered",
+    "encryptedPackets": 4,
+    "clearPackets": 0,
+    "ikeSA": true,
+    "childSAs": [
+     "AES_GCM_16-256/CURVE_25519/KE1_ML_KEM_768"
+    ]
+   },
+   {
+    "second": 26,
+    "ping": "answered",
+    "encryptedPackets": 4,
+    "clearPackets": 0,
+    "ikeSA": true,
+    "childSAs": [
+     "AES_GCM_16-256/CURVE_25519/KE1_ML_KEM_768",
+     "AES_GCM_16-256/CURVE_25519/KE1_ML_KEM_768"
+    ]
+   },
+   {
+    "second": 38,
+    "ping": "answered",
+    "encryptedPackets": 4,
+    "clearPackets": 0,
+    "ikeSA": true,
+    "childSAs": [
+     "AES_GCM_16-256/CURVE_25519/KE1_ML_KEM_768"
+    ]
+   }
+  ],
+  "log": []
+ },
+ "hybrid-ike-only (initiator) with hybrid": {
+  "samples": [
+   {
+    "second": 2,
+    "ping": "answered",
+    "encryptedPackets": 4,
+    "clearPackets": 0,
+    "ikeSA": true,
+    "childSAs": [
+     "AES_GCM_16-256"
+    ]
+   },
+   {
+    "second": 14,
+    "ping": "answered",
+    "encryptedPackets": 4,
+    "clearPackets": 0,
+    "ikeSA": true,
+    "childSAs": [
+     "AES_GCM_16-256"
+    ]
+   },
+   {
+    "second": 26,
+    "ping": "answered",
+    "encryptedPackets": 0,
+    "clearPackets": 4,
+    "ikeSA": true,
+    "childSAs": []
+   },
+   {
+    "second": 38,
+    "ping": "answered",
+    "encryptedPackets": 0,
+    "clearPackets": 4,
+    "ikeSA": true,
+    "childSAs": []
+   }
+  ],
+  "log": [
+   "CHILD_SA rekeying failed, trying again in 10 seconds",
+   "no acceptable ADDITIONAL_KEY_EXCHANGE_1 found",
+   "no acceptable ENCRYPTION_ALGORITHM found",
+   "no acceptable proposal found",
+   "received NO_PROPOSAL_CHOSEN notify, no CHILD_SA built"
+  ]
+ },
+ "hybrid (initiator) with hybrid-ike-only": {
+  "samples": [
+   {
+    "second": 2,
+    "ping": "answered",
+    "encryptedPackets": 4,
+    "clearPackets": 0,
+    "ikeSA": true,
+    "childSAs": [
+     "AES_GCM_16-256"
+    ]
+   },
+   {
+    "second": 14,
+    "ping": "answered",
+    "encryptedPackets": 4,
+    "clearPackets": 0,
+    "ikeSA": true,
+    "childSAs": [
+     "AES_GCM_16-256"
+    ]
+   },
+   {
+    "second": 26,
+    "ping": "answered",
+    "encryptedPackets": 0,
+    "clearPackets": 4,
+    "ikeSA": true,
+    "childSAs": []
+   },
+   {
+    "second": 38,
+    "ping": "answered",
+    "encryptedPackets": 0,
+    "clearPackets": 4,
+    "ikeSA": true,
+    "childSAs": []
+   }
+  ],
+  "log": [
+   "CHILD_SA rekeying failed, trying again in 10 seconds",
+   "CHILD_SA rekeying failed, trying again in 14 seconds",
+   "CHILD_SA rekeying failed, trying again in 7 seconds",
+   "no acceptable ADDITIONAL_KEY_EXCHANGE_1 found",
+   "no acceptable ENCRYPTION_ALGORITHM found",
+   "no acceptable proposal found"
+  ]
+ }
+}

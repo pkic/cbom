@@ -1,0 +1,1307 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. strongSwan 6.2.0 built with OpenSSL 3.5.9. Real values from the public source, partly confirmed in a lab. Not reviewed by the strongSwan developers. ML-KEM is supported but not in the default proposals, so a gateway that sets no proposals uses classical key exchange only.",
+  "serialNumber": "urn:uuid:bc6e12d6-7769-5665-81cc-8787d02abd1b",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-30T13:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "app:strongswan",
+        "name": "strongSwan",
+        "version": "6.2.0",
+        "licenses": [
+          {
+            "license": {
+              "id": "GPL-2.0-or-later"
+            }
+          }
+        ],
+        "description": "The strongSwan IKE daemon charon with swanctl, built from the source release with OpenSSL 3.5.9 and the default plugins. This build has IKEv2 only, and no EAP method, no plugin that fetches CRLs or OCSP answers, and no FIPS setting. Described by the working group from the public source, not by the strongSwan developers.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "product"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all-external"
+          },
+          {
+            "name": "pkic:profile:productCertificationScheme",
+            "value": "none"
+          },
+          {
+            "name": "pkic:profile:absent:vulnerability-statements",
+            "value": "not-published"
+          },
+          {
+            "name": "pkic:profile:absent:support-lifecycle",
+            "value": "not-published"
+          },
+          {
+            "name": "pkic:profile:absent:roadmap",
+            "value": "not-published"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:github/strongswan/strongswan@6.2.0"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          },
+          {
+            "bom-ref": "party:supplier",
+            "roles": [
+              {
+                "role": "supplier"
+              }
+            ],
+            "organization": {
+              "name": "strongSwan project",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://www.strongswan.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ],
+          "properties": [
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "peer-ike",
+          "name": "IKE security association with another gateway (UDP 500 and 4500)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "peer"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "IKEv2"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2"
+            },
+            {
+              "name": "pkic:profile:endpointRole:initiator",
+              "value": "endpoint:gateway"
+            },
+            {
+              "name": "pkic:profile:endpointRole:responder",
+              "value": "endpoint:gateway"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP512r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X448"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-3072"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-4096"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-6144"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-8192"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-2048"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-CTR"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-CTR"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-CTR"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "Camellia-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "Camellia-CTR"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-CCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ChaCha20-Poly1305"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "2"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519+ML-KEM-512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519+ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519+ML-KEM-1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1+ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1+ML-KEM-1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ML-KEM-512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ML-KEM-1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "brainpoolP256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "brainpoolP384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "brainpoolP512r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X448"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-3072"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-4096"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-6144"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-8192"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-2048"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ML-DSA-44"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ML-DSA-65"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ML-DSA-87"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "composite ML-DSA with RSA, ECDSA or EdDSA (RFC 10073)"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ECDSA-secp256r1"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ECDSA-secp384r1"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ECDSA-secp521r1"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "Ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "Ed448"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "RSA-PSS-SHA-256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "RSA-PSS-SHA-384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "RSA-PSS-SHA-512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "RSA-PKCS1-1.5-SHA-256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "RSA-PKCS1-1.5-SHA-384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "RSA-PKCS1-1.5-SHA-512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "pre-shared key"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "connections.<name>.proposals in swanctl.conf. The certificate decides the signature."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "configuration"
+            },
+            {
+              "name": "pkic:profile:enablementSetting",
+              "value": "proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Without a proposals line, ML-KEM is neither offered nor accepted."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The gateway that answers chooses, by default in the order of its own proposals (charon.prefer_configured_proposals). Either gateway can start the connection, so two gateways with different orders negotiate different methods, depending on which one starts."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "A proposal with ke1_mlkem768 alone refuses a peer without ML-KEM. Adding ke1_none, or a second classical proposal, admits that peer without ML-KEM."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ML-KEM runs as a second exchange (IKE_INTERMEDIATE, RFC 9242) after the classical one. Up to seven more exchanges can be added (RFC 9370). The supported list names common pairs, not every combination."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "A post-quantum pre-shared key (ppk_id, RFC 8784) is a further option. ppk_required is off by default."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-private"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "certificate-authority"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.strongswan.org/docs/latest/swanctl/swanctlConf.html",
+              "comment": "proposals, esp_proposals, ppk_id and the credentials.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "peer-esp",
+          "name": "Child security association, which carries the traffic (ESP)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "peer"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "ESP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:initiator",
+              "value": "endpoint:gateway"
+            },
+            {
+              "name": "pkic:profile:endpointRole:responder",
+              "value": "endpoint:gateway"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP512r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X448"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-3072"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-4096"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-6144"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-8192"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-2048"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-CBC"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/strongswan/strongswan@6.2.0"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519+ML-KEM-512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519+ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519+ML-KEM-1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1+ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1+ML-KEM-1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ML-KEM-512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ML-KEM-1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "brainpoolP256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "brainpoolP384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "brainpoolP512r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X448"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-3072"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-4096"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-6144"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-8192"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MODP-2048"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "connections.<name>.children.<child>.esp_proposals in swanctl.conf."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "configuration"
+            },
+            {
+              "name": "pkic:profile:enablementSetting",
+              "value": "esp_proposals = aes256gcm16-x25519-ke1_mlkem768"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The keys of the first Child SA come from the IKE SA, so the key exchange listed here is used only when the Child SA is rekeyed, or when a further one is made. The default rekey time is one hour."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "esp_proposals does not follow proposals. A gateway with ML-KEM in proposals only still rekeys its Child SA with a classical exchange. Those keys also depend on the IKE SA (RFC 7296, 2.17), so they keep its ML-KEM protection."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "If the two gateways have no key exchange in common for the Child SA, the connection still comes up and carries traffic. Its first rekeying fails later."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The methods in the default proposal are optional: 'none' is also in the list, so a peer can rekey without a new key exchange."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The Linux kernel normally encrypts the traffic. charon only gives it the keys."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "mgmt-vici",
+          "name": "Control socket (charon.vici), which swanctl uses",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "management"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "VICI"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1"
+            },
+            {
+              "name": "pkic:profile:endpointRole:administrator",
+              "value": "endpoint:swanctl"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:charon"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "file permissions of the operating system"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/strongswan/strongswan@6.2.0"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "file permissions of the operating system"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "Not applicable. The socket is a local file."
+            },
+            {
+              "name": "pkic:profile:managesKeys",
+              "value": "yes"
+            },
+            {
+              "name": "pkic:profile:keyOperations",
+              "value": "import"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ML-DSA-44"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ML-DSA-65"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ML-DSA-87"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "composite ML-DSA with RSA, ECDSA or EdDSA (RFC 10073)"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "RSA"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "ECDSA"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "Ed25519"
+            },
+            {
+              "name": "pkic:profile:keyTypesSupported",
+              "value": "Ed448"
+            },
+            {
+              "name": "pkic:profile:keyTypes",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:keyStoreFormatsSupported",
+              "value": "pem"
+            },
+            {
+              "name": "pkic:profile:keyStoreFormatsSupported",
+              "value": "der"
+            },
+            {
+              "name": "pkic:profile:keyStoreFormatsSupported",
+              "value": "pkcs8"
+            },
+            {
+              "name": "pkic:profile:keyStoreFormats",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:keyStoreLocation",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "swanctl sends private keys through this socket. charon.plugins.vici.socket can move it to a TCP address, which has no protection of its own."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-private"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-private",
+          "name": "Private keys and pre-shared keys (swanctl/private and swanctl.conf)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The operator chooses the format of each key file. swanctl can decrypt a file with a passphrase."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Pre-shared keys stand in clear in the configuration file."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.strongswan.org/docs/latest/swanctl/swanctlDir.html",
+              "comment": "Where swanctl looks for keys and certificates.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:strongswan",
+      "dependsOn": [
+        "lib:openssl",
+        "peer-ike",
+        "peer-esp",
+        "mgmt-vici",
+        "sto-private"
+      ]
+    },
+    {
+      "ref": "lib:openssl",
+      "provides": [
+        "peer-ike",
+        "sto-private"
+      ]
+    },
+    {
+      "ref": "peer-ike",
+      "dependsOn": [
+        "sto-private"
+      ]
+    },
+    {
+      "ref": "peer-esp",
+      "dependsOn": [
+        "peer-ike"
+      ]
+    },
+    {
+      "ref": "mgmt-vici",
+      "dependsOn": [
+        "sto-private"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "complete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:46592818-d63b-5a7d-a4a6-a821004c061c/1",
+      "comment": "Companion SBOM: examples/strongswan-6.2.0-sbom.cdx.json.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "sbom"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fbd987a1438d2093dc58a9878c1dc994c92eb4e4d3596f89035c0edf3fdee42f"
+        }
+      ]
+    },
+    {
+      "type": "advisories",
+      "url": "https://www.strongswan.org/blog/",
+      "comment": "Release and vulnerability announcements of strongSwan.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "advisories"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    },
+    {
+      "type": "security-contact",
+      "url": "https://github.com/strongswan/strongswan/security",
+      "comment": "How to report a security problem to the strongSwan developers.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "security-contact"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    }
+  ]
+}

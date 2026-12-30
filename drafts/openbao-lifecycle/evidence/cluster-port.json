@@ -1,0 +1,75 @@
+{
+ "observedAt": "2026-12-30T09:51:49Z",
+ "software": {
+  "server": "OpenBao v2.7.4 (d4c90227aed1b223f313500d5aaccef7c39fdc3f), committed 2026-12-17T15:05:40Z",
+  "probe": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+ },
+ "listenerSetting": [
+  "X25519MLKEM768"
+ ],
+ "peers": 2,
+ "hellosOnClusterPort": [
+  {
+   "hello": "client",
+   "serverName": "raft-<cluster id>",
+   "groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024",
+    "secp384r1",
+    "secp521r1",
+    "x25519",
+    "secp256r1"
+   ],
+   "alpn": "raft_storage_v1",
+   "keyShares": [
+    "X25519MLKEM768",
+    "secp384r1"
+   ]
+  },
+  {
+   "hello": "server",
+   "cipherSuite": "0x1301",
+   "version": "1.3",
+   "group": "X25519MLKEM768"
+  },
+  {
+   "hello": "client",
+   "serverName": "fw-<cluster id>",
+   "groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024",
+    "secp384r1",
+    "secp521r1",
+    "x25519",
+    "secp256r1"
+   ],
+   "alpn": "req_fw_sb-act_v1",
+   "keyShares": [
+    "X25519MLKEM768",
+    "secp384r1"
+   ]
+  }
+ ],
+ "probeOfClusterPort": {
+  "X25519MLKEM768": {
+   "serverHello": true,
+   "serverKey": "ecdsa_secp521r1_sha512",
+   "certificateKey": "EC, (secp521r1)",
+   "asksForClientCertificate": true
+  },
+  "x25519": {
+   "serverHello": true,
+   "serverKey": "ecdsa_secp521r1_sha512",
+   "certificateKey": "EC, (secp521r1)",
+   "asksForClientCertificate": true
+  },
+  "secp256r1": {
+   "serverHello": true,
+   "serverKey": "ecdsa_secp521r1_sha512",
+   "certificateKey": "EC, (secp521r1)",
+   "asksForClientCertificate": true
+  }
+ }
+}

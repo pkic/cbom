@@ -24,7 +24,7 @@ nav: model
 <main>
   <div class="crumb">PUBLICATION 2 · PROFILES AND CONFORMANCE</div>
   <h1>The cryptographic relationship model</h1>
-  <div class="pubref"><span class="pubref-where">Chapter 5</span> This page explains chapter 5, <em>The model</em>, of <em>Profiles and conformance</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
+  <div class="pubref"><span class="pubref-where">Chapter 5</span> This page explains chapter 5, <em>The model</em>, of <em>Profiles and conformance</em>. If the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
   <p class="lead">A profile states which facts a CBOM must disclose. Those statements are only as precise as the terms they use. The terms defined here are used throughout the methodology, and they must be settled before a profile can be written.</p>
 
   <h2>Why this section exists</h2>
@@ -120,7 +120,7 @@ nav: model
 
   <h3>1 · One apparent connection is several relationships</h3>
   <p>A browser connects to a service through a content delivery network or a load balancer. The user sees one padlock. There are at least two relationships, and the cryptography on each is chosen independently. It is common for the public leg to be modern while the leg behind it uses an older protocol version, or none at all, on the reasoning that the network is private.</p>
-  <p>The Keycloak deployment example has exactly this shape. The illustrative operator, Example Org, ends TLS at an nginx ingress with OpenSSL 3.5 at <code>sso.example.org</code>. The ingress forwards plain HTTP to Keycloak on port 8080, with <code>http-enabled=true</code>. That is the normal configuration behind a TLS-terminating proxy. The operator's configured record declares both legs, and the hop to Keycloak carries tokens and credentials in clear inside the cluster.</p>
+  <p>The Keycloak deployment example has this shape. The illustrative operator, Example Org, ends TLS at an nginx ingress with OpenSSL 3.5 at <code>sso.example.org</code>. The ingress forwards plain HTTP to Keycloak on port 8080, with <code>http-enabled=true</code>. That is the normal configuration behind a TLS-terminating proxy. The operator's configured record declares both legs, and the hop to Keycloak carries tokens and credentials in clear inside the cluster.</p>
   <figure>
     <svg viewBox="0 0 720 190" role="img" aria-label="Browser, CDN or proxy, and origin server in a row, with the first leg labelled TLS 1.3 and the second leg drawn dashed and labelled TLS 1.0 or none" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial" font-size="12">
       <rect x="16" y="70" width="150" height="54" rx="10" fill="#eef2f8" stroke="#c9d3e0"/>
@@ -232,7 +232,7 @@ nav: model
 
   <h3>5 · One asset, many relationships</h3>
   <p>A gateway with a single IPsec implementation may hold tunnels to many peers. An operator's interconnect, a service mesh, and a partner VPN estate all have this shape. The implementation is one asset. The relationships are many, and their properties differ because each peer negotiates separately.</p>
-  <p>Post-quantum readiness is therefore not a property that a product can hold on its own. An organization may deploy a fully capable gateway and still have most of its tunnels running classical key exchange, because readiness on any given tunnel depends on the other side as well.</p>
+  <p>Post-quantum readiness is therefore not a property that a product can hold on its own. An organisation may deploy a fully capable gateway and still have most of its tunnels running classical key exchange, because readiness on any given tunnel depends on the other side as well.</p>
   <figure>
     <svg viewBox="0 0 720 230" role="img" aria-label="One gateway box holding a single IPsec implementation, with lines fanning out to four peers: two using hybrid key exchange and two classical only" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial" font-size="12">
       <rect x="255" y="90" width="170" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>

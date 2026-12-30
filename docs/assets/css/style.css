@@ -96,6 +96,22 @@ h1, h2, h3 { color: var(--ink); font-family: var(--font-display); font-weight: 6
 .site-nav .nav-ext { color: var(--faint); }
 .site-nav .nav-ext:hover { color: var(--accent); background: transparent; }
 
+/* Below 861px the menu is closed until the reader opens it. The script in header.html closes it, so
+   without scripting every link stays visible. */
+.site-menu > summary { display: none; }
+@media (max-width: 860px) {
+  .header-inner { flex-wrap: wrap; }
+  .site-menu > summary {
+    display: block; cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 600; color: var(--ink);
+    padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px;
+  }
+  .site-menu > summary::-webkit-details-marker { display: none; }
+  .site-menu > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .site-menu[open] { flex-basis: 100%; }
+  .site-menu[open] > summary { display: inline-block; }
+  .site-menu .site-nav { justify-content: flex-start; padding: 10px 0 6px; max-height: 70vh; overflow-y: auto; }
+}
+
 /* ------------------------------------------------------------------ hero --- */
 .hero {
   position: relative;
