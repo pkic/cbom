@@ -28,7 +28,7 @@ nav: related
   <p class="lead">Several other efforts address related parts of the same problem, and two of them are within the PKI Consortium. Knowing how they relate to CBOM profiles tells an adopter which artifact answers which question, and where one depends on another.</p>
 
   <h2>PQC Maturity Model</h2>
-  <p>The <a href="https://pkic.org/wg/pqc/pqcmm/">PQC Maturity Model</a> is maintained by the PKI Consortium Post-Quantum Cryptography Working Group and is at version 1.0.1 at the time of writing. Unlike most maturity models, which assess an organisation's internal posture, the PQCMM assesses products and services in the supply chain. That makes its subject the same as the subject of the interface model used here: a product treated from the outside, by a party that did not build it.</p>
+  <p>The <a href="https://pkic.org/wg/pqc/pqcmm/">PQC Maturity Model</a> is maintained by the PKI Consortium Post-Quantum Cryptography Working Group and is at version 1.1.0, released on 30 November 2026. Unlike most maturity models, which assess an organisation's internal posture, the PQCMM assesses products and services in the supply chain. That makes its subject the same as the subject of the interface model used here: a product treated from the outside, by a party that did not build it.</p>
   <p>The model defines six cumulative levels. A product claiming a level satisfies every requirement of the levels below it.</p>
   <div style="overflow:auto">
   <table>
@@ -45,9 +45,9 @@ nav: related
   </div>
 
   <h3>Where the two efforts meet</h3>
-  <p>PQCMM Level 4 requires CBOM support. It does not define what a CBOM must contain. The working group is not aware of any published definition that an assessor could be referred to. A profile can supply that definition. The working group does not offer one for Level 4 unless the model's maintainers ask, but it will tell them informally that a conforming CBOM could serve as evidence in an assessment. The working group's charter sets out the need for one: a format-independent way to state what a CBOM must contain for a stated decision. Level 4 is one place where that need appears. Without a definition, an assessor evaluating a product against Level 4 decides for itself what a sufficient CBOM looks like. A vendor then produces whatever satisfies the particular assessor it is dealing with. The PQCMM was created to remove this kind of ambiguity from the phrase "quantum-ready". The same ambiguity reappears one level down, in the phrase "CBOM support".</p>
-  <p>A profile is a definition of what a CBOM must contain for a stated purpose, expressed so that a document can be checked against it mechanically. A level requirement such as Level 4 needs this kind of definition if different assessors are to assess it consistently.</p>
-  <div class="banner">The relationship is a dependency, not just a general alignment. The two efforts are not competing descriptions of the same thing. The PQCMM requires an artifact, the CBOM, and CBOM profiles define what that artifact must contain.</div>
+  <p><a href="https://pkic.org/wg/pqc/pqcmm/levels/4-managed/">PQCMM Level 4</a> requires the vendor to maintain a CBOM, and its assessment questions say what the assessor looks for. The CBOM has to be machine-readable, for example in CycloneDX. Each entry should state the algorithm, the parameter set, the key size, the protocol context and the purpose. Third-party libraries need entries for the algorithms that they provide, and entries should point to the component that they belong to. The assessor checks a sample of at least five entries.</p>
+  <p>The model describes these checks in words for a human assessor. It does not say which properties of a CBOM hold each fact, and it does not provide rules that a tool can run. A profile can add that, so that a vendor can check a whole CBOM before the assessment and two assessors reach the same result. The working group does not offer such a profile for Level 4 unless the model's maintainers ask for one, but it will tell them informally that a conforming CBOM could serve as evidence in an assessment.</p>
+  <div class="banner">The PQCMM asks for a CBOM and says what an assessor should find in it. A CBOM profile can state the same requirements in a form that a tool can check.</div>
 
   <h3>How the two divide the work</h3>
   <p>The two efforts complement each other without overlapping, and the architecture of this methodology already allows for this. <a href="policy-evaluation.html">Policy Evaluation</a> states that derived judgements (conclusions drawn from facts against criteria that change over time) are computed by external versioned policy from the facts a CBOM discloses, and names cryptographic maturity as one of its examples. The PQCMM is an instance of that external policy.</p>
@@ -87,7 +87,7 @@ nav: related
   <p>The two positions do not conflict. A maturity criterion that asks whether a product supports CBOMs is satisfied by support for the scheme in general. A validator that checks a specific document needs to know which version that document uses. Anyone reading both should not take the difference as a disagreement about how schemes are referenced.</p>
 
   <h3>Timing</h3>
-  <p>A certification programme is planned, under which independent assessors validate vendor evidence and formal certificates are issued. The PKI Consortium planned to announce it at the Post-Quantum Cryptography Conference in Amsterdam on 1 to 3 December 2026. We had found no published announcement by 30 December 2026. Until the programme defines how Level 4 is assessed, the two groups can still agree what "CBOM support" means. After that, any other definition has to be reconciled with the one that assessors already use.</p>
+  <p>The PKI Consortium has published how <a href="https://pkic.org/wg/pqc/pqcmm/assessment/certification/">PQCMM certification</a> works. An accredited assessor reviews the vendor's evidence, and the Consortium then issues a certificate that is valid for 12 months. On 30 December 2026 the page for <a href="https://pkic.org/wg/pqc/pqcmm/assessment/assessors/">accredited assessors</a> said that the accreditation programme had not started yet, and it listed no assessors. This is a good time for the two groups to agree how a CBOM profile could support the Level 4 checks, before assessors begin to use their own methods.</p>
 
   <h2>PQC Capabilities Matrix</h2>
   <p>The <a href="https://pkic.org/wg/pqc/pqccm/">PQC Capabilities Matrix</a> is a further output of the same working group, recording which products support which post-quantum capabilities. Its subject overlaps with the declared capability attributes of the migration profile. The relationship has not yet been examined.</p>
@@ -97,7 +97,7 @@ nav: related
 
   <h2>What the working group is asked to decide</h2>
   <ul>
-    <li>Whether to approach the PQC Working Group about a profile defining what CBOM support means for PQCMM Level 4. This is a commitment between working groups and not a drafting decision.</li>
+    <li>Whether to approach the PQC Working Group about a profile that a tool can use to check the CBOM requirements of PQCMM Level 4. This is a commitment between working groups and not a drafting decision.</li>
     <li>Whether a conforming CBOM should be proposed as evidence within a PQCMM assessment, and if so which profile.</li>
     <li>Whether the relationship to the PQC Capabilities Matrix needs to be worked out before either effort publishes further.</li>
   </ul>

@@ -9,10 +9,10 @@ lede: "PostgreSQL 18 can use post-quantum key exchange, but you have to turn it 
 
 <div class="callout"><strong>Draft.</strong> The working group wrote this example. The PostgreSQL project has not reviewed it.</div>
 
-<p>PostgreSQL 18 can protect its connections with the hybrid post-quantum group X25519MLKEM768. TLS is off by default. When you switch it on, the server still does not permit the hybrid group, even when its OpenSSL library prefers it. An administrator can change that with one line of configuration.</p>
+<p>PostgreSQL 18 supports the hybrid post-quantum group X25519MLKEM768, but you have to turn on two things to use it. TLS itself is off by default. When you turn TLS on, the server still allows only classical groups, even if its OpenSSL library would prefer the hybrid one. You can add the hybrid group with a line in the configuration file.</p>
 
 <h2>What we did</h2>
-<p>On 24 December 2026 we built PostgreSQL 18.7 and OpenSSL 3.5.9 from source and ran one server with two configurations. In the first, we switched TLS on and left every other TLS setting at its default. In the second, we changed one line. We then connected the same clients to each and captured the traffic.</p>
+<p>On 24 December 2026 we built PostgreSQL 18.7 and OpenSSL 3.5.9 from source and ran one server with two configurations. In the first, we switched TLS on and left every other TLS setting at its default. In the second, we changed one line. We then connected the same clients each time and captured the network traffic.</p>
 
 <h2>What the records show</h2>
 <div class="table-scroll">
@@ -25,38 +25,38 @@ lede: "PostgreSQL 18 can use post-quantum key exchange, but you have to turn it 
   </tbody>
 </table>
 </div>
-<p><code>psql</code> offered the hybrid group both times. Only the server's configuration made the difference. A reader who had only the product record would think that the default server was ready.</p>
+<p><code>psql</code> offered the hybrid group both times, so the difference comes from the server's configuration. Someone who had read only the product record might have thought that the default server was ready.</p>
 
 <h2 id="check">If you run PostgreSQL</h2>
 <p>To permit the hybrid group, you need PostgreSQL 18 with OpenSSL 3.5 or later. Add this line to <code>postgresql.conf</code> and reload the server:</p>
 <pre><code>ssl_groups = 'X25519MLKEM768:X25519:prime256v1'</code></pre>
 <p>Then check it from a machine that has OpenSSL 3.5 or later. This command offers only the hybrid group, so the handshake fails if the server does not permit it:</p>
 <pre><code>openssl s_client -starttls postgres -connect db.example.org:5432 -groups X25519MLKEM768</code></pre>
-<p>We also found the following:</p>
+<p>We noticed a few other things that may affect you:</p>
 <ul>
-  <li><strong>The default of the library does not apply.</strong> PostgreSQL always gives OpenSSL its own list of groups, so upgrading OpenSSL is not enough.</li>
-  <li><strong>Older clients still connect with classical key exchange.</strong> The line above keeps X25519 and P-256 for them. A client that uses TLS 1.2 can never use the hybrid group.</li>
-  <li><strong>The server does not tell you which group was used.</strong> No PostgreSQL view or log line reports it. You need a test connection or a packet capture.</li>
-  <li><strong>ML-DSA certificates are not ready for normal use.</strong> The TLS handshake works, but <code>psql</code> then cannot log in with a password unless the user sets <code>channel_binding=disable</code>. The PostgreSQL developers have <a href="https://www.postgresql.org/message-id/CAFjYY+JCCQeh03nzVG6Rs9MUgU_kOvhMbNaaS6kn_c4CcAZkTg@mail.gmail.com">known about this since October 2025</a>.</li>
-  <li><strong>A superuser can change the TLS groups over SQL.</strong> Treat a superuser's database connection as a management interface.</li>
+  <li>Clients that do not support the hybrid group can still connect, because the line above also allows X25519 and P-256. Clients that use TLS 1.2 can never use the hybrid group.</li>
+  <li>PostgreSQL does not report which group a connection used, either in a view or in its log. To find out, you need to make a test connection or capture the traffic.</li>
+  <li>We do not recommend ML-DSA certificates for normal use yet. The TLS handshake works, but <code>psql</code> then cannot log in with a password unless the user sets <code>channel_binding=disable</code>. The PostgreSQL developers have <a href="https://www.postgresql.org/message-id/CAFjYY+JCCQeh03nzVG6Rs9MUgU_kOvhMbNaaS6kn_c4CcAZkTg@mail.gmail.com">known about this since October 2025</a>.</li>
+  <li>A superuser can change the list of TLS groups with an SQL command, so you should treat a superuser's database connection as a management interface.</li>
 </ul>
 
 <h2 id="lessons">If you write CBOMs</h2>
+<p>These are the points that we would pass on to anyone writing a similar CBOM:</p>
 <ul>
-  <li><strong>State the product's default, not the library's.</strong> Here the two differ, and only the product's default describes the server.</li>
-  <li><strong>State what the client offered.</strong> An observed X25519 can mean that the server refused the hybrid group or that the client never offered it. The evidence for these records lists the groups that each client offered.</li>
-  <li><strong>Use more than one way to observe.</strong> In TLS 1.3 the certificate is encrypted, so a packet capture cannot show it. We used a capture for the groups and a test connection for the signature algorithm.</li>
-  <li><strong>Look for the management interface in the product, not only in its files.</strong> We had described PostgreSQL as having no management interface. The lab showed that this was wrong (<a href="https://github.com/pkic/cbom/issues/182">issue #182</a>).</li>
-  <li><strong>Test your policies on real records.</strong> Our example readiness-gap policy gave misleading results for password login and for stored data (<a href="https://github.com/pkic/cbom/pull/183">proposed question R2-56</a>).</li>
+  <li>Record the default of the product and not that of its library. They are different here, because PostgreSQL always gives OpenSSL its own list of groups.</li>
+  <li>Record what the client offered as well as what was negotiated. If you observe X25519, the server may have refused the hybrid group, or the client may never have offered it. The evidence for our records lists the groups that each client offered.</li>
+  <li>You may need more than one way to observe a server. TLS 1.3 encrypts the certificate, so captured traffic does not show it. We used captured traffic to find the group and a test connection to find the signature algorithm.</li>
+  <li>Try the product before you decide that it has no management interface. We first described PostgreSQL that way, and the tests showed that we were wrong (<a href="https://github.com/pkic/cbom/issues/182">issue #182</a>).</li>
+  <li>Test your policies on real records. Our example readiness-gap policy gave misleading results for password login and for stored data (<a href="https://github.com/pkic/cbom/pull/183">proposed question R2-56</a>).</li>
 </ul>
 
 <h2 id="records">The records</h2>
-<p>Every record is valid CycloneDX 2.0. <em>Read</em> opens it as a page, with the result for each profile.</p>
+<p>Every record is valid CycloneDX 2.0. Choose <em>Read</em> to open a record as a web page that also shows how it did against each profile.</p>
 {% include example-records.html %}
-<p>The <a href="{{ site.repo.url }}/tree/main/drafts/postgres-lifecycle">example's folder</a> also holds the evidence and the scripts. Its README explains how to repeat the lab and lists every result.</p>
+<p>The <a href="{{ site.repo.url }}/tree/main/drafts/postgres-lifecycle">example's folder</a> contains the evidence and the scripts, and its README explains how to repeat the tests and lists all the results.</p>
 
 <h2 id="limits">Limits</h2>
-<p>The lab used one machine, and only <code>psql</code> and OpenSSL as clients. We described replication and RADIUS from the source code and did not run them. A PostgreSQL package from a Linux distribution can use a different OpenSSL version and different build options.</p>
+<p>We ran everything on one machine, with <code>psql</code> and OpenSSL as the only clients. The descriptions of replication and RADIUS come from the source code and not from tests. A PostgreSQL package from a Linux distribution can use a different OpenSSL version and different build options.</p>
 
 <p class="toolbar">
   <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}">All real examples</a>

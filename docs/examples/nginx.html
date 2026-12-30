@@ -9,10 +9,10 @@ lede: "nginx uses post-quantum key exchange by default when it is built with Ope
 
 <div class="callout"><strong>Draft.</strong> The working group wrote this example. The nginx project has not reviewed it.</div>
 
-<p>With OpenSSL 3.5, nginx protects its connections with the hybrid post-quantum group X25519MLKEM768, and you do not have to configure anything. One line, <code>ssl_ecdh_curve</code>, can change that. A line written before the hybrid groups existed switches the group off.</p>
+<p>With OpenSSL 3.5, nginx uses the hybrid post-quantum group X25519MLKEM768 for key exchange without any configuration. This changes if your configuration contains an <code>ssl_ecdh_curve</code> line, because nginx then allows only the groups in that line. If the line was written before the hybrid groups existed, it does not include them.</p>
 
 <h2>What we did</h2>
-<p>On 28 December 2026 we built nginx 1.30.6 and OpenSSL 3.5.9 from source and ran the same server with three values of that line. We connected the same clients to each and captured the traffic. The third case was suggested in <a href="https://github.com/pkic/cbom/issues/190">issue #190</a>.</p>
+<p>On 28 December 2026 we built nginx 1.30.6 and OpenSSL 3.5.9 from source and ran the same server with three values of that line. We connected the same clients each time and captured the network traffic. The third case was suggested in <a href="https://github.com/pkic/cbom/issues/190">issue #190</a>.</p>
 
 <h2>What the records show</h2>
 <div class="table-scroll">
@@ -26,41 +26,42 @@ lede: "nginx uses post-quantum key exchange by default when it is built with Ope
   </tbody>
 </table>
 </div>
-<p>With an ordinary client, the second and third servers look the same: both negotiate X25519. Only a client that offers the hybrid group alone shows the difference.</p>
+<p>An ordinary client cannot tell the second and third servers apart, because it gets X25519 from both. To see the difference, you have to connect with a client that offers only the hybrid group.</p>
 
 <h2 id="check">If you run nginx</h2>
-<p>To use the hybrid group, you need nginx with OpenSSL 3.5 or later. First look for an old line in the configuration:</p>
+<p>To use the hybrid group, you need nginx with OpenSSL 3.5 or later. Start by looking for an <code>ssl_ecdh_curve</code> line in your configuration:</p>
 <pre><code>nginx -T | grep ssl_ecdh_curve</code></pre>
-<p>If there is one, remove it to return to the default. If you need to keep a list, write it with a slash after the hybrid group:</p>
+<p>If you find one, you can remove it to go back to the default. If you need to keep a list, put a slash after the hybrid group:</p>
 <pre><code>ssl_ecdh_curve X25519MLKEM768/X25519:prime256v1;</code></pre>
 <p>Then check the server from a machine that has OpenSSL 3.5 or later. This command offers only the hybrid group, so the handshake fails if the server does not permit it:</p>
 <pre><code>openssl s_client -connect www.example.org:443 -tls1_3 -groups X25519MLKEM768</code></pre>
 <p>This command offers both groups and shows which one the server chooses. Look for <code>Negotiated TLS1.3 group: X25519MLKEM768</code>. If the server chose X25519, the output has <code>Peer Temp Key: X25519</code> instead:</p>
 <pre><code>openssl s_client -connect www.example.org:443 -tls1_3 -groups '*X25519MLKEM768:*X25519'</code></pre>
-<p>We also found the following:</p>
+<p>We noticed a few other things that may affect you:</p>
 <ul>
-  <li><strong>Writing the hybrid group first is not enough.</strong> A colon puts groups on the same level and a slash ranks them. With <code>X25519MLKEM768:X25519:prime256v1</code>, the server still chose X25519 for a client that listed X25519 first.</li>
-  <li><strong>nginx can log the group.</strong> Add the variable <code>$ssl_curve</code> to <code>log_format</code> to see what your real clients negotiate. A failed handshake does not appear in the access log.</li>
-  <li><strong>TLS 1.2 stays classical.</strong> A client that uses TLS 1.2 can never use the hybrid group.</li>
-  <li><strong>Connections to upstream servers are separate.</strong> nginx offers the hybrid group to them by default, but it does not verify their certificates unless you switch on <code>proxy_ssl_verify</code>.</li>
-  <li><strong>An ML-DSA-65 server certificate worked.</strong> We tested it with <code>openssl s_client</code> only.</li>
+  <li>It is not enough to write the hybrid group first in the list. Groups separated by a colon have equal rank, and only a slash puts one ahead of another. With <code>X25519MLKEM768:X25519:prime256v1</code>, the server still chose X25519 for a client that listed X25519 first.</li>
+  <li>You can see what your real clients negotiate by adding the variable <code>$ssl_curve</code> to <code>log_format</code>. Handshakes that fail do not appear in the access log.</li>
+  <li>Clients that connect with TLS 1.2 cannot use the hybrid group, whatever you configure.</li>
+  <li>The connections from nginx to your upstream servers have their own settings. nginx offers them the hybrid group by default, but it does not check their certificates unless you turn on <code>proxy_ssl_verify</code>.</li>
+  <li>nginx also worked with an ML-DSA-65 server certificate, although we only tested this with <code>openssl s_client</code>.</li>
 </ul>
 
 <h2 id="lessons">If you write CBOMs</h2>
+<p>These are the points that we would pass on to anyone writing a similar CBOM:</p>
 <ul>
-  <li><strong>One observation is not enough.</strong> An observed X25519 can mean that the server does not permit the hybrid group, or that it permits the group but prefers another. Test with more than one client offer.</li>
-  <li><strong>State the server's preference in words for now.</strong> No attribute records which group a server prefers, so these records state it in <code>integrationConstraints</code>. The working group is discussing an attribute (<a href="https://github.com/pkic/cbom/pull/207">question R2-48</a>).</li>
-  <li><strong>Do not copy the default of one product to another.</strong> nginx and <a href="postgresql.html">PostgreSQL</a> use the same OpenSSL library here, and their defaults are opposite.</li>
-  <li><strong>Read the same fact in several ways.</strong> We compared the packet capture, the client's report and nginx's log. They agreed on all 42 connections that negotiated a group.</li>
+  <li>Test with more than one kind of client. If you observe X25519, the server may not allow the hybrid group at all, or it may allow it and prefer X25519. You cannot tell which from a single connection.</li>
+  <li>There is no attribute yet for the group that a server prefers, so our records explain it in <code>integrationConstraints</code>. The working group is discussing one (<a href="{{ site.repo.url }}/blob/main/questions-after-release-1.md">question R2-48</a>).</li>
+  <li>Do not assume that two products behave the same way because they use the same library. nginx and <a href="postgresql.html">PostgreSQL</a> both used OpenSSL 3.5.9 in our tests, and only nginx used the hybrid group by default.</li>
+  <li>If you can, check the same fact in more than one way. We compared the captured traffic, the client's own report and the nginx log, and they agreed on all 42 connections that negotiated a group.</li>
 </ul>
 
 <h2 id="records">The records</h2>
-<p>Every record is valid CycloneDX 2.0. <em>Read</em> opens it as a page, with the result for each profile.</p>
+<p>Every record is valid CycloneDX 2.0. Choose <em>Read</em> to open a record as a web page that also shows how it did against each profile.</p>
 {% include example-records.html %}
-<p>The <a href="{{ site.repo.url }}/tree/main/drafts/nginx-lifecycle">example's folder</a> also holds the evidence and the scripts. Its README explains how to repeat the lab and lists every result.</p>
+<p>The <a href="{{ site.repo.url }}/tree/main/drafts/nginx-lifecycle">example's folder</a> contains the evidence and the scripts, and its README explains how to repeat the tests and lists all the results.</p>
 
 <h2 id="limits">Limits</h2>
-<p>The lab used one machine and a self-signed P-256 certificate. The clients were OpenSSL and a small Go program. No browser was tested. We described HTTP Basic login, session tickets and TLS client certificates from the source code and did not run them. An nginx package from a Linux distribution can use a different OpenSSL version and different defaults.</p>
+<p>We ran everything on one machine with a self-signed P-256 certificate. The clients were OpenSSL and a small Go program, and we did not test any browsers. The descriptions of HTTP Basic login, session tickets and TLS client certificates come from the source code and not from tests. An nginx package from a Linux distribution can use a different OpenSSL version and different defaults.</p>
 
 <p class="toolbar">
   <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}">All real examples</a>
