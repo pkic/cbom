@@ -36,7 +36,7 @@
 #   tags         (optional) list of free-text tags
 
 meta:
-  updated: 2026-12-16
+  updated: 2026-12-30
 
 tools:
 
@@ -544,6 +544,64 @@ tools:
       examine are marked as incomplete in the CBOM's compositions.
     evidence: https://github.com/StanimirTenev/qrp-mcp/blob/main/docs/cbom.md
     checked: 2026-12-18
+
+  - id: qshift
+    name: qshift
+    maintainer: QShift Labs
+    url: https://github.com/qshiftlabs/qshift
+    licensing: open-source
+    license: Apache-2.0
+    functions: [generate]
+    methods: [source-code, configuration, keystore, container, network]
+    formats: [CycloneDX 1.6, CycloneDX 1.7]
+    status: active
+    summary: >-
+      A command-line scanner and GitHub Action that writes a CBOM of the cryptography in source code,
+      server configurations, dependency manifests, and certificate and key files, in saved container
+      images, and on live servers. The CBOM can state the subject and the lifecycle stage. The maintainer
+      describes the scanner as early development, and also offers a hosted service with a paid plan. This
+      entry covers the open-source scanner.
+    evidence: https://github.com/qshiftlabs/qshift#readme
+    checked: 2026-12-30
+
+  - id: qnsqy-cbom
+    name: qnsqy-cbom
+    maintainer: Quantum Sequrity
+    url: https://github.com/quantumsequrity/qnsqy-cbom
+    licensing: open-source
+    license: Apache-2.0
+    functions: [generate, validate, analyse, convert, consume]
+    methods: [source-code, binary, container, filesystem, configuration, keystore, network, runtime]
+    formats: [CycloneDX 1.6, CycloneDX 1.7, SPDX 2.3, SPDX 3.0.1]
+    status: active
+    summary: >-
+      An offline command-line program that writes a CBOM of files, archives, container and disk images, and
+      saved network scans and recordings. On Linux it can also list the cryptographic libraries that running
+      programs have loaded. It validates CBOMs against their schemas, compares a CBOM with a policy or with
+      another CBOM, and adds a CBOM to an SBOM.
+    evidence: https://github.com/quantumsequrity/qnsqy-cbom/blob/main/docs/FEATURES.md
+    checked: 2026-12-30
+
+  - id: qsi-audits
+    name: qsi-audits
+    maintainer: AlekseyKoks-in
+    url: https://github.com/AlekseyKoks-in/qsi-audits
+    licensing: open-source
+    license: MIT
+    functions: [publish]
+    methods: [source-code, configuration, keystore]
+    formats: [CycloneDX 1.7]
+    dataLicense: MIT
+    coverage: >-
+      public repositories, mostly cryptocurrency wallets, node software and cryptographic libraries, each at
+      a pinned commit
+    status: active
+    summary: >-
+      Publishes a signed CBOM with each audit report. The maintainer states that a component means that the
+      code names the algorithm, not that a running program uses it, and marks every CBOM as possibly
+      incomplete. The program that writes the CBOMs is not published.
+    evidence: https://github.com/AlekseyKoks-in/qsi-audits#the-cbom-files
+    checked: 2026-12-30
 
   # ------------------------------------------------------ commercial, freemium
   - id: aqtive-guard
