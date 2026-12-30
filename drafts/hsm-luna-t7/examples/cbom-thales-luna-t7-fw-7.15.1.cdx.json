@@ -105,7 +105,57 @@
           "type": "library",
           "bom-ref": "lib:luna-t7-firmware",
           "name": "Luna T7 firmware",
-          "version": "7.15.1"
+          "version": "7.15.1",
+          "properties": [
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "hsm"
+            },
+            {
+              "name": "pkic:profile:availableFromVersion",
+              "value": "7.15.1"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "fips-140-3"
+            },
+            {
+              "name": "pkic:profile:moduleValidationRef",
+              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "in-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "in-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
+              "value": "in-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "in-validated-mode"
+            }
+          ]
         },
         {
           "type": "service",
@@ -217,22 +267,6 @@
               "value": "service:sto-partition-keys"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "hsm"
-            },
-            {
-              "name": "pkic:profile:availableFromVersion",
-              "value": "7.15.1"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "fips-140-3"
-            },
-            {
-              "name": "pkic:profile:moduleValidationRef",
-              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "recertification"
             },
@@ -257,14 +291,6 @@
               "value": "in-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
               "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
               "value": "available"
             },
@@ -273,35 +299,11 @@
               "value": "in-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
               "value": "available"
             },
             {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
               "value": "in-validated-mode"
             },
             {
@@ -485,22 +487,6 @@
               "value": "service:sto-partition-keys"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "hsm"
-            },
-            {
-              "name": "pkic:profile:availableFromVersion",
-              "value": "7.15.1"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "fips-140-3"
-            },
-            {
-              "name": "pkic:profile:moduleValidationRef",
-              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "recertification"
             },
@@ -525,14 +511,6 @@
               "value": "in-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
               "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
               "value": "available"
             },
@@ -541,35 +519,11 @@
               "value": "in-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
               "value": "available"
             },
             {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
               "value": "in-validated-mode"
             },
             {
@@ -665,22 +619,6 @@
               "value": "The PED tunnel is established with KAS-ECC (table 13). Remote PED traffic is protected with KTS-RSA and KTS-HMAC; a locally connected PED (TPED) passes data in plaintext over the serial port (table 18). The SRV, from which the master key is derived together with an internal split, is held on the purple PED key (section 7.7.1, table 21). The curve and the RSA key size of the remote path are not restated."
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "hsm"
-            },
-            {
-              "name": "pkic:profile:availableFromVersion",
-              "value": "7.15.1"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "fips-140-3"
-            },
-            {
-              "name": "pkic:profile:moduleValidationRef",
-              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "recertification"
             },
@@ -695,38 +633,6 @@
             {
               "name": "pkic:profile:defaultState",
               "value": "disabled"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
-              "value": "in-validated-mode"
             },
             {
               "name": "pkic:profile:disclosure:enablementMethod",
@@ -821,22 +727,6 @@
               "value": "A firmware load test verifies an RSA 4096 signature with SHA2-384 before the new firmware is accepted (table 23). The bootloader checks its own integrity with a SHA-1 error detection code, and the firmware with a SHA2-256 known-answer test (table 22, section 5.1). Whether the verification key can itself be replaced is not stated."
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "hsm"
-            },
-            {
-              "name": "pkic:profile:availableFromVersion",
-              "value": "7.15.1"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "fips-140-3"
-            },
-            {
-              "name": "pkic:profile:moduleValidationRef",
-              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "recertification"
             },
@@ -851,38 +741,6 @@
             {
               "name": "pkic:profile:defaultState",
               "value": "disabled"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
-              "value": "in-validated-mode"
             },
             {
               "name": "pkic:profile:disclosure:enablementMethod",
@@ -973,22 +831,6 @@
               "value": "service:sto-partition-keys"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "hsm"
-            },
-            {
-              "name": "pkic:profile:availableFromVersion",
-              "value": "7.15.1"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "fips-140-3"
-            },
-            {
-              "name": "pkic:profile:moduleValidationRef",
-              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "recertification"
             },
@@ -1003,38 +845,6 @@
             {
               "name": "pkic:profile:defaultState",
               "value": "disabled"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
-              "value": "in-validated-mode"
             },
             {
               "name": "pkic:profile:disclosure:enablementMethod",
@@ -1128,22 +938,6 @@
               "value": "service:sto-partition-keys"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "hsm"
-            },
-            {
-              "name": "pkic:profile:availableFromVersion",
-              "value": "7.15.1"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "fips-140-3"
-            },
-            {
-              "name": "pkic:profile:moduleValidationRef",
-              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "recertification"
             },
@@ -1158,38 +952,6 @@
             {
               "name": "pkic:profile:defaultState",
               "value": "disabled"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
-              "value": "in-validated-mode"
             },
             {
               "name": "pkic:profile:disclosure:enablementMethod",
@@ -1267,22 +1029,6 @@
               "value": "proprietary"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "hsm"
-            },
-            {
-              "name": "pkic:profile:availableFromVersion",
-              "value": "7.15.1"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "fips-140-3"
-            },
-            {
-              "name": "pkic:profile:moduleValidationRef",
-              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "recertification"
             },
@@ -1307,14 +1053,6 @@
               "value": "in-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
               "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
               "value": "available"
             },
@@ -1323,35 +1061,11 @@
               "value": "in-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
               "value": "available"
             },
             {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
               "value": "in-validated-mode"
             },
             {
@@ -1414,22 +1128,6 @@
               "value": "proprietary"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "hsm"
-            },
-            {
-              "name": "pkic:profile:availableFromVersion",
-              "value": "7.15.1"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "fips-140-3"
-            },
-            {
-              "name": "pkic:profile:moduleValidationRef",
-              "value": "CMVP certificate #5450 (FIPS 140-3, overall level 3, validated 29 July 2026)"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "recertification"
             },
@@ -1454,14 +1152,6 @@
               "value": "in-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
               "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
               "value": "available"
             },
@@ -1470,35 +1160,11 @@
               "value": "in-validated-mode"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
               "value": "available"
             },
             {
               "name": "pkic:profile:capabilityByPurpose:non-repudiation:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:validatedModeAvailability",
-              "value": "in-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
               "value": "in-validated-mode"
             },
             {

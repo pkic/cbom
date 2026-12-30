@@ -19,6 +19,9 @@ import yaml
 KIT = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(KIT))
 M = os.path.join(ROOT, "docs", "methodology")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from state_once import state_once  # noqa: E402
+
 P = "pkic:profile:"
 WG = {"name": "PKI Consortium CBOM Profiles Working Group (worked example)", "url": "https://pkic.org"}
 PURPOSES = ["key-establishment", "encryption", "entity-authentication", "data-integrity", "key-derivation",
@@ -223,6 +226,14 @@ class Example:
                 "compositions": [{"kind": "components", "aggregate": aggregate, "targets": ["inventory:subject"]}],
                 "externalReferences": refs}
 
+    def provided(self, faces, listed):
+        """The interfaces that the library implements: those listed, and those whose implementingLibrary names it.
+        The link carries the fact, so the property is not written as well."""
+        purl, listed = (self.f.get("library") or {}).get("purl"), list(listed or [])
+        also = [k for k, v in faces.items() if purl and v.get("implementingLibrary") == purl and k not in listed]
+        return listed + also, {k: {a: x for a, x in v.items() if not (a == "implementingLibrary" and x == purl)}
+                               for k, v in faces.items()}
+
     def add(self, name, kind, doc):
         self.files[name] = (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         self.kinds[name] = kind
@@ -259,15 +270,16 @@ class Example:
                             sha=digest(self.files[sbom])))
         faces, serial = self.f["interfaces"], self.serial("product")
         deps = [{"ref": app, "dependsOn": [c["bom-ref"] for c in lib] + list(faces)}]
-        if lib and self.f["library"].get("provides"):
-            deps.append({"ref": lib[0]["bom-ref"], "provides": self.f["library"]["provides"]})
+        provides, faces = self.provided(faces, (self.f.get("library") or {}).get("provides"))
+        if lib and provides:
+            deps.append({"ref": lib[0]["bom-ref"], "provides": provides})
         deps += [{"ref": k, "dependsOn": v["uses"]} for k, v in faces.items() if v.get("uses")]
         for r in self.f.get("references") or []:
             refs.append(ref(r["type"], r["url"], r["context"], r["comment"], r.get("accessProtocol", "web-page")))
-        self.add(self.product_file, "product", self.document(
+        self.add(self.product_file, "product", state_once(self.document(
             serial, p["comment"], self.stamp, "build",
             self.subject([("subjectType", "product")] + list((p.get("subject") or {}).items())),
-            lib + [interface(k, v, serial, defaults=self.f.get("interface-defaults")) for k, v in faces.items()], deps, refs))
+            lib + [interface(k, v, serial, defaults=self.f.get("interface-defaults")) for k, v in faces.items()], deps, refs)))
 
     # --------------------------------------------------------- the deployments ---
     def deployments(self):
@@ -299,7 +311,8 @@ class Example:
         observed = stage == "observed"
         proof = [ref("evidence", url, "observation-evidence", s["source-comment"], sha=sha)] if observed else []
         lib = [] if observed else self.library()
-        comps = lib + [interface(k, v, product, proof) for k, v in s["interfaces"].items()]
+        provides, faces = self.provided(s["interfaces"], s.get("provides")) if lib else ([], s["interfaces"])
+        comps = lib + [interface(k, v, product, proof) for k, v in faces.items()]
         subject = {"type": "application", "bom-ref": "deployment:" + d["id"], "name": d["name"],
                    "description": d["description"],
                    "properties": props([("subjectType", "deployment"), ("coverage", "partial" if observed else "all")]
@@ -307,8 +320,8 @@ class Example:
                    "identifiers": ident(d["tag"], {"name": "tag-uri", "description": "A tag URI (RFC 4151)."}),
                    "parties": [self.party()]}
         deps = [{"ref": subject["bom-ref"], "dependsOn": [c["bom-ref"] for c in comps]}]
-        if lib and s.get("provides"):
-            deps.append({"ref": lib[0]["bom-ref"], "provides": s["provides"]})
+        if provides:
+            deps.append({"ref": lib[0]["bom-ref"], "provides": provides})
         refs = [self.cite(self.product_file,
                           s.get("product-comment", "The product record of the release this server runs."))]
         if observed and stem + "configured.cdx.json" in self.files:
@@ -316,9 +329,9 @@ class Example:
                                   s.get("configured-comment", "The configured record of the same configuration.")))
         if not observed:
             refs.append(ref("configuration", url, "configuration-source", s["source-comment"], sha=sha))
-        self.add(stem + stage + ".cdx.json", stage, self.document(
+        self.add(stem + stage + ".cdx.json", stage, state_once(self.document(
             self.serial("%s-%s" % (name, stage)), s["comment"], s["when"], "discovery" if observed else "operations",
-            subject, comps, deps, refs, "incomplete" if observed else "complete"))
+            subject, comps, deps, refs, "incomplete" if observed else "complete")))
 
     def build(self):
         self.product()

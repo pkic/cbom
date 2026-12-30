@@ -19,10 +19,12 @@ boundary and belong in their own records, which would cite this one.
 
 Usage: python3 drafts/hsm-luna-t7/build.py
 """
-import json, os
+import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EX = os.path.join(HERE, "examples")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools"))
+from state_once import state_once  # noqa: E402
 PURPOSES = ["key-establishment", "encryption", "entity-authentication", "data-integrity",
             "non-repudiation", "key-protection", "key-derivation"]
 CERT = "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5450"
@@ -271,5 +273,5 @@ record = {
 os.makedirs(EX, exist_ok=True)
 out = os.path.join(EX, "cbom-thales-luna-t7-fw-7.15.1.cdx.json")
 with open(out, "w") as f:
-    json.dump(record, f, indent=2); f.write("\n")
+    json.dump(state_once(record), f, indent=2); f.write("\n")
 print("wrote examples/" + os.path.basename(out))

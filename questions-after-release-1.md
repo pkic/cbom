@@ -653,3 +653,25 @@ Still to decide:
   both executables are in use;
 - whether build provenance and test reports, which 12.4 names for future assurance profiles, are cited from the
   same record.
+
+**R2-59 — A purpose that does not arise at an interface.**
+From: the review of the example CBOMs, 30 December 2026. Settled: rule G1 asks for a status for all seven purposes on
+every interface, so that a supplier cannot leave a subject out (Publication 2, 6.6). In a policy result,
+`not-applicable` means that no algorithm is applied for that purpose at that interface (Publication 2, 10.4). Left:
+the CBOM itself has no value for this. The examples therefore write `not-planned`, blocked by `product`, both for a
+purpose that the supplier has decided not to migrate and for a purpose that does not arise. For example, the
+interface that stores nginx's server key states that key establishment is not planned. A buyer reads this as a
+refusal. Across the conforming example records, 260 entries have this value.
+Proposed. Add `not-applicable` to the vocabulary of `capabilityStatus`. It needs no `blockedBy`. Every purpose still has
+an entry, so an omission stays visible. An interface that could protect its traffic and does not, such as plain
+HTTP, keeps `not-planned`, because there the supplier has made a choice. The alternative is to let an interface leave
+out a purpose that does not arise. That gives a smaller file, but a reader can no longer tell an answer from an
+omission. Decide this together with R2-56, which raises the same point for the readiness-gap policy. Not yet applied.
+
+**R2-60 — Implementation facts of a product that is its own implementation.**
+From: the same review. Settled: a fact about the implementation is stated once, on the library that provides the
+interface, and the interface inherits it (decision 0022, K9). Left: where the product implements the cryptography
+itself, as OpenSSH does, the provider is the subject of the record and not a library component. The validator
+inherits from components only, so the record repeats the facts on every interface.
+Proposed. Let an interface inherit the same facts from the subject when the subject provides it. The producer then
+does not have to list the product as a library of itself. Not yet applied.
