@@ -37,6 +37,10 @@ PURPOSES = ["key-establishment", "encryption", "entity-authentication", "data-in
 # Stories, in the order the gallery shows them. The first pattern that matches a file decides its
 # story. 'domain' feeds the gallery's filter.
 STORIES = [
+    ("openssh-lab", "OpenSSH: the client decides", "Generic",
+     "OpenSSH 10.7p1, built and measured in four configurations. The order of the server's list has no effect, and a "
+     "server that keeps only its old host keys still signs classically.",
+     [r"openssh-10\.7", r"openssh-lab"]),
     ("openssh", "OpenSSH: post-quantum key exchange shipped, deployed, then drifted", "Generic",
      "The OpenSSH 10.0p2 product record shows hybrid ML-KEM key exchange on by default and signatures "
      "still classical. An operator then configures a bastion to allow only post-quantum key exchange, and "

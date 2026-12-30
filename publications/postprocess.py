@@ -17,26 +17,32 @@ Usage: python3 publications/postprocess.py FILE.docx [--date YYYY-MM-DDTHH:MM:SS
 import re, sys, zipfile, shutil, tempfile
 
 TEXT_WIDTH = 9360  # twentieths of a point: page width less both margins
+LANDSCAPE_WIDTH = 12960
+MARK = r"<w:p><w:r><w:t>@@%s@@</w:t></w:r></w:p>"
 
-def fix_tables(x):
+def fix_tables(x, width=TEXT_WIDTH):
     def one(m):
         t = m.group(0)
         grid = [float(v) for v in re.findall(r'<w:gridCol w:w="([\d.]+)"', t)]
         if not grid:
             ncols = len(re.findall(r"<w:tc>", re.search(r"<w:tr[ >].*?</w:tr>", t, re.S).group(0)))
             grid = [1.0] * ncols
-        dxa = [round(TEXT_WIDTH * g / sum(grid)) for g in grid]
+        dxa = [round(width * g / sum(grid)) for g in grid]
         t = re.sub(r"<w:tblPr>.*?</w:tblPr>",
                    '<w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/>'
                    '<w:tblLayout w:type="fixed"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" '
                    'w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr>', t, count=1, flags=re.S)
         t = re.sub(r"<w:tblGrid>.*?</w:tblGrid>",
                    "<w:tblGrid>" + "".join(f'<w:gridCol w:w="{d}"/>' for d in dxa) + "</w:tblGrid>", t, count=1, flags=re.S)
+        # The long rows of a landscape table stay on one page
+        keep = "<w:trPr><w:cantSplit/></w:trPr>" if width == LANDSCAPE_WIDTH else ""
         rows = re.findall(r"<w:tr[ >].*?</w:tr>", t, re.S)
         for ri, row in enumerate(rows):
             # pandoc 3 marks a header row with tblHeader, older versions with cnfStyle
             header = ri == 0 and ("cnfStyle" in row or "tblHeader" in row)
             new = re.sub(r"<w:trPr>.*?</w:trPr>", "<w:trPr><w:tblHeader/></w:trPr>" if header else "", row, flags=re.S)
+            if keep and not header:
+                new = re.sub(r"^<w:tr[^>]*>", lambda m: m.group(0) + keep, new)
             ci = iter(range(10**6))
             def cell(cm):
                 i = next(ci)
@@ -48,6 +54,19 @@ def fix_tables(x):
             t = t.replace(row, new, 1)
         return t
     return re.sub(r"<w:tbl>.*?</w:tbl>", one, x, flags=re.S)
+
+def fix_sections(x):
+    """Turn the pages between the marks of links.lua to landscape, with tables as wide as the page allows."""
+    page = re.search(r"<w:sectPr>.*?</w:sectPr>(?=\s*</w:body>)", x, re.S).group(0)
+    w, h = re.search(r'<w:pgSz w:w="(\d+)" w:h="(\d+)" ?/>', page).groups()
+    wide = re.sub(r"<w:pgSz [^>]*>", f'<w:pgSz w:w="{h}" w:h="{w}" w:orient="landscape" />', page)
+    end = lambda section: f"<w:p><w:pPr>{section}</w:pPr></w:p>"
+    parts = re.split(MARK % "landscape", x)
+    out = fix_tables(parts[0])
+    for part in parts[1:]:
+        inside, after = re.split(MARK % "portrait", part)
+        out += end(page) + fix_tables(inside, LANDSCAPE_WIDTH) + end(wide) + fix_tables(after)
+    return out
 
 def fix_code(x):
     # Code blocks: pandoc's SourceCode paragraph becomes the Code style,
@@ -70,7 +89,7 @@ path = sys.argv[1]
 date = sys.argv[sys.argv.index("--date") + 1] if "--date" in sys.argv else None
 z = zipfile.ZipFile(path)
 x = z.read("word/document.xml").decode("utf8")
-x = fix_paragraphs(fix_code(fix_tables(x)))
+x = fix_paragraphs(fix_code(fix_sections(x)))
 tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".docx").name
 with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
     for item in z.infolist():

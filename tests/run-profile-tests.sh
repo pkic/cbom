@@ -1055,6 +1055,13 @@ else
   bad "a result names the policy version, the date, and every CBOM by digest" "missing fields"
 fi
 
+OUT="$("$PY" "$ROOT/tests/check-policy-names.py" 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ]; then
+  ok "an algorithm name that the classification set does not know is listed, and never counts as a missed target"
+else
+  bad "an algorithm name that the classification set does not know is listed, and never counts as a missed target" "$(printf '%s\n' "$OUT" | grep FAIL)"
+fi
+
 # ------------------------------------------------------- demonstration page ---
 # The site's interactive page is a second implementation of the evaluation
 # semantics, and it told readers its results matched the reference tool's while

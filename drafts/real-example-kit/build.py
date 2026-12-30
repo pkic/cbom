@@ -116,9 +116,11 @@ def fill(value, names):
                 v = v[int(step)] if isinstance(v, list) else v[step]
             except (KeyError, IndexError, ValueError, TypeError):
                 raise Problem("${%s}: '%s' is not there" % (m[1], step))
+        if flt.startswith("each "):
+            return unique(r[flt[5:].strip()] for r in v if flt[5:].strip() in r)
         if flt:
             if flt not in FILTERS:
-                raise Problem("${%s}: unknown filter. Known filters: %s" % (m[1], ", ".join(FILTERS)))
+                raise Problem("${%s}: unknown filter. Known filters: each <field>, %s" % (m[1], ", ".join(FILTERS)))
             v = FILTERS[flt](v)
         return v
     whole = re.fullmatch(r"\$\{([^}]+)\}", value)

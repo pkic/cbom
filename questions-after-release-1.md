@@ -491,6 +491,22 @@ key shares of the first ClientHello in their order, and any HelloRetryRequest. L
 states that an endpoint asks for a retry to reach its preferred group.
 Test the attribute on the three nginx configurations of issue #190 before it enters a
 publication. Do not add the same for signatures or ciphers until an example needs it.
+Tested on paper, 28 December 2026, on seven lab configurations. The definition gives one clear answer for each:
+
+| Server | `keyExchangePreferred` |
+|---|---|
+| nginx `default` | `X25519MLKEM768` |
+| nginx `hybrid-not-preferred` | `x25519` |
+| nginx `hybrid-off` | `x25519` and `secp256r1`, which the configuration puts on the same level |
+| OpenSSH 10.7p1, all four configurations | `peer-decides` |
+
+The OpenSSH example (#218) measures the last value. Two of its servers permit the hybrid method and X25519, and list
+them in opposite orders. The OpenSSH 10.7 client negotiated the hybrid method with both. When it listed X25519 first,
+it negotiated X25519 with both.
+The class `permitted-not-preferred` must not be given to an interface that states `peer-decides`. Its operator can
+permit or refuse a method, but cannot prefer one.
+SSH applies the same rule to signatures and ciphers. Left open: whether `peer-decides` is stated once for the
+interface, or for each of the three.
 
 **R2-49 — Resolved profiles for tools, and a closed top level in the rules-file schema.**
 From: an external suggestion on a formal schema and "compiled" output for the rules files, 20 December 2026.
@@ -589,6 +605,8 @@ class, and `not-applicable` means that no algorithm is applied for that purpose 
 Proposed. Report `not-applicable` for key establishment and entity authentication on a storage interface. Add
 SCRAM-SHA-256 to the classification set as not quantum-vulnerable, and decide whether a symmetric method meets the
 target or needs a class of its own. Correct the published result in the same change.
+From policy version 0.8 on, the second result is `unknown` and names SCRAM-SHA-256 (R2-59). It no longer misleads, but
+the question of how to classify a symmetric method stays open.
 
 **R2-57 — Whether a CBOM states how strong each finding is.**
 From: discussion #134, 13 to 24 December 2026. Settled: a CBOM should record the tool, its version, its inputs and
@@ -610,18 +628,24 @@ state that an application performs an operation, and that a field for the analys
 (CycloneDX/specification discussion 1312). Use the CycloneDX field wherever one exists. For the rest, an
 annotation on the occurrence is possible, but its text is free, so the profile would also have to fix how the
 values are written.
-The discussion went further on 27 and 28 December 2026. The proposal takes in three points:
+The discussion went further on 27 and 28 December 2026. The proposal takes in five points:
 1. The three dimensions apply to every finding, not only to findings from a dependency. Defaults that a tool
    filled in were also found in programs' own code.
 2. The resolution is stated on the occurrence, not on the algorithm entry. In one CBOM, a single ML-KEM-768 entry
    has 195 occurrences. In 80 of them the name is a literal or a constant. In 22 it is the fallback of an
    environment variable, and in 11 of those 22 the program ran ML-KEM-1024.
 3. The runtime observation belongs with the method of each source of facts (R2-46). A tool that only reads code
-   states `not-assessed` once for that source. A finding carries its own value only where it differs. This point
-   was proposed by one contributor in answer to a question from the other. The lifecycle stage cannot replace it,
-   because it says when the document was made and not what was looked at.
-Still to decide: whether the kind is also stated on the occurrence, and at which level a profile asks for each
-dimension. One suggestion is to require them for dependency findings first and to recommend them elsewhere.
+   states `not-assessed` once for that source. A finding carries its own value only where it differs. The lifecycle
+   stage cannot replace it, because it says when the document was made and not what was looked at.
+4. The kind is stated on the occurrence too. When the code of the example above is scanned together with its key and
+   certificate files, the ML-KEM-768 entry has 197 occurrences: the 195 calls, one public key file and one
+   certificate. One kind for the whole entry would be wrong for some of them.
+5. A fifth kind, `material`, says that a key or a certificate is present. A `reference` is only a name in a text.
+   Neither shows that anything ran. Where the key or the certificate has an entry of its own, the occurrence is
+   recorded there, and that entry is linked to the algorithm. The file is then not counted a second time among the
+   occurrences of the algorithm.
+Still to decide: whether `material` is the right word, and at which level a profile asks for each dimension. One
+suggestion is to require them for dependency findings first and to recommend them elsewhere.
 Decide this together with R2-46.
 
 **R2-58 — Whether a product record can cite the CBOM of a library that is linked into it.**
@@ -654,7 +678,29 @@ Still to decide:
 - whether build provenance and test reports, which 12.4 names for future assurance profiles, are cited from the
   same record.
 
-**R2-59 — A purpose that does not arise at an interface.**
+**R2-59 — Algorithm names that the classification set does not know.**
+From: the OpenSSH 10.7p1 lab example, 28 December 2026. Settled: a policy takes its algorithm facts from a shared
+classification set (Publication 2, position 44), and a name that does not bind its parameter gets no strength
+(R2-32). Left: what a policy says about a name that is not in the set. The readiness-gap and edge-posture methods
+counted it as a name that misses the target, and did not say so. All four OpenSSH servers of the example were
+therefore reported as `capable-not-enabled`, although three of them had negotiated the ML-KEM hybrid. The set
+had no SSH names.
+Proposed, and applied in classification set 0.5, readiness-gap 0.8 and edge-posture 0.7.
+1. A finding lists the names that the set does not know, in `unclassified`.
+2. The method places the finding for each way in which the unknown names could be classified. If the class is always the
+   same, it is reported. If not, the class is `unknown` (`limit-unknown` in edge posture), and `possibleClasses` lists
+   the alternatives. This is the rule of R2-32 for names without a strength.
+3. The set gains the SSH names that OpenSSH 10.7 lists for key exchange, signatures and ciphers. Methods that use SHA-1
+   are left out.
+The published results for the example organisation do not change, apart from the policy versions and digests.
+Still to decide:
+- whether `sntrup761x25519-sha512`, the hybrid that older OpenSSH versions use, meets a post-quantum target. It is not
+  quantum-vulnerable, but it is not a NIST standard. The set gives it a family of its own, so each policy can decide;
+- what class an interface gets when its configuration permits both the target and a classical value and nothing was
+  observed. The method reports `capable-not-enabled` today, which says that the deployment does not permit the
+  target. This is wrong for the login with user keys in the OpenSSH example. Decide it together with case 1 of R2-48.
+
+**R2-60 — A purpose that does not arise at an interface.**
 From: the review of the example CBOMs, 30 December 2026. Settled: rule G1 asks for a status for all seven purposes on
 every interface, so that a supplier cannot leave a subject out (Publication 2, 6.6). In a policy result,
 `not-applicable` means that no algorithm is applied for that purpose at that interface (Publication 2, 10.4). Left:
@@ -668,7 +714,7 @@ HTTP, keeps `not-planned`, because there the supplier has made a choice. The alt
 out a purpose that does not arise. That gives a smaller file, but a reader can no longer tell an answer from an
 omission. Decide this together with R2-56, which raises the same point for the readiness-gap policy. Not yet applied.
 
-**R2-60 — Implementation facts of a product that is its own implementation.**
+**R2-61 — Implementation facts of a product that is its own implementation.**
 From: the same review. Settled: a fact about the implementation is stated once, on the library that provides the
 interface, and the interface inherits it (decision 0022, K9). Left: where the product implements the cryptography
 itself, as OpenSSH does, the provider is the subject of the record and not a library component. The validator

@@ -2,7 +2,7 @@
   "policyFormat": "pkic.cbom.policy",
   "policyFormatVersion": "0.2",
   "policyId": "pkic.example.policy.edge-posture",
-  "version": "0.6",
+  "version": "0.7",
   "title": "Post-quantum posture of a connection, from both of its ends",
   "status": "illustrative",
   "interpretation": "interpretive",
@@ -21,11 +21,11 @@
   },
   "classificationSource": {
     "setId": "pkic.example.classification.algorithms",
-    "version": "0.4",
+    "version": "0.5",
     "file": "pkic-example-algorithms.classification.json",
     "digest": {
       "alg": "SHA-256",
-      "value": "95d615fe778ec58610d48e8ba126b5880de362274b209b15d910b7e09cf4c2be"
+      "value": "af010117a4413699b7f30174b641c639589a91bc2fcffa2a35eebe9abf4447f0"
     }
   },
   "purposes": {
@@ -56,13 +56,19 @@
     "neither-end-permits": "Neither end permits a value that meets the target. Both ends have to change.",
     "fallback-or-intermediary": "Both ends permit a target value, and a session was seen to negotiate one that does not meet it. The limit is a fallback path or something between the two ends.",
     "no-common-target": "Both ends permit a target value, but not the same one, and no observation shows what they negotiate.",
-    "limit-unknown": "At least one end has no configured record, or states its permitted values as decided elsewhere, so the limit cannot be placed.",
+    "limit-unknown": "At least one end has no configured record, or states its permitted values as decided elsewhere, or the classification set does not know an algorithm name that decides the class, so the limit cannot be placed.",
     "not-applicable": "No algorithm is applied for this purpose on the connection.",
     "unprotected": "An end applies no cryptography at all on this connection.",
     "peer-not-supplied": "An interface names a far end in a document that was not supplied to the evaluation.",
     "peer-not-found": "An interface names a far end that is not an interface in the document it points into."
   },
   "changelog": [
+    {
+      "version": "0.7",
+      "date": "2026-12-28",
+      "kind": "editorial",
+      "summary": "Uses classification set 0.5, which adds the names that SSH uses (R2-59). An algorithm name that the set does not know no longer counts as one that misses the target. The finding lists such names, and its class is limit-unknown where they decide the class. The results of the published examples are the same apart from the policy version and digest."
+    },
     {
       "version": "0.6",
       "date": "2026-12-19",

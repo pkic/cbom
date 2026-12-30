@@ -1,7 +1,7 @@
 CBOM Profiles — Publication 2: Profiles and conformance
 =======================================================
 
-Working Draft 0.1 · Nov 15, 2026 · \@Mike
+Working Draft 0.1 · Dec 28, 2026 · \@Mike
 
 Status of the draft
 -------------------
@@ -703,7 +703,7 @@ A result is the written record of a judgement. It records the following:
 
 5.  what the result does not assert: that the disclosed values are true, anything about what the CBOMs do not disclose, that the policy is correct, or anything about the period after the evaluation date.
 
-References point from the later artefact to the earlier one. A CBOM exists before anyone evaluates it, so a result refers to the CBOM by digest, and a CBOM never refers to a result. All the example results are evaluated on a fixed reference date, 25 October 2026, and the test suite runs them again to check that they reproduce exactly. If an evaluator used today's date instead, it would give a different answer on different days. The reference date falls just before the final version of NIST IR 8547 was published, but the algorithm-transition policy applies the final schedule. The algorithm-transition results apply version 0.4 of that policy, and the readiness-gap and edge-posture results apply version 0.3 of their policies.
+References point from the later artefact to the earlier one. A CBOM exists before anyone evaluates it, so a result refers to the CBOM by digest, and a CBOM never refers to a result. All the example results are evaluated on a fixed reference date, 25 October 2026, and the test suite runs them again to check that they reproduce exactly. If an evaluator used today's date instead, it would give a different answer on different days. The reference date falls just before the final version of NIST IR 8547 was published, but the algorithm-transition policy applies the final schedule. The algorithm-transition and readiness-gap results apply version 0.8 of their policies, and the edge-posture result applies version 0.7.
 
 ### 10.3 Algorithm transition and the final NIST IR 8547
 
@@ -736,9 +736,11 @@ The readiness-gap method matches a product record, a configured record and an ob
 | `unprotected`            | The interface applies no cryptography at the latest lifecycle stage supplied.                                                | the operator                                                        |
 | `not-deployed`           | The product has the interface, but the deployment does not use it.                                                           | nobody, for this deployment                                         |
 | `not-applicable`         | No algorithm performs this function at this interface.                                                                       | nobody                                                              |
-| `unknown`                | A lifecycle stage that is needed to decide the class is missing, or the record for that stage declares the value as unknown. | the party that can supply the missing record                        |
+| `unknown`                | A lifecycle stage that is needed to decide the class is missing, or the record for that stage declares the value as unknown, or the classification set does not know an algorithm name that decides the class. | the party that can supply the missing record, or the maintainer of the classification set |
 
 For example, in the illustrative Keycloak deployment, key establishment at the ingress is `enabled-not-negotiated`, because the ingress permits X25519MLKEM768 but 29% of sessions still negotiated X25519 alone. The plaintext hop to Keycloak and the management port are `unprotected`, so the operator must act. Token signing is `not-capable`, because ML-DSA signing is committed upstream but, as the example record states, is blocked by the JOSE standard. That standard has since been published as RFC 9964, so a new product record would state a different blocker. Keycloak's outbound TLS, to the database, the directory and the cache, is `not-capable`, because post-quantum key exchange is planned but is blocked by the Java runtime. Keycloak's own HTTPS listener is `not-deployed`, because TLS terminates at the ingress.
+
+An algorithm name that the classification set does not know is not evidence that the target is missed. Protocols use different names for the same algorithm: `mlkem768x25519-sha256` in SSH is the same kind of hybrid as X25519MLKEM768 in TLS. A finding lists the names that the set does not know. If the class depends on them, the class is `unknown`, and the finding states which classes are possible.
 
 The class `enabled-not-negotiated` does not say which party is the limit. An endpoint can permit the target and still choose a classical value itself, even when the other endpoint offers both. Its operator can then change the preference. To find the cause, compare what the other endpoint offered, in TLS 1.3 including its key shares, with what was negotiated. A client can list both groups and send a key share only for the classical one, and a server that prefers the post-quantum group may then still accept the classical one.
 

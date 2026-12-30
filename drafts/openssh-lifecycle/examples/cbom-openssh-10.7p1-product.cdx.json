@@ -1,0 +1,1039 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. OpenSSH 10.7p1, server only, built with OpenSSL 3.5.9. Real values from the public source at tag V_10_7_P1, partly confirmed on a lab server. Not reviewed by the OpenSSH developers. Post-quantum hybrid methods come first in the default lists for key exchange and for signatures.",
+  "serialNumber": "urn:uuid:82c06b66-daea-5d89-9b2c-5635b60cd98f",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-28T17:30:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "app:openssh",
+        "name": "OpenSSH (portable)",
+        "version": "10.7p1",
+        "licenses": [
+          {
+            "license": {
+              "id": "BSD-2-Clause"
+            }
+          }
+        ],
+        "description": "The OpenSSH server, sshd, built from the portable source release with OpenSSL 3.5.9. The build has no PAM, Kerberos or GSSAPI support. The client programs are not described. Described by the working group from the public source, not by the OpenSSH developers.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "product"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all-external"
+          },
+          {
+            "name": "pkic:profile:productCertificationScheme",
+            "value": "none"
+          },
+          {
+            "name": "pkic:profile:absent:management-interface",
+            "value": "configured-out-of-band"
+          },
+          {
+            "name": "pkic:profile:absent:vulnerability-statements",
+            "value": "not-published"
+          },
+          {
+            "name": "pkic:profile:absent:support-lifecycle",
+            "value": "not-published"
+          },
+          {
+            "name": "pkic:profile:absent:roadmap",
+            "value": "not-published"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          },
+          {
+            "bom-ref": "party:supplier",
+            "roles": [
+              {
+                "role": "supplier"
+              }
+            ],
+            "organization": {
+              "name": "OpenSSH project",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://www.openssh.com"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-ssh",
+          "name": "SSH transport layer (sshd, port 22), with the authentication of the server",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "SSH"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:ssh-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:sshd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "mlkem768x25519-sha256"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "sntrup761x25519-sha512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "sntrup761x25519-sha512@openssh.com"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ecdh-sha2-nistp384"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ecdh-sha2-nistp521"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "curve25519-sha256"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "curve25519-sha256@libssh.org"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ecdh-sha2-nistp256"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "mlkem768nistp256-sha256"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "diffie-hellman-group14-sha256"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "diffie-hellman-group16-sha512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "diffie-hellman-group18-sha512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "diffie-hellman-group-exchange-sha256"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "diffie-hellman-group14-sha1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "diffie-hellman-group-exchange-sha1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "diffie-hellman-group1-sha1"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ssh-mldsa44-ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ssh-mldsa87-p384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa-sha2-nistp384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa-sha2-nistp521"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ssh-ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa-sha2-nistp256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "sk-ecdsa-sha2-nistp384@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "webauthn-sk-ecdsa-sha2-nistp384@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "sk-ssh-ed25519@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "sk-ecdsa-sha2-nistp256@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "webauthn-sk-ecdsa-sha2-nistp256@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa-sha2-512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa-sha2-256"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "KexAlgorithms, Ciphers, MACs and HostKeyAlgorithms in sshd_config, and the host key files that exist."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The client decides. For each kind of algorithm, SSH uses the first entry of the client's list that the server also has (RFC 4253, 7.1). The order in sshd_config has no effect."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "A server can only permit or refuse a method. To refuse classical key exchange, remove the classical methods from KexAlgorithms. A client without a hybrid method then cannot connect."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The server signs with ML-DSA only if it has an ML-DSA host key. 'ssh-keygen -A' makes the types that are missing, ssh-mldsa44-ed25519 and ssh-mldsa87-p384 included. A server that keeps only its older host keys stays classical."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The client of this release tries first the host key types that it already knows for a server. A user who trusts the Ed25519 key of a server therefore verifies that key, also when the server has an ML-DSA key."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Finite-field Diffie-Hellman is not in the default list of the server. The list of supported methods includes it because an operator can add it."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The implementations of ML-KEM and ML-DSA (libcrux), sntrup761, X25519 and Ed25519 are part of the OpenSSH source. OpenSSL supplies AES, ChaCha20, SHA-2, RSA and the NIST curves."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-hostkeys"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://man.openbsd.org/sshd_config",
+              "comment": "HostKey, HostKeyAlgorithms, KexAlgorithms, Ciphers and MACs.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-userkey",
+          "name": "Public key login of users",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "SSH user authentication (RFC 4252)"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:ssh-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:sshd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ssh-mldsa44-ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ssh-mldsa87-p384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa-sha2-nistp384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa-sha2-nistp521"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ssh-ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa-sha2-nistp256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "sk-ecdsa-sha2-nistp384@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "webauthn-sk-ecdsa-sha2-nistp384@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "sk-ssh-ed25519@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "sk-ecdsa-sha2-nistp256@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "webauthn-sk-ecdsa-sha2-nistp256@openssh.com"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa-sha2-512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa-sha2-256"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The type of the user's key, PubkeyAcceptedAlgorithms, and the files named by AuthorizedKeysFile and TrustedUserCAKeys."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Carried over svc-ssh, which encrypts it."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ssh-keygen without -t makes an ECDSA P-384 key in this release. A user has to ask for a post-quantum key with -t mldsa44-ed25519 or -t mldsa87-p384."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://man.openbsd.org/ssh-keygen",
+              "comment": "How a user makes a key, and the key types.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-password",
+          "name": "Password login of users",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "SSH user authentication (RFC 4252)"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:ssh-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:sshd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "2.0"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "password, crypt() of the C library"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The format of the password entry in the system's user database."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The client sends the password itself. svc-ssh protects it on the network."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "PasswordAuthentication is on by default."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://man.openbsd.org/sshd_config",
+              "comment": "PasswordAuthentication and PermitRootLogin.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-hostkeys",
+          "name": "Host private keys (/etc/ssh/ssh_host_*_key)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/openssh/openssh-portable@V_10_7_P1"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "Not applicable: 'ssh-keygen -A' writes host keys without a passphrase, because sshd starts without a user."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "sshd refuses a host key file that other users can read."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "With HostKeyAgent, an ssh-agent holds the keys instead of these files."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "product-managed"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:openssh",
+      "dependsOn": [
+        "lib:openssl",
+        "svc-ssh",
+        "svc-userkey",
+        "svc-password",
+        "sto-hostkeys"
+      ]
+    },
+    {
+      "ref": "svc-ssh",
+      "dependsOn": [
+        "sto-hostkeys"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "complete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:a8d4af5d-07b5-5166-a83a-4203dd5b7afd/1",
+      "comment": "Companion SBOM: examples/openssh-10.7p1-sbom.cdx.json.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "sbom"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "16d6ae77c35e1a3fa99baa55db80b5c496e7a4444b60260f39366c1a2d0231f6"
+        }
+      ]
+    },
+    {
+      "type": "advisories",
+      "url": "https://www.openssh.com/security.html",
+      "comment": "OpenSSH security advisories.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "advisories"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    },
+    {
+      "type": "security-contact",
+      "url": "https://www.openssh.com/report.html",
+      "comment": "How to report a security problem to the OpenSSH developers.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "security-contact"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    }
+  ]
+}

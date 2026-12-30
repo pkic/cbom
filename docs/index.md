@@ -84,7 +84,7 @@ title: Overview
   </div>
   <div class="card-grid">
     <a class="feature-card" href="{{ '/assets/publications/CBOM-Profiles-Application-domain-Operational-technology.docx' | relative_url }}" download>
-      <span class="card-kicker">Working Draft 0.2</span>
+      <span class="card-kicker">Working Draft 0.3</span>
       <h3>Operational technology</h3>
       <p>What is specific to industrial control and substation automation: system records,
          certification impact, firmware and long equipment lifetimes, and the OT protocols
@@ -251,7 +251,7 @@ title: Overview
       <span class="card-cta">Browse the register &#8594;</span>
     </a>
     <a class="feature-card" href="{{ '/methodology/regulation.html' | relative_url }}">
-      <span class="card-kicker">12 instruments</span>
+      <span class="card-kicker">14 instruments</span>
       <h3>Regulation</h3>
       <p>For each regulation and policy, whether a CBOM that conforms to a profile gives a
          reader the facts needed to show the instrument is met, clause by clause, with the gaps.</p>
