@@ -637,7 +637,7 @@ F1.push({min:1.5,render:()=>`${head('standards','Standards and who is asking','F
    <tr><td><b>SPDX 3.x</b></td><td>Cryptographic object model</td><td><span class="chip c-mute">In development</span></td></tr>
    <tr><td><b>2026 SBOM minimum elements</b><br><span class="note">CISA, NSA, FBI and 15+ international agencies</span></td><td>Baseline for any BOM: author signature, generation context, tool, version, unknown versus withheld</td><td><span class="chip c-pass">Published 29 Jul 2026</span></td></tr>
    <tr><td><b>CBOM profiles methodology</b><br><span class="note">PKI Consortium working group</span></td><td>How to state which facts a CBOM must carry for a purpose, in CycloneDX or SPDX</td><td><span class="chip c-mute">Draft</span></td></tr>
-   <tr><td><b>PQC Maturity Model, level 4</b><br><span class="note">PKI Consortium</span></td><td>Requires CBOM support from products. Does not define the content</td><td><span class="chip c-pass">v1.0.1</span></td></tr>
+   <tr><td><b>PQC Maturity Model, level 4</b><br><span class="note">PKI Consortium</span></td><td>Requires a CBOM and lists what an assessor checks in it, but not as rules that a tool can run</td><td><span class="chip c-pass">v1.1.0</span></td></tr>
   </tbody></table></div>
   <h3 style="margin-top:6px">Buyers asking now</h3>
   ${dash(['<b>Germany:</b> joint BMDS, BMI and BSI guidance (published 12 Oct 2026) says CBOMs can be written into contracts.','<b>United States:</b> EO 14412 calls for CBOMs. CISA guidance is expected around March 2027.','<b>India:</b> the task-force roadmap recommends CBOMs with products sold to government and critical infrastructure from 1 April 2027.'])}
@@ -689,7 +689,7 @@ F1.push({min:0,next:null,render:()=>`${head('doc','Cryptographic bills of materi
   <h3 style="margin-top:22px">Follow these practices</h3>
   ${dash(['Declare every interface, including management.','Record facts. Leave verdicts to versioned policy.','Join CBOMs to SBOMs, HBOMs and VEX. Do not merge them.','Mark values as withheld or unknown instead of leaving gaps.','State capability status and blocker, not dates.','Ask for CBOMs against a stated profile.'])}
   <div class="nextup"><button class="btn" data-goto="F2">Next module: F2 Why a buyer names a profile →</button></div>
-  <p class="src">Sources: CycloneDX 1.6 and 1.7 (ECMA-424) and CycloneDX 2.0 (2.0-dev, commit 76f185c); 2026 Minimum Elements for an SBOM (CISA et al., 29 Jul 2026); PKI Consortium CBOM Profiles methodology (draft) and PQC Maturity Model v1.0.1; BMDS/BMI/BSI guidance §4.6 (12 Oct 2026); EO 14412; India Quantum-Safe Ecosystem roadmap (May 2026).</p>`});
+  <p class="src">Sources: CycloneDX 1.6 and 1.7 (ECMA-424) and CycloneDX 2.0 (2.0-dev, commit 76f185c); 2026 Minimum Elements for an SBOM (CISA et al., 29 Jul 2026); PKI Consortium CBOM Profiles methodology (draft) and PQC Maturity Model v1.1.0; BMDS/BMI/BSI guidance §4.6 (12 Oct 2026); EO 14412; India Quantum-Safe Ecosystem roadmap (May 2026).</p>`});
 
 /* ---------- F2 screens ---------- */
 const F2=[];
@@ -2788,7 +2788,7 @@ C4.push({min:1.5,render:()=>`${head('standards','Depth, not maturity level','One
    <tr><td>tier</td><td>Position in a supply chain, and a pattern of profile ownership</td></tr>
    <tr><td>maturity level</td><td>A judgement derived from disclosed facts by external policy</td></tr>
   </tbody></table></div>
-  <div class="box"><h3>Where the two efforts meet</h3><p style="margin:0">Level 4 of the PQC Maturity Model requires CBOM support, and does not say what a CBOM must contain. A profile is that definition, written so that a document can be checked against it mechanically. The maturity model consumes the facts. The profile specifies them.</p></div>`});
+  <div class="box"><h3>Where the two efforts meet</h3><p style="margin:0">Level 4 of the PQC Maturity Model requires a CBOM and lists what an assessor should find in each entry. The assessor checks this by hand on a sample. A profile can state the same requirements as rules, so that a tool can check the whole CBOM.</p></div>`});
 
 C4.push({min:2,render:()=>`${head('grid','The family as it stands','Two depths of one decision, three branches, and a depth within one branch')}
   ${fig(C4_FIG_FAMILY,'<b>Figure 2.</b> The example family. Orientation is shown under each version.')}
