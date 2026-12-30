@@ -1,0 +1,311 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The same lab gateway with its test peers: x25519-ke1_mlkem768 for IKE and for ESP, and an ML-DSA-65 certificate. The key exchange of the IKE SA comes from a packet capture and was compared with the report of swanctl. The signature and the Child SA are encrypted on the network, so they come from swanctl and the log.",
+  "serialNumber": "urn:uuid:b7666a62-167f-5887-a336-5bee583ef2ed",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-30T10:32:10Z",
+    "lifecycles": [
+      {
+        "phase": "discovery"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "deployment:strongswan-lab",
+        "name": "strongSwan lab gateway of the working group",
+        "description": "strongSwan 6.2.0 with OpenSSL 3.5.9, built and run by the scripts in lab/. Configuration: x25519-ke1_mlkem768 for IKE and for ESP, and an ML-DSA-65 certificate. It holds no real data. One change to the source lets the user-space ESP run on a machine without IPv6 (lab/no-ipv6.patch).",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "deployment"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "partial"
+          },
+          {
+            "name": "pkic:profile:absent:management-interface",
+            "value": "not-reached"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": {
+                  "name": "tag-uri",
+                  "description": "A tag URI (RFC 4151)."
+                },
+                "value": "tag:pkic.org,2026:cbom-lab/strongswan"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "service",
+          "bom-ref": "peer-ike",
+          "name": "IKE with the other lab gateway",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "peer"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "IKEv2"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2"
+            },
+            {
+              "name": "pkic:profile:endpointRole:initiator",
+              "value": "endpoint:lab-gateway"
+            },
+            {
+              "name": "pkic:profile:endpointRole:responder",
+              "value": "endpoint:lab-gateway"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519+ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ML-DSA-65"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:generic/openssl@3.5.9"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1#peer-ike"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:observationMethod",
+              "value": "passive-sensor"
+            },
+            {
+              "name": "pkic:profile:observationMethod",
+              "value": "endpoint-query"
+            },
+            {
+              "name": "pkic:profile:observedAt",
+              "value": "2026-12-30T10:32:10Z"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Every session was with a test gateway. The evidence states its settings, and lists the sessions that were refused."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "evidence",
+              "url": "https://github.com/pkic/cbom/blob/main/drafts/strongswan-lifecycle/evidence/hybrid-mldsa.json",
+              "comment": "Each session, with the settings of the peer and who started it: evidence/hybrid-mldsa.json.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "observation-evidence"
+                }
+              ],
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "b495f32d10568443c8dbd3df22ebf798b477a585855bb183b5a04a101068d648"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "peer-esp",
+          "name": "Child SA with the other lab gateway",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "peer"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "ESP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:initiator",
+              "value": "endpoint:lab-gateway"
+            },
+            {
+              "name": "pkic:profile:endpointRole:responder",
+              "value": "endpoint:lab-gateway"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519+ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/strongswan/strongswan@6.2.0"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1#peer-esp"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:observationMethod",
+              "value": "endpoint-query"
+            },
+            {
+              "name": "pkic:profile:observedAt",
+              "value": "2026-12-30T10:32:10Z"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The key exchange is that of the first rekeying, which the test asked for. The evidence also lists rekeyings that failed."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "evidence",
+              "url": "https://github.com/pkic/cbom/blob/main/drafts/strongswan-lifecycle/evidence/hybrid-mldsa.json",
+              "comment": "Each session, with the settings of the peer and who started it: evidence/hybrid-mldsa.json.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "observation-evidence"
+                }
+              ],
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "b495f32d10568443c8dbd3df22ebf798b477a585855bb183b5a04a101068d648"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "deployment:strongswan-lab",
+      "dependsOn": [
+        "peer-ike",
+        "peer-esp"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "incomplete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1",
+      "comment": "The product record of the release this server runs.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "16120ac7a63ebe2900570a04420330bf1a00399b6c86e258128d08174fbb5279"
+        }
+      ]
+    },
+    {
+      "type": "bom",
+      "url": "urn:cdx:09c7df53-9924-5ee2-973a-c73e06d8fc01/1",
+      "comment": "The configured record of the same configuration.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "73b04568fca6b9df1f497200997c7c3641d12a423152aeee0b5c4ee31181cf48"
+        }
+      ]
+    }
+  ]
+}

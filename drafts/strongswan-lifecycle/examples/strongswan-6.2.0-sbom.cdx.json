@@ -1,0 +1,125 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE SBOM for strongSwan 6.2.0 built with OpenSSL 3.5.9. Lists only the library that the CBOM names, so its composition is incomplete.",
+  "serialNumber": "urn:uuid:46592818-d63b-5a7d-a4a6-a821004c061c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-30T13:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "app:strongswan",
+        "name": "strongSwan",
+        "version": "6.2.0",
+        "licenses": [
+          {
+            "license": {
+              "id": "GPL-2.0-or-later"
+            }
+          }
+        ],
+        "description": "The strongSwan IKE daemon charon with swanctl, built from the source release with OpenSSL 3.5.9 and the default plugins. This build has IKEv2 only, and no EAP method, no plugin that fetches CRLs or OCSP answers, and no FIPS setting. Described by the working group from the public source, not by the strongSwan developers.",
+        "properties": [],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:github/strongswan/strongswan@6.2.0"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          },
+          {
+            "bom-ref": "party:supplier",
+            "roles": [
+              {
+                "role": "supplier"
+              }
+            ],
+            "organization": {
+              "name": "strongSwan project",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://www.strongswan.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:strongswan",
+      "dependsOn": [
+        "lib:openssl"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "incomplete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": []
+}

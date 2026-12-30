@@ -51,6 +51,10 @@ NGL = "nginx-lifecycle/examples/cbom-nginx-"
 NGX = dr(NGL + "1.30.6-product.cdx.json")
 SSHL = "openssh-lifecycle/examples/cbom-openssh-"
 SSHP = dr(SSHL + "10.7p1-product.cdx.json")
+BAOL = "openbao-lifecycle/examples/cbom-openbao-"
+BAOP = dr(BAOL + "2.7.4-product.cdx.json")
+SWANL = "strongswan-lifecycle/examples/cbom-strongswan-"
+SWANP = dr(SWANL + "6.2.0-product.cdx.json")
 SEPP = dr(NF + "cbom-open5gs-sepp-2.8.0-product.cdx.json")
 IED_LIB = [ex("cbom-ot-protection-ied-product.cdx.json"), ex("cbom-lib60870-2.4.1-product.cdx.json")]
 
@@ -113,6 +117,45 @@ CASES = [
     (dr(SSHL + "lab-old-host-keys-configured.cdx.json"), m("deployment-disclosure"), [SSHP], []),
     (dr(SSHL + "lab-old-host-keys-observed.cdx.json"), m("deployment-disclosure"),
      [SSHP, dr(SSHL + "lab-old-host-keys-configured.cdx.json")], []),
+    # OpenBao at three lifecycle stages. The record covers a part of the product, which the procurement profile refuses
+    (BAOP, m("pqc-migration-extended"), [], []),
+    (BAOP, m("procurement"), [], ["procurement#P2"]),
+    (dr(BAOL + "lab-default-configured.cdx.json"), m("deployment-disclosure"), [BAOP], []),
+    (dr(BAOL + "lab-default-observed.cdx.json"), m("deployment-disclosure"),
+     [BAOP, dr(BAOL + "lab-default-configured.cdx.json")], []),
+    (dr(BAOL + "lab-hybrid-only-configured.cdx.json"), m("deployment-disclosure"), [BAOP], []),
+    (dr(BAOL + "lab-hybrid-only-observed.cdx.json"), m("deployment-disclosure"),
+     [BAOP, dr(BAOL + "lab-hybrid-only-configured.cdx.json")], []),
+    (dr(BAOL + "lab-classical-only-configured.cdx.json"), m("deployment-disclosure"), [BAOP], []),
+    (dr(BAOL + "lab-classical-only-observed.cdx.json"), m("deployment-disclosure"),
+     [BAOP, dr(BAOL + "lab-classical-only-configured.cdx.json")], []),
+    (dr(BAOL + "lab-mldsa-certificate-configured.cdx.json"), m("deployment-disclosure"), [BAOP], []),
+    (dr(BAOL + "lab-mldsa-certificate-observed.cdx.json"), m("deployment-disclosure"),
+     [BAOP, dr(BAOL + "lab-mldsa-certificate-configured.cdx.json")], []),
+    # strongSwan at three lifecycle stages, in seven configurations measured on two lab gateways
+    (SWANP, m("pqc-migration-extended"), [], []),
+    (SWANP, m("procurement"), [], []),
+    (dr(SWANL + "lab-default-configured.cdx.json"), m("deployment-disclosure"), [SWANP], []),
+    (dr(SWANL + "lab-default-observed.cdx.json"), m("deployment-disclosure"),
+     [SWANP, dr(SWANL + "lab-default-configured.cdx.json")], []),
+    (dr(SWANL + "lab-hybrid-configured.cdx.json"), m("deployment-disclosure"), [SWANP], []),
+    (dr(SWANL + "lab-hybrid-observed.cdx.json"), m("deployment-disclosure"),
+     [SWANP, dr(SWANL + "lab-hybrid-configured.cdx.json")], []),
+    (dr(SWANL + "lab-hybrid-optional-configured.cdx.json"), m("deployment-disclosure"), [SWANP], []),
+    (dr(SWANL + "lab-hybrid-optional-observed.cdx.json"), m("deployment-disclosure"),
+     [SWANP, dr(SWANL + "lab-hybrid-optional-configured.cdx.json")], []),
+    (dr(SWANL + "lab-hybrid-then-default-configured.cdx.json"), m("deployment-disclosure"), [SWANP], []),
+    (dr(SWANL + "lab-hybrid-then-default-observed.cdx.json"), m("deployment-disclosure"),
+     [SWANP, dr(SWANL + "lab-hybrid-then-default-configured.cdx.json")], []),
+    (dr(SWANL + "lab-default-then-hybrid-configured.cdx.json"), m("deployment-disclosure"), [SWANP], []),
+    (dr(SWANL + "lab-default-then-hybrid-observed.cdx.json"), m("deployment-disclosure"),
+     [SWANP, dr(SWANL + "lab-default-then-hybrid-configured.cdx.json")], []),
+    (dr(SWANL + "lab-hybrid-ike-only-configured.cdx.json"), m("deployment-disclosure"), [SWANP], []),
+    (dr(SWANL + "lab-hybrid-ike-only-observed.cdx.json"), m("deployment-disclosure"),
+     [SWANP, dr(SWANL + "lab-hybrid-ike-only-configured.cdx.json")], []),
+    (dr(SWANL + "lab-hybrid-mldsa-configured.cdx.json"), m("deployment-disclosure"), [SWANP], []),
+    (dr(SWANL + "lab-hybrid-mldsa-observed.cdx.json"), m("deployment-disclosure"),
+     [SWANP, dr(SWANL + "lab-hybrid-mldsa-configured.cdx.json")], []),
     # SaaS and cloud services
     (dr(SAAS + "cbom-keycloak-service-change-planning.cdx.json"), SCP, [], []),
     (dr(SAAS + "cbom-keycloak-service-key-custody.cdx.json"), SKC, [], []),

@@ -1,0 +1,543 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab gateway: x25519-ke1_mlkem768 first and the default proposal second, for IKE and for ESP, and an ECDSA P-256 certificate. The lists follow from the settings in swanctl.conf and from the proposals that charon wrote to its log.",
+  "serialNumber": "urn:uuid:1b680662-fe7f-5238-8120-0d0109b6c9cc",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-30T10:29:31Z",
+    "lifecycles": [
+      {
+        "phase": "operations"
+      }
+    ],
+    "supplier": {
+      "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+      "url": [
+        "https://pkic.org"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "deployment:strongswan-lab",
+        "name": "strongSwan lab gateway of the working group",
+        "description": "strongSwan 6.2.0 with OpenSSL 3.5.9, built and run by the scripts in lab/. Configuration: x25519-ke1_mlkem768 first and the default proposal second, for IKE and for ESP, and an ECDSA P-256 certificate. It holds no real data. One change to the source lets the user-space ESP run on a machine without IPv6 (lab/no-ipv6.patch).",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "deployment"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": {
+                  "name": "tag-uri",
+                  "description": "A tag URI (RFC 4151)."
+                },
+                "value": "tag:pkic.org,2026:cbom-lab/strongswan"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "PKI Consortium CBOM Profiles Working Group (worked example)",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://pkic.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.9",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.9"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "peer-ike",
+          "name": "IKE with the other lab gateway",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "peer"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "IKEv2"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2"
+            },
+            {
+              "name": "pkic:profile:endpointRole:initiator",
+              "value": "endpoint:lab-gateway"
+            },
+            {
+              "name": "pkic:profile:endpointRole:responder",
+              "value": "endpoint:lab-gateway"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519+ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP512r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X448"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-3072"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-4096"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-6144"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-8192"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-2048"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-CTR"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-CTR"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-CTR"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "Camellia-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "Camellia-CTR"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-CCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "ChaCha20-Poly1305"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ECDSA-secp256r1"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:generic/openssl@3.5.9"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1#peer-ike"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-private"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ML-KEM is used if the peer has it. A peer without it connects with a method of the default proposal."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "peer-esp",
+          "name": "Child SA with the other lab gateway",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "peer"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "ESP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:initiator",
+              "value": "endpoint:lab-gateway"
+            },
+            {
+              "name": "pkic:profile:endpointRole:responder",
+              "value": "endpoint:lab-gateway"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519+ML-KEM-768"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "brainpoolP512r1"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X448"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-3072"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-4096"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-6144"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-8192"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MODP-2048"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-128-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-192-CBC"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-CBC"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/strongswan/strongswan@6.2.0"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1#peer-esp"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The key exchange applies from the first rekeying on. The first keys come from the IKE SA."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "mgmt-vici",
+          "name": "Control socket",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "management"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "VICI"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1"
+            },
+            {
+              "name": "pkic:profile:endpointRole:administrator",
+              "value": "endpoint:swanctl"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:charon"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "file permissions of the operating system"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:github/strongswan/strongswan@6.2.0"
+            },
+            {
+              "name": "pkic:profile:managesKeys",
+              "value": "yes"
+            },
+            {
+              "name": "pkic:profile:keyTypes",
+              "value": "ECDSA-secp256r1"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1#mgmt-vici"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-private"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-private",
+          "name": "Private key file of the gateway",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:generic/openssl@3.5.9"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1#sto-private"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "deployment:strongswan-lab",
+      "dependsOn": [
+        "lib:openssl",
+        "peer-ike",
+        "peer-esp",
+        "mgmt-vici",
+        "sto-private"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "complete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1",
+      "comment": "The product record of the release this server runs.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "16120ac7a63ebe2900570a04420330bf1a00399b6c86e258128d08174fbb5279"
+        }
+      ]
+    },
+    {
+      "type": "configuration",
+      "url": "https://github.com/pkic/cbom/blob/main/drafts/strongswan-lifecycle/evidence/hybrid-then-default.json",
+      "comment": "The settings of the gateway: evidence/hybrid-then-default.json.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "configuration-source"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fe54d0f780bec94a2335e6ee71e1584febfb4cb87b3e358200e9668b5b6ffee5"
+        }
+      ]
+    }
+  ]
+}

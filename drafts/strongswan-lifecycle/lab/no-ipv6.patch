@@ -1,0 +1,11 @@
+--- a/src/libstrongswan/networking/tun_device.c
++++ b/src/libstrongswan/networking/tun_device.c
+@@ -677,8 +677,6 @@
+ 	if (this->sock_v6 < 0)
+ 	{
+ 		DBG1(DBG_LIB, "failed to open IPv6 socket to configure TUN device");
+-		destroy(this);
+-		return NULL;
+ 	}
+ 	return &this->public;
+ }

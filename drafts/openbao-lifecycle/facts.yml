@@ -1,0 +1,385 @@
+# OpenBao 2.7.4 at three lifecycle stages. drafts/real-example-kit/build.py writes the records in examples/
+# from this file and from evidence/. The product facts come from the public source at tag v2.7.4.
+#
+#   python3 drafts/real-example-kit/build.py drafts/openbao-lifecycle
+
+written: "2026-12-30T12:00:00Z"
+
+lists:
+  # The defaults of Go 1.27, in the order of the ClientHello that one node sends to another
+  groups: &go-groups [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, secp384r1, secp521r1, x25519, secp256r1]
+  signatures: &go-signatures
+    [mldsa44, mldsa65, mldsa87, ecdsa_secp256r1_sha256, ecdsa_secp384r1_sha384, ecdsa_secp521r1_sha512, ed25519,
+     rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512]
+
+product:
+  id: openbao
+  name: OpenBao
+  version: "2.7.4"
+  purl: &product pkg:github/openbao/openbao@v2.7.4
+  licence: MPL-2.0
+  description: >-
+    The OpenBao server from the Linux release archive, built by the project with Go 1.27.5, with integrated (Raft)
+    storage and the Transit and PKI engines. The other engines (SSH, databases, key-value, Kubernetes, RabbitMQ,
+    TOTP), the login methods other than tokens, and automatic unsealing are not described. Described by the working
+    group from the public source, not by the OpenBao developers.
+  supplier:
+    name: OpenBao project
+    url: https://openbao.org
+  subject:
+    coverage: partial
+    productCertificationScheme: none
+    absent:vulnerability-statements: not-published
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. OpenBao 2.7.4. Real values from the public source at tag
+    v2.7.4, partly confirmed on a lab server. Not reviewed by the OpenBao developers. The TLS listener prefers a
+    post-quantum hybrid group by default. The keys that OpenBao holds for others are classical unless a caller asks
+    for ML-DSA, and it has no ML-KEM key type for them.
+
+library:
+  id: go-std
+  name: Go standard library
+  version: "1.27.5"
+  purl: &library pkg:golang/std@1.27.5
+  provides: []
+
+interface-defaults:
+  executionEnvironment: software
+  moduleValidationScheme: none
+  certificationImpact: not-applicable
+
+interfaces:
+
+  svc-api:
+    name: HTTPS API on a TCP listener (port 8200)
+    type: service
+    protocol: TLS
+    protocolVersion: "1.3"
+    endpointRole:client: endpoint:api-client
+    endpointRole:server: endpoint:openbao
+    keyExchange: [X25519MLKEM768, x25519]
+    encryption: peer-defined
+    authentication: deployment-defined
+    implementingLibrary: *library
+    protocolVersionsSupported: ["1.2", "1.3"]
+    keyExchangeSupported: *go-groups
+    authenticationSupported: *go-signatures
+    algorithmSelection: >-
+      tls_key_exchange_preferences, tls_min_version, tls_max_version and tls_cipher_suites in the listener block. The
+      key type of the certificate decides the signature.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        Without tls_key_exchange_preferences the defaults of Go apply. They prefer X25519MLKEM768 and also permit the
+        classical groups.
+      - >-
+        tls_key_exchange_preferences = ["X25519MLKEM768"] refuses every client without that group, all TLS 1.2 clients
+        included. It applies to this listener only, not to int-cluster.
+      - TLS 1.2 is permitted by default, also with two cipher suites that use AES-CBC and HMAC-SHA-1.
+      - >-
+        OpenBao reads an ML-DSA key file only if the file holds the seed alone. OpenSSL 3.5 writes the seed and the
+        expanded key unless told otherwise.
+    keysStoredIn: out-of-band
+    trustServiceDependencies: [certificate-authority, random-bit-generator]
+    terminatedBy: workload
+    capable: tls
+    defaultState: enabled
+    guidance:
+      url: https://openbao.org/docs/configuration/listener/tcp/
+      comment: The settings of the TCP listener.
+
+  mgmt-transit:
+    name: Transit engine, which holds keys and uses them for other applications
+    type: management
+    protocol: OpenBao HTTP API
+    protocolVersion: v1
+    endpointRole:client: endpoint:api-client
+    endpointRole:server: endpoint:openbao
+    keyExchange: none
+    encryption: none
+    authentication: OpenBao token (bearer secret)
+    implementingLibrary: *library
+    protocolVersionsSupported: v1
+    keyExchangeSupported: none
+    authenticationSupported: OpenBao token (bearer secret)
+    algorithmSelection: The parameter 'type' when a key is made. It cannot be changed afterwards.
+    managesKeys: "yes"
+    keyOperations: [generate, import, export, rotate, wrap, derive, delete]
+    keyTypesSupported:
+      [AES-128-GCM, AES-256-GCM, ChaCha20-Poly1305, XChaCha20-Poly1305, HMAC, ECDSA-secp256r1, ECDSA-secp384r1,
+       ECDSA-secp521r1, Ed25519, RSA-2048, RSA-3072, RSA-4096, ML-DSA-44, ML-DSA-65, ML-DSA-87]
+    keyTypes: AES-256-GCM
+    keyStoreLocation: software
+    enablementMethod: configuration
+    enablementSetting: "type=mldsa-65 when the key is made. The default type is aes256-gcm96."
+    transitionMode: side-by-side
+    integrationConstraints:
+      - Carried over svc-api, which encrypts it.
+      - >-
+        There is no ML-KEM key type. An application that asks for one gets 'unknown key type'. RSA is the only
+        asymmetric type that can encrypt. The project's roadmap lists ML-KEM as missing here.
+      - >-
+        A key can leave OpenBao only if it was made with exportable=true or allow_plaintext_backup=true. Both are off
+        by default, and neither can be switched off again for that key.
+      - Besides these key operations it encrypts, decrypts, signs and verifies for the caller.
+    keysStoredIn: sto-storage
+    trustServiceDependencies: random-bit-generator
+    capable: [data-integrity, non-repudiation]
+    defaultState: disabled
+    uses: [svc-api, sto-storage]
+    guidance:
+      url: https://openbao.org/api-docs/secret/transit/
+      comment: Key types and the parameters of a key.
+
+  mgmt-pki:
+    name: PKI engine, which issues X.509 certificates
+    type: management
+    protocol: OpenBao HTTP API
+    protocolVersion: v1
+    endpointRole:client: endpoint:api-client
+    endpointRole:server: endpoint:openbao
+    keyExchange: none
+    encryption: none
+    authentication: OpenBao token (bearer secret)
+    implementingLibrary: *library
+    protocolVersionsSupported: v1
+    keyExchangeSupported: none
+    authenticationSupported: OpenBao token (bearer secret)
+    algorithmSelection: key_type and key_bits, once for the CA key and once more in each role for the certificates.
+    managesKeys: "yes"
+    keyOperations: [generate, import, export, request-certificate, rotate, delete]
+    keyTypesSupported:
+      [RSA-2048, RSA-3072, RSA-4096, ECDSA-secp256r1, ECDSA-secp384r1, ECDSA-secp521r1, Ed25519, ML-DSA-44, ML-DSA-65,
+       ML-DSA-87]
+    keyTypes: RSA-2048
+    keyStoreLocation: software
+    enablementMethod: configuration
+    enablementSetting: "key_type=mldsa for the CA key, and key_type=mldsa in every role."
+    transitionMode: side-by-side
+    integrationConstraints:
+      - Carried over svc-api, which encrypts it.
+      - >-
+        The CA and the role have separate defaults, both RSA-2048. An ML-DSA CA with a default role issues certificates
+        for RSA keys.
+      - key_type=mldsa without key_bits makes an ML-DSA-44 key.
+      - The caller gets the private key of an issued certificate. OpenBao does not keep it.
+    keysStoredIn: sto-storage
+    trustServiceDependencies: random-bit-generator
+    capable: [entity-authentication, data-integrity, non-repudiation]
+    defaultState: disabled
+    uses: [svc-api, sto-storage]
+    guidance:
+      url: https://openbao.org/api-docs/secret/pki/
+      comment: Key types of the CA and of roles.
+
+  int-cluster:
+    name: Connections between the nodes of a cluster (port 8201)
+    type: interconnect
+    protocol: TLS
+    protocolVersion: "1.3"
+    endpointRole:client: endpoint:openbao-node
+    endpointRole:server: endpoint:openbao
+    keyExchange: [X25519MLKEM768, x25519]
+    encryption: peer-defined
+    authentication: ecdsa_secp521r1_sha512
+    implementingLibrary: *library
+    protocolVersionsSupported: ["1.2", "1.3"]
+    keyExchangeSupported: *go-groups
+    authenticationSupported: ecdsa_secp521r1_sha512
+    algorithmSelection: None. OpenBao makes the P-521 key and the certificate itself, and the defaults of Go choose the group.
+    enablementMethod: not-available
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        tls_key_exchange_preferences does not apply here. Two nodes negotiate the hybrid group, but the port also accepts
+        a classical one.
+      - Both sides authenticate with the certificate that OpenBao made for the cluster. No other key type is offered.
+    keysStoredIn: sto-storage
+    trustServiceDependencies: random-bit-generator
+    terminatedBy: workload
+    capable: [key-establishment, encryption, key-derivation]
+    defaultState: enabled
+    uses: [sto-storage]
+
+  sto-storage:
+    name: Integrated storage (raft.db and vault.db), with all keys and secrets that OpenBao holds
+    type: storage
+    encryption: AES-256-GCM
+    keyWrapping: AES-256-GCM
+    keyWrappingSupported: AES-256-GCM
+    implementingLibrary: *library
+    algorithmSelection: Fixed. The data key can be rotated.
+    integrationConstraints:
+      - >-
+        A root key encrypts the data keys. With the default seal the root key is encrypted under a key that is split
+        into shares (Shamir), 5 shares of which 3 are needed.
+      - The names of keys and paths are stored in clear. The keys themselves are not.
+    enablementMethod: not-available
+    transitionMode: unknown
+    keysStoredIn: out-of-band
+    trustServiceDependencies: random-bit-generator
+    capable: none
+    defaultState: enabled
+
+references:
+  - type: advisories
+    url: https://github.com/openbao/openbao/security/advisories
+    context: advisories
+    comment: OpenBao security advisories.
+  - type: security-contact
+    url: https://openbao.org/community/policies/cve/
+    context: security-contact
+    comment: How to report a security problem to the OpenBao developers.
+  - type: support
+    url: https://openbao.org/community/policies/support/
+    context: support-lifecycle
+    comment: Support and end-of-life policy.
+  - type: documentation
+    url: https://openbao.org/community/rfcs/pqc/
+    context: roadmap
+    comment: Roadmap for the migration to post-quantum cryptography. ML-KEM for Transit and the cluster identity are still open there.
+
+# ---------------------------------------------------------------------- the lab server
+deployment:
+  id: openbao-lab
+  name: OpenBao lab server of the working group
+  description: >-
+    OpenBao 2.7.4 from the release archive, run by the scripts in lab/. Configuration: ${title}. It holds no real data.
+  tag: tag:pkic.org,2026:cbom-lab/openbao
+
+evidence:
+  lab: ${name}           # from lab/run_lab.sh
+  keys: keys             # from lab/run_keys.sh
+  cluster: cluster-port  # from lab/cluster.py
+
+configurations:
+  default:
+    title: no tls_key_exchange_preferences line, and an ECDSA P-256 certificate
+    effect: The server prefers the hybrid group and also permits the classical groups.
+  hybrid-only:
+    title: tls_key_exchange_preferences = ["X25519MLKEM768"], and an ECDSA P-256 certificate
+    effect: The listener refuses classical key exchange. TLS 1.2 clients cannot connect. The cluster port does not change.
+  classical-only:
+    title: tls_key_exchange_preferences = ["X25519", "CurveP256"], and an ECDSA P-256 certificate
+    effect: The listener refuses the hybrid groups. A client that offers only the hybrid group cannot connect.
+  mldsa-certificate:
+    title: no tls_key_exchange_preferences line, and an ML-DSA-65 certificate
+    effect: The server signs with ML-DSA. TLS 1.2 clients cannot connect, because TLS 1.2 cannot use ML-DSA.
+
+configured:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab server: ${title}. The groups and cipher suites of the
+    listener were confirmed one at a time.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: >-
+    What the listener accepted: evidence/${name}.json. The other interfaces: evidence/keys.json and
+    evidence/cluster-port.json.
+  interfaces:
+    svc-api:
+      name: HTTPS API on 127.0.0.1:8200
+      type: service
+      protocol: TLS
+      protocolVersion: ${lab.acceptedVersions}
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:openbao
+      keyExchange: ${lab.acceptedGroups | groups}
+      encryption: ${lab.acceptedCipherSuites | ciphers}
+      authentication: ${lab.serverSignature}
+      implementingLibrary: *library
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: out-of-band
+      integrationConstraints: ["${effect}"]
+      terminatedBy: workload
+    mgmt-transit:
+      name: Transit engine
+      type: management
+      protocol: OpenBao HTTP API
+      protocolVersion: v1
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:openbao
+      keyExchange: none
+      encryption: none
+      authentication: OpenBao token (bearer secret)
+      implementingLibrary: *library
+      managesKeys: "yes"
+      keyTypes: [AES-256-GCM, ChaCha20-Poly1305, ECDSA-secp256r1, Ed25519, RSA-2048, ML-DSA-44, ML-DSA-65, ML-DSA-87]
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-storage
+      integrationConstraints: The keys of the test, one of each type that was tried. Requests for ML-KEM-768 were refused.
+      terminatedBy: workload
+    mgmt-pki:
+      name: PKI engine
+      type: management
+      protocol: OpenBao HTTP API
+      protocolVersion: v1
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:openbao
+      keyExchange: none
+      encryption: none
+      authentication: OpenBao token (bearer secret)
+      implementingLibrary: *library
+      managesKeys: "yes"
+      keyTypes: [RSA-2048, ML-DSA-44, ML-DSA-65]
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-storage
+      integrationConstraints: Three CA keys. Each CA had a role with the default settings, which issued certificates for RSA-2048 keys.
+      terminatedBy: workload
+    int-cluster:
+      name: Cluster port, 127.0.0.1:8201
+      type: interconnect
+      protocol: TLS
+      protocolVersion: "1.3"
+      endpointRole:client: endpoint:openbao-node
+      endpointRole:server: endpoint:openbao
+      keyExchange: ${cluster.hellosOnClusterPort.0.groups | groups}
+      encryption: AES-128-GCM
+      authentication: ${cluster.probeOfClusterPort.X25519MLKEM768.serverKey}
+      implementingLibrary: *library
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-storage
+      integrationConstraints: >-
+        Measured with the listener set to X25519MLKEM768 only. The port still accepted x25519 and secp256r1. The list is
+        the one that a joining node offered.
+      terminatedBy: workload
+    sto-storage:
+      name: Integrated storage
+      type: storage
+      encryption: AES-256-GCM
+      keyWrapping: AES-256-GCM
+      implementingLibrary: *library
+      correspondsTo: product
+
+observed:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The listener of the same lab server, seen by test clients: ${title}.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "Each connection, with what the client offered: evidence/${name}.json."
+  subject:
+    absent:management-interface: not-reached
+  interfaces:
+    svc-api:
+      name: HTTPS API on 127.0.0.1:8200
+      type: service
+      protocol: TLS
+      protocolVersion: ${lab | seen-versions}
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:openbao
+      keyExchange: ${lab | seen-groups}
+      encryption: ${lab | seen-ciphers}
+      authentication: ${lab.serverSignature}
+      implementingLibrary: *library
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      observationMethod: active-probe
+      observedAt: ${lab.observedAt}
+      integrationConstraints:
+        - The OpenSSL 3.5.9 client with its default settings negotiated ${lab.connections.0.group}.
+        - Every connection came from a test client. The evidence states what each one offered.
+      terminatedBy: workload
