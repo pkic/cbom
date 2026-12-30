@@ -4,7 +4,7 @@ title: strongSwan 6.2.0
 example: strongswan
 eyebrow: Real examples · VPN
 heading: strongSwan 6.2.0
-lede: "ML-KEM is supported but not in the default proposals. The gateway that answers decides, so the same two gateways can give a different result when the other one starts."
+lede: "strongSwan 6.2 can use ML-KEM, but only if you add it to the configuration of both gateways. If the two list their options in a different order, the tunnel can be post-quantum when one gateway starts it and classical when the other does."
 ---
 
 <div class="callout"><strong>Draft.</strong> The working group wrote this example. The strongSwan developers have not reviewed it.</div>

@@ -21,7 +21,7 @@ examples:
     kind: VPN
     measured: 2026-12-30
     folder: drafts/strongswan-lifecycle
-    finding: "ML-KEM is supported but not in the default proposals. The gateway that answers decides, so the result can depend on who starts."
+    finding: "strongSwan 6.2 can use ML-KEM, but only if you add it to the configuration of both gateways. If the two list their options in a different order, the tunnel can be post-quantum when one gateway starts it and classical when the other does."
     records:
       - { file: cbom-strongswan-6.2.0-product.cdx.json, stage: product, what: "What strongSwan can do: four interfaces" }
       - { file: cbom-strongswan-lab-default-configured.cdx.json, stage: configured, what: "What the gateway permits: no proposals set" }
@@ -46,7 +46,7 @@ examples:
     kind: Key management
     measured: 2026-12-30
     folder: drafts/openbao-lifecycle
-    finding: "The connection is post-quantum by default. The keys that the server holds for others are not."
+    finding: "Clients that support post-quantum key exchange use it with OpenBao without any extra setup. The keys OpenBao creates for you are a different matter, because its certificate authority still uses RSA unless you ask for ML-DSA."
     records:
       - { file: cbom-openbao-2.7.4-product.cdx.json, stage: product, what: "What OpenBao can do: five interfaces" }
       - { file: cbom-openbao-lab-default-configured.cdx.json, stage: configured, what: "What the server permits: default settings" }
@@ -65,7 +65,7 @@ examples:
     kind: Remote login
     measured: 2026-12-28
     folder: drafts/openssh-lifecycle
-    finding: "Post-quantum key exchange and server authentication are on by default. The client decides, and old host keys stay classical."
+    finding: "A new OpenSSH 10.7 server uses post-quantum key exchange and a post-quantum host key without any changes. A server that you upgrade may still be using its old host keys, and then you need to create the new ones."
     records:
       - { file: cbom-openssh-10.7p1-product.cdx.json, stage: product, what: "What the OpenSSH server can do: four interfaces" }
       - { file: cbom-openssh-lab-default-configured.cdx.json, stage: configured, what: "What the server permits: default settings, new host keys" }
@@ -84,7 +84,7 @@ examples:
     kind: Web server
     measured: 2026-12-28
     folder: drafts/nginx-lifecycle
-    finding: "Post-quantum key exchange is on by default with OpenSSL 3.5. One old configuration line switches it off."
+    finding: "nginx uses post-quantum key exchange by default when it is built with OpenSSL 3.5 or later. If you have an older configuration, check it for an ssl_ecdh_curve line, because that setting can turn it off."
     records:
       - { file: cbom-nginx-1.30.6-product.cdx.json, stage: product, what: "What nginx can do: eight interfaces" }
       - { file: cbom-nginx-lab-default-configured.cdx.json, stage: configured, what: "What the server permits: no ssl_ecdh_curve line" }
@@ -101,7 +101,7 @@ examples:
     kind: Database
     measured: 2026-12-24
     folder: drafts/postgres-lifecycle
-    finding: "Post-quantum key exchange is supported but not permitted by default. One configuration line switches it on."
+    finding: "PostgreSQL 18 can use post-quantum key exchange, but you have to turn it on by adding a line to postgresql.conf. Upgrading OpenSSL is not enough, because PostgreSQL has its own list of key exchange methods."
     records:
       - { file: cbom-postgresql-18.7-product.cdx.json, stage: product, what: "What PostgreSQL can do: eight interfaces" }
       - { file: cbom-postgresql-lab-tls-default-configured.cdx.json, stage: configured, what: "What the server permits: default TLS settings" }
