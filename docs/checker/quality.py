@@ -235,7 +235,7 @@ def checks(bom, product, interfaces, entries, known, registry):
         states = [e.get("capabilityStatus") for e in i["_groups"].get("capabilityByPurpose", {}).values()]
         if i.get("enablementMethod") == "already-enabled" and any(states):
             seen += 1
-            if "available" not in states:
+            if not {"available", "no-change-needed"} & set(states):
                 bad.append("%s: already-enabled, but no purpose is available" % label[id(i)])
     out["Q12"] = verdict(bad, "The answers agree" if seen else "No capability is stated as already enabled",
                          count(len(bad), "contradiction"), seen > 0)

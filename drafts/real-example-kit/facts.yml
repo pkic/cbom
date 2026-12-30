@@ -71,7 +71,7 @@ interfaces:
     keysStoredIn: sto-serverkey
     trustServiceDependencies: [certificate-authority, random-bit-generator]
     terminatedBy: workload
-    capable: tls                # post-quantum options: tls, none, or a list of purposes (see README.md)
+    capable: tls                # tls, unprotected, or a status for each purpose (see README.md)
     defaultState: TODO          # enabled or disabled in a new installation
     uses: [sto-serverkey]
     guidance:                   # the page that tells an operator how to configure this
@@ -90,7 +90,10 @@ interfaces:
     transitionMode: unknown
     keysStoredIn: out-of-band
     trustServiceDependencies: none
-    capable: none
+    capable:                    # a purpose that is not named does not arise here
+      encryption: no-change-needed       # only symmetric or hash-based algorithms protect the file
+      data-integrity: not-planned
+      key-protection: not-planned
     defaultState: disabled
     guidance:
       url: TODO

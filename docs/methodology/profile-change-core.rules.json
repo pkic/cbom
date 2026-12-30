@@ -59,12 +59,15 @@
     "key-protection",
     "key-derivation"
   ],
+  "$commentCapabilityStatus": "'available': a post-quantum algorithm for this purpose can be used today, possibly after a change of configuration. 'no-change-needed': the purpose is served only by means that a quantum computer does not threaten, such as symmetric or hash-based algorithms, passwords or physical protection, so there is nothing to migrate. It does not say that the algorithm is strong enough for a given policy, and it is not used for an algorithm that must be replaced for another reason, such as MD5. 'committed', 'planned', 'under-evaluation' and 'not-planned': a change is needed, and the value says how firmly the producer intends to make it. 'not-planned' includes an interface that leaves its traffic or its stored data unprotected. 'not-applicable': the purpose does not arise at this interface, for example key establishment at a file store. The entry is still required, so an omission stays visible. See decision 0030.",
   "capabilityStatusVocabulary": [
     "available",
+    "no-change-needed",
     "committed",
     "planned",
     "under-evaluation",
-    "not-planned"
+    "not-planned",
+    "not-applicable"
   ],
   "blockedByVocabulary": [
     "crypto-library",
@@ -377,16 +380,36 @@
       "keyCoverage": "all-purposes",
       "level": "MUST",
       "description": "Every cryptographic purpose has an entry stating its capability status",
-      "note": "Coverage is the whole vocabulary and not only the purposes this profile takes in scope. In-scope purposes owe the full attribute set; the rest owe a status and, where the status is not 'available', a blocker. That is close to the cheapest obligation a profile can impose, and it is what stops a staged profile becoming a permanent floor: a supplier cannot conform while behaving as though authentication does not exist, and a buyer sees the long-lead blockers in the first document rather than the third.",
+      "note": "Coverage is the whole vocabulary and not only the purposes this profile takes in scope. In-scope purposes owe the full attribute set; the rest owe a status and, where a change is needed and not yet available, a blocker. That is close to the cheapest obligation a profile can impose, and it is what stops a staged profile becoming a permanent floor: a supplier cannot conform while behaving as though authentication does not exist, and a buyer sees the long-lead blockers in the first document rather than the third.",
       "members": [
         {
           "id": "G1.1",
           "attribute": "capabilityStatus",
           "level": "MUST",
           "constraint": {
-            "enumRef": "capabilityStatusVocabulary"
+            "enumRef": "capabilityStatusVocabulary",
+            "contradictedBy": {
+              "not-applicable": {
+                "key-establishment": [
+                  "keyExchange",
+                  "keyExchangeSupported"
+                ],
+                "encryption": [
+                  "encryption"
+                ],
+                "entity-authentication": [
+                  "authentication",
+                  "authenticationSupported"
+                ],
+                "key-protection": [
+                  "keyWrapping",
+                  "keyWrappingSupported"
+                ]
+              }
+            }
           },
-          "withholdable": false
+          "withholdable": false,
+          "note": "'not-applicable' fails where the interface names an algorithm for that purpose."
         },
         {
           "id": "G1.2",
@@ -398,9 +421,14 @@
           "withholdable": false,
           "requiredWhen": {
             "attribute": "capabilityStatus",
-            "notEquals": "available"
+            "in": [
+              "committed",
+              "planned",
+              "under-evaluation",
+              "not-planned"
+            ]
           },
-          "note": "Conditional within the entry. Applies wherever this purpose's capability is not already available."
+          "note": "Conditional within the entry. Applies wherever this purpose needs a change that is not yet available."
         },
         {
           "id": "G1.3",
@@ -553,6 +581,21 @@
         {
           "kind": "editorial",
           "summary": "Added I20 'verifierReplaceable' at SHOULD, with its vocabulary, moved from the substation component profile. No verdict changes."
+        }
+      ]
+    },
+    {
+      "version": "0.2",
+      "date": "2026-12-30",
+      "summary": "Two values added to capabilityStatus (R2-60, decision 0030). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "relaxing",
+          "summary": "Added 'no-change-needed' and 'not-applicable' to capabilityStatusVocabulary. Neither needs a blocker. A record that used them before failed G1.1 and now conforms."
+        },
+        {
+          "kind": "tightening",
+          "summary": "'not-applicable' fails G1.1 where the interface names an algorithm for that purpose. No earlier record could use the value, so none stops conforming."
         }
       ]
     }

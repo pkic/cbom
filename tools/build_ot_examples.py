@@ -68,23 +68,40 @@ def subject(extra):
                               {"name": "Example Grid Equipment (illustrative)"})]}
 
 
-# Capability per purpose, stated once on each library and inherited by the interfaces it
-# provides (decision 0022, K9). The protection traffic is already symmetric; key establishment
-# and entity authentication wait for the IEC 62351 profiles, in which no post-quantum option was found.
-CAPABILITY = [
-    ("key-establishment", "planned", "standard"),
-    ("encryption", "available", None),
-    ("entity-authentication", "planned", "standard"),
-    ("data-integrity", "available", None),
-    ("non-repudiation", "not-planned", "product"),
-    ("key-protection", "under-evaluation", "hardware"),
-    ("key-derivation", "available", None),
-]
+# Capability per purpose. What the TLS and IKE based interfaces share is stated once on each library and
+# inherited (decision 0022, K9). An interface states what differs. The protection traffic is already
+# symmetric; key establishment and entity authentication wait for the IEC 62351 profiles, in which no
+# post-quantum option was found.
+CAPABILITY = {
+    "key-establishment": ("planned", "standard"),
+    "encryption": ("no-change-needed", None),
+    "entity-authentication": ("planned", "standard"),
+    "data-integrity": ("no-change-needed", None),
+    "non-repudiation": ("not-applicable", None),
+    "key-protection": ("not-applicable", None),
+    "key-derivation": ("no-change-needed", None),
+}
+NOT_APPLICABLE = ("not-applicable", None)
+MULTICAST = {"key-establishment": NOT_APPLICABLE, "encryption": NOT_APPLICABLE,
+             "entity-authentication": ("no-change-needed", None), "key-derivation": NOT_APPLICABLE}
+BY_INTERFACE = {
+    "svc-goose": MULTICAST, "svc-sv": MULTICAST,
+    # Carried over tls-mms. The token brings only its signature.
+    "svc-mms": {p: NOT_APPLICABLE for p in ("key-establishment", "encryption", "data-integrity", "key-derivation")},
+    # The signature on the firmware image has to verify for as long as the device is in service.
+    "upd-fw": {"non-repudiation": ("not-planned", "product")},
+    # Time synchronisation without any cryptography.
+    "peer-ptp": {p: ("not-planned", "product") for p in ("key-establishment", "encryption", "entity-authentication",
+                                                         "data-integrity", "key-derivation")},
+    "sto-keys": {"key-establishment": NOT_APPLICABLE, "entity-authentication": NOT_APPLICABLE,
+                 "key-derivation": NOT_APPLICABLE, "encryption": ("under-evaluation", "hardware"),
+                 "data-integrity": ("under-evaluation", "hardware"), "key-protection": ("under-evaluation", "hardware")},
+}
 
 
-def capability():
+def capability(by_purpose):
     out = []
-    for purpose, status, blocker in CAPABILITY:
+    for purpose, (status, blocker) in by_purpose.items():
         out.append(("capabilityByPurpose:%s:capabilityStatus" % purpose, status))
         if blocker:
             out.append(("capabilityByPurpose:%s:blockedBy" % purpose, blocker))
@@ -94,7 +111,7 @@ def capability():
 def library(ref, name, purl, extra):
     return {"type": "library", "bom-ref": ref, "name": name,
             "properties": props([("enablementMethod", "software-update"), ("availableFromVersion", "unreleased"),
-                                 ("transitionMode", "side-by-side")] + extra + capability()),
+                                 ("transitionMode", "side-by-side")] + extra + capability(CAPABILITY)),
             "externalReferences": [{"type": "bom", "url": "urn:cdx:%s/1#%s" % (SERIAL["sbom"], ref),
                                     "comment": "This library's entry in the companion SBOM."}],
             "identifiers": ident(purl)}
@@ -102,7 +119,8 @@ def library(ref, name, purl, extra):
 
 def iface(ref, name, kind, pairs):
     return {"type": "service", "bom-ref": ref, "name": name,
-            "properties": props([("interfaceType", kind)] + pairs + [("defaultState", "enabled")])}
+            "properties": props([("interfaceType", kind)] + pairs + capability(BY_INTERFACE.get(ref, {}))
+                                + [("defaultState", "enabled")])}
 
 
 TLS = [("keyExchange", "ECDH-P-256"), ("encryption", "AES-128-GCM"), ("authentication", "ECDSA-P-256-SHA-256"),

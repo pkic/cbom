@@ -44,23 +44,27 @@ def unknown(*attrs):
     return [{"name": "pkic:profile:disclosure:" + a, "value": "unknown"} for a in attrs]
 
 
-SYMMETRIC = ["encryption", "data-integrity", "key-protection", "key-derivation"]
+SYMMETRIC = ["encryption", "data-integrity", "key-derivation"]
+WRAPPING = SYMMETRIC + ["key-protection"]
 
 
-def capability(pqc_purposes):
-    """G1. Symmetric purposes are served by AES-256, HMAC and approved KDFs in the validated mode, which
-    need no post-quantum replacement. Asymmetric purposes for which the module offers an approved
-    post-quantum algorithm on this interface are 'available' in the validated mode. For the remaining
-    asymmetric purposes the security policy states no capability and no plan, so the status is marked
-    unknown and the entry is missing; G1 fails on them, which is what a reader of a security policy
-    alone cannot learn."""
+def capability(pqc_purposes, symmetric, absent):
+    """G1. Symmetric purposes are served by AES-256, HMAC and approved KDFs in the validated mode, and need no
+    change. Asymmetric purposes for which the module offers an approved post-quantum algorithm on this interface
+    are 'available' in the validated mode. A purpose that does not arise at the interface is 'not-applicable'.
+    For the remaining purposes the security policy states no capability and no plan, so the status is marked
+    unknown and the entry is missing; G1 fails on them, which is what a reader of a security policy alone
+    cannot learn."""
     pairs, unk = [], []
     for p in PURPOSES:
-        if p in SYMMETRIC or p in pqc_purposes:
-            pairs.append(("capabilityByPurpose:%s:capabilityStatus" % p, "available"))
-            pairs.append(("capabilityByPurpose:%s:validatedModeAvailability" % p, "in-validated-mode"))
+        pre = "capabilityByPurpose:%s:" % p
+        if p in symmetric or p in pqc_purposes:
+            pairs.append((pre + "capabilityStatus", "available" if p in pqc_purposes else "no-change-needed"))
+            pairs.append((pre + "validatedModeAvailability", "in-validated-mode"))
+        elif p in absent or p in ("encryption", "data-integrity", "key-derivation", "key-protection"):
+            pairs.append((pre + "capabilityStatus", "not-applicable"))
         else:
-            unk.append("capabilityByPurpose:%s:capabilityStatus" % p)
+            unk.append(pre + "capabilityStatus")
     return pairs, unk
 
 
@@ -80,8 +84,8 @@ CONSTRAINT_MODE = ("The approved mode must be set by the Security Officer with H
                    "(security policy, section 11.1.2); the module is valid only when configured that way. ")
 
 
-def iface(ref, name, itype, specific, pqc, unknowns=(), note=None):
-    cap, cap_unknown = capability(pqc)
+def iface(ref, name, itype, specific, pqc, unknowns=(), note=None, symmetric=SYMMETRIC, absent=()):
+    cap, cap_unknown = capability(pqc, symmetric, absent)
     c = {"type": "service", "bom-ref": ref, "name": name,
          "properties": props(("interfaceType", itype), *specific, *COMMON, *cap)
                        + unknown(*COMMON_UNKNOWN, *unknowns, *cap_unknown)}
@@ -110,7 +114,7 @@ ICD = iface(
      ("keysStoredIn", "service:sto-partition-keys")],
     ALL_PQC, ["protocolVersion"],
     "The command interface that applications reach, normally through the vendor's PKCS #11 library on the host. "
-    "The library is outside the module boundary, so its mechanism list is not part of this record.")
+    "The library is outside the module boundary, so its mechanism list is not part of this record.", symmetric=WRAPPING)
 
 ADMIN = iface(
     "service:mgmt-icd", "Administration by the Security Officer and Crypto Officer (ICD commands)", "management",
@@ -131,7 +135,7 @@ ADMIN = iface(
      ("keysStoredIn", "service:sto-partition-keys")],
     ALL_PQC, ["protocolVersion", "keyTypes", "keyStoreFormats", "keyBlockFormats"],
     "Key generation, import, export, wrapping and zeroisation, and HSM policy changes. Which key types and "
-    "formats an owner actually uses is a deployment fact, so it is marked unknown here.")
+    "formats an owner actually uses is a deployment fact, so it is marked unknown here.", symmetric=WRAPPING)
 
 PED = iface(
     "service:mgmt-ped", "PIN entry device for role authentication and the master key split", "management",
@@ -147,7 +151,7 @@ PED = iface(
       "The SRV, from which the master key is derived together with an internal split, is held on the purple "
       "PED key (section 7.7.1, table 21). The curve and the RSA key size of the remote path are not restated.")],
     [], ["protocolVersion"],
-    "The serial PED port carries authentication data only (table 10).")
+    "The serial PED port carries authentication data only (table 10).", absent=["non-repudiation"])
 
 FIRMWARE = iface(
     "service:mgmt-firmware-load", "Firmware load and its signature check", "management",
@@ -165,7 +169,7 @@ FIRMWARE = iface(
       "can itself be replaced is not stated.")],
     [], ["protocolVersion"],
     "The verifier of firmware updates. It decides whether the module can later accept firmware signed with a "
-    "new algorithm (Publication 2, position 46). The security policy does not say how firmware reaches the module, so updateMechanism is not stated.")
+    "new algorithm (Publication 2, position 46). The security policy does not say how firmware reaches the module, so updateMechanism is not stated.", symmetric=["data-integrity"], absent=["key-establishment"])
 
 CLONING = iface(
     "service:int-cloning", "Cloning of keys between Luna modules", "interconnect",
@@ -181,7 +185,7 @@ CLONING = iface(
       "(section 2.10.2). Only modules in the same domain can clone. No post-quantum key establishment is "
       "listed for this interface."),
      ("keysStoredIn", "service:sto-partition-keys")],
-    [], ["protocolVersion"])
+    [], ["protocolVersion"], symmetric=WRAPPING, absent=["non-repudiation"])
 
 EXPORT = iface(
     "service:int-wrapped-export", "Key export, import, backup and restore under a wrapping key", "interconnect",
@@ -197,32 +201,29 @@ EXPORT = iface(
       "ML-KEM is an approved service of the module, but its use for key transport on this interface is not "
       "stated."),
      ("keysStoredIn", "service:sto-partition-keys")],
-    [], ["protocolVersion"])
+    [], ["protocolVersion"], symmetric=WRAPPING, absent=["entity-authentication", "non-repudiation"])
 
 
-# A key store is protected with AES-256 only (tables 20 and 21). It has no asymmetric use, so every
-# purpose is recorded as available, as in the illustrative payment HSM.
-STORE_PURPOSES = ["key-establishment", "entity-authentication", "non-repudiation"]
-
-
-def store(ref, name, encryption, wrapping, protected_by, note):
+# A key store is protected with AES-256 only (tables 20 and 21), or by the tamper-responsive hardware. No
+# asymmetric purpose arises there.
+def store(ref, name, encryption, wrapping, protected_by, note, symmetric):
     return iface(ref, name, "storage",
         [("encryption", encryption), ("keyWrapping", wrapping), ("keyWrappingSupported", [wrapping]),
          ("algorithmSelection", "Not applicable"), ("integrationConstraints", note),
          ("keysStoredIn", "service:mgmt-icd"),
          ("protectedBy", protected_by), ("keyBlockFormats", "proprietary")],
-        STORE_PURPOSES, [])
+        [], [], symmetric=symmetric, absent=ALL_PQC)
 
 
 MTK = store("service:sto-mtk", "Master tamper key in battery-backed NVRAM", "none", "none", "hardware-root",
             "The MTK, an AES-256 key, is held in battery-backed NVRAM inside the tamper-responsive boundary and is "
             "zeroised on tamper or decommission (tables 17, 19, 20, 21). It is derived from an internal split and "
-            "the SRV held on the purple PED key (section 7.7.1).")
+            "the SRV held on the purple PED key (section 7.7.1).", ["key-protection", "key-derivation"])
 PARTITION = store("service:sto-partition-keys", "Partition keys in flash, encrypted under the master tamper key",
                   "AES-256", "AES-256", "service:sto-mtk",
                   "Partition symmetric, RSA, ECDSA, DSA, LMS, ML-DSA and ML-KEM private keys are stored encrypted in "
                   "flash and in RAM, under the MTK (section 7.7.1, tables 20 and 21). The wrapping mode is not "
-                  "restated.")
+                  "restated.", ["encryption", "data-integrity", "key-protection"])
 
 INTERFACES = [ICD, ADMIN, PED, FIRMWARE, CLONING, EXPORT, MTK, PARTITION]
 

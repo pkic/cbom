@@ -3,11 +3,11 @@
   "resultFormatVersion": "0.1",
   "policy": {
     "policyId": "pkic.example.policy.readiness-gap",
-    "version": "0.8",
+    "version": "0.9",
     "file": "policy-readiness-gap.policy.json",
     "digest": {
       "alg": "SHA-256",
-      "value": "a9c54e566ff2dac3ff0eb5bf3b0d0f4b3a5a1362436248b613146d909118e067"
+      "value": "813eb21c297943680739f99a3173e53f42ca8f3448a10fac7065dd6050ca6dca"
     },
     "classificationSource": {
       "setId": "pkic.example.classification.algorithms",
@@ -30,7 +30,7 @@
       "stage": "implemented",
       "digest": {
         "alg": "SHA-256",
-        "value": "1f1eb1d84e94ddd3134a8b72fcc1d126181afe81efdbb25c279090f302c9e59c"
+        "value": "b574e694ed45397f91a5a0a11e44f034a77a5c1c52bff1005a983287985c437a"
       }
     },
     {
@@ -42,7 +42,7 @@
       "stage": "configured",
       "digest": {
         "alg": "SHA-256",
-        "value": "bb9d7131feae768377187fdadbda92e78cc700daa4a6abf390a321af646dd688"
+        "value": "a415e2edf114b3b17b6840ca88a43bb0da11614e954adecfe8e1e91728876b27"
       }
     },
     {
@@ -54,16 +54,16 @@
       "stage": "observed",
       "digest": {
         "alg": "SHA-256",
-        "value": "cde255c6e5f1044a52364134e9a1d5890b2e8d233035ce24511e200e44f6ddb8"
+        "value": "0a449e08706f7cea8ffad26c0b663e9ca8a0430412665eadc12db93f6a8749d2"
       }
     }
   ],
   "summary": {
     "enabled-not-negotiated": 1,
     "unknown": 1,
-    "not-capable": 14,
+    "not-capable": 12,
     "unprotected": 4,
-    "not-applicable": 4,
+    "not-applicable": 6,
     "not-deployed": 4
   },
   "findings": [
@@ -622,11 +622,7 @@
         "configured": null,
         "observed": null
       },
-      "productCapability": {
-        "capabilityStatus": "not-planned",
-        "blockedBy": "product"
-      },
-      "class": "not-capable"
+      "class": "not-applicable"
     },
     {
       "interface": {
@@ -641,11 +637,7 @@
         "configured": null,
         "observed": null
       },
-      "productCapability": {
-        "capabilityStatus": "not-planned",
-        "blockedBy": "product"
-      },
-      "class": "not-capable"
+      "class": "not-applicable"
     },
     {
       "interface": {

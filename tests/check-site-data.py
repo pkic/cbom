@@ -14,6 +14,8 @@ site is expected to ship with them until real meetings exist.
 """
 
 import datetime
+import glob
+import json
 import os
 import re
 import sys
@@ -422,7 +424,6 @@ if not faq_problems:
 
 # ---------------------------------------------------------- real examples ----
 
-import json
 
 real = load("examples.yml")
 with open(os.path.join(ROOT, "docs", "methodology", "gallery", "index.json"), encoding="utf-8") as fh:
@@ -453,6 +454,33 @@ for e in real["examples"]:
         bad(label, "%s is in the folder but not listed" % f)
 if len(failures) == before:
     ok("%d real examples have a page, and every record they list exists" % len(real["examples"]))
+
+# The status table on a record's page must show what the validator evaluates. The page once kept the blocker of the
+# library beside the status of the interface, and said "available, blocked by product" (decision 0030).
+sys.path.insert(0, os.path.join(ROOT, "docs", "methodology"))
+import validate_cbom as V  # noqa: E402
+
+before, compared = len(failures), 0
+for path in sorted(glob.glob(os.path.join(ROOT, "docs", "methodology", "examples", "*.cdx.json")) +
+                   glob.glob(os.path.join(ROOT, "drafts", "*", "examples", "*.cdx.json"))):
+    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+    gid = os.path.basename(rel) if rel.startswith("docs/") else rel.replace("/", "--")
+    page = os.path.join(ROOT, "docs", "methodology", "gallery", gid.replace(".cdx.json", ".json"))
+    with open(path, encoding="utf-8") as fh:
+        bom = json.load(fh)
+    if bom.get("specVersion") != "2.0" or not os.path.exists(page):
+        continue
+    with open(page, encoding="utf-8") as fh:
+        shown = {i["ref"]: {p: {k: v for k, v in e.items() if k != "from"} for p, e in i["purposes"].items()}
+                 for i in json.load(fh)["interfaces"]}
+    for i in V.extract_interfaces(bom):
+        want = i["_groups"].get("capabilityByPurpose", {})
+        if want:
+            compared += 1
+            if shown.get(i["interfaceId"]) != want:
+                bad("status table of %s" % gid, "%s differs from what the validator reads" % i["interfaceId"])
+if len(failures) == before and compared:
+    ok("the status tables of %d interfaces show what the validator evaluates" % compared)
 
 # ----------------------------------------------------------------- report ----
 

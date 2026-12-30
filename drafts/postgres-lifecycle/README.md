@@ -80,7 +80,8 @@ Everything runs on one machine, over the loopback interface. The certificates ar
 
 ## Findings for the methodology
 
-The first is corrected (issue #182). The second and third are register entry R2-56, which is open.
+The first is corrected (issue #182). The second and third are corrected in version 0.9 of the policy (R2-56 and
+decision 0030).
 
 1. **The published PostgreSQL example was wrong on one point.** `cbom-postgres-deployment-configured`
    gave `configured-out-of-band` as its reason for having no management interface. Finding 6 above shows
@@ -89,9 +90,10 @@ The first is corrected (issue #182). The second and third are register entry R2-
    `capable-not-enabled`, as though a post-quantum option were waiting to be switched on. SCRAM uses only
    a password and HMAC, so a quantum computer does not break it in the way it breaks a signature. The
    example classification set has no entry for SCRAM.
-   From version 0.8 on, the policy reports `unknown` and names SCRAM-SHA-256 (R2-59).
-3. **The same policy reports storage interfaces as `not-capable`** for key establishment and entity
-   authentication. Neither purpose applies to data at rest, so `not-applicable` would be the better class.
+   From version 0.8 on, the policy reported `unknown` and named SCRAM-SHA-256 (R2-59). Since version 0.9 it reports
+   `target-met`, because the record states that this purpose needs no change.
+3. **The same policy reported storage interfaces as `not-capable`** for key establishment and entity
+   authentication. Neither purpose applies to data at rest. Since version 0.9 the policy reports `not-applicable`.
 4. **A capability that works only with a condition has no status of its own.** The record gives entity
    authentication the status `available` and states the ML-DSA login problem as a constraint. A policy
    that reads only the status does not see it.

@@ -146,20 +146,29 @@ SSH_KEX = ["mlkem768x25519-sha256", "sntrup761x25519-sha512", "sntrup761x25519-s
 SSH_SIG = ["ssh-ed25519", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521",
            "sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com", "rsa-sha2-512", "rsa-sha2-256"]
 
-SSH_MIGRATION = ([("enablementMethod", "already-enabled"), ("executionEnvironment", "software"),
-                  ("transitionMode", "side-by-side"), ("moduleValidationScheme", "none"),
-                  ("certificationImpact", "not-applicable")]
-                 + purpose("key-establishment", "available", validated="no-validated-mode")
-                 + purpose("encryption", "available", validated="no-validated-mode")
-                 + purpose("data-integrity", "available", validated="no-validated-mode")
-                 + purpose("key-derivation", "available", validated="no-validated-mode")
-                 # Host keys are checked by each client against its own known_hosts file, and user
-                 # keys by the server against authorized_keys: one counterparty, no shared scheme.
-                 + purpose("entity-authentication", "under-evaluation", blocked="standard",
-                           verifiers="counterparty", trust="private")
-                 + purpose("non-repudiation", "not-planned", blocked="product",
-                           verifiers="counterparty", trust="private")
-                 + purpose("key-protection", "not-planned", blocked="product"))
+def ssh_migration(enablement, **by_purpose):
+    """The migration facts of one SSH interface. A purpose that is not named does not arise there."""
+    out = [("enablementMethod", enablement), ("executionEnvironment", "software"), ("transitionMode", "side-by-side"),
+           ("moduleValidationScheme", "none"), ("certificationImpact", "not-applicable")]
+    for name in ("key-establishment", "encryption", "data-integrity", "key-derivation", "entity-authentication",
+                 "non-repudiation", "key-protection"):
+        out += by_purpose.get(name.replace("-", "_")) or purpose(name, "not-applicable")
+    return out
+
+
+# Host keys are checked by each client against its own known_hosts file, and user keys by the server
+# against authorized_keys: one counterparty, no shared scheme.
+SSH_SIGNATURE = purpose("entity-authentication", "under-evaluation", blocked="standard", verifiers="counterparty",
+                        trust="private")
+SSH_TRANSPORT = ssh_migration(
+    "already-enabled", entity_authentication=SSH_SIGNATURE,
+    key_establishment=purpose("key-establishment", "available", validated="no-validated-mode"),
+    **{name.replace("-", "_"): purpose(name, "no-change-needed")
+       for name in ("encryption", "data-integrity", "key-derivation")})
+SSH_USERAUTH = ssh_migration("not-available", entity_authentication=SSH_SIGNATURE)
+# The key files are not protected by any algorithm.
+SSH_STORE = ssh_migration("not-available", **{name.replace("-", "_"): purpose(name, "not-planned", blocked="product")
+                                              for name in ("encryption", "data-integrity", "key-protection")})
 
 
 def ssh_interfaces():
@@ -184,7 +193,7 @@ def ssh_interfaces():
                                        "keys."),
             ("keysStoredIn", "sto-hostkeys"),
             ("trustServiceDependencies", "random-bit-generator"),
-            ("terminatedBy", "workload")] + SSH_MIGRATION,
+            ("terminatedBy", "workload")] + SSH_TRANSPORT,
             refs=guidance(MAN, "Where the operator sets HostKey, KexAlgorithms, Ciphers, MACs and "
                                "HostKeyAlgorithms."),
             endpoints=["ssh://{host}:22"]),
@@ -200,7 +209,7 @@ def ssh_interfaces():
             ("integrationConstraints", "Carried over ssh-transport."),
             ("keysStoredIn", "out-of-band"),
             ("trustServiceDependencies", "none"),
-            ("terminatedBy", "workload")] + SSH_MIGRATION),
+            ("terminatedBy", "workload")] + SSH_USERAUTH),
         iface("sto-hostkeys", "Host private keys (/etc/ssh/ssh_host_*_key)", "storage", [
             ("encryption", "none"), ("keyWrapping", "none"), ("keyWrappingSupported", "none"),
             ("implementingLibrary", SSH_PURL),
@@ -208,7 +217,7 @@ def ssh_interfaces():
             ("integrationConstraints", "Host keys are unencrypted files readable only by root. 'ssh-keygen -A' "
                                        "generates any missing default host key type at installation."),
             ("keysStoredIn", "product-managed"),
-            ("trustServiceDependencies", "none")] + SSH_MIGRATION,
+            ("trustServiceDependencies", "none")] + SSH_STORE,
             endpoints=["file:///etc/ssh/"]),
     ]
 
@@ -290,15 +299,13 @@ def gate_module(version):
         pairs += [("enablementMethod", "software-update"), ("availableFromVersion", "4.3.0")]
         pairs += purpose("key-establishment", "committed", blocked="product",
                          roadmap=GATE_DOCS + "pqc-roadmap")
-    pairs += (purpose("encryption", "available", validated="in-validated-mode")
-              + purpose("data-integrity", "available", validated="in-validated-mode")
-              + purpose("key-derivation", "available", validated="in-validated-mode")
-              # Keys at rest are wrapped with AES-256 inside the HSM: already quantum-resistant.
-              + purpose("key-protection", "available", validated="in-validated-mode")
+    pairs += (purpose("encryption", "no-change-needed", validated="in-validated-mode")
+              + purpose("data-integrity", "no-change-needed", validated="in-validated-mode")
+              + purpose("key-derivation", "no-change-needed", validated="in-validated-mode")
+              + purpose("key-protection", "not-applicable")
               + purpose("entity-authentication", "planned", blocked="standard", roadmap=GATE_DOCS + "pqc-roadmap",
                         verifiers="counterparty", trust="private")
-              + purpose("non-repudiation", "not-planned", blocked="product", verifiers="counterparty",
-                        trust="private"))
+              + purpose("non-repudiation", "not-applicable"))
     return {"type": "library", "bom-ref": "lib:egcm", "name": "ExampleGate Cryptographic Module (embedded HSM)",
             "version": "2.1", "identifiers": ident("pkg:generic/example-networks/egcm@2.1"),
             "properties": props(pairs)}
@@ -348,7 +355,8 @@ def gate_interfaces(version):
             ("integrationConstraints", "Keyed by ike."),
             ("keysStoredIn", "sto-hsm"),
             ("trustServiceDependencies", "none"),
-            ("terminatedBy", "workload")] + esp_enable + cert,
+            ("terminatedBy", "workload")] + esp_enable + cert
+            + purpose("key-establishment", "not-applicable") + purpose("entity-authentication", "not-applicable"),
             refs=guidance(GATE_DOCS + version + "/esp-proposals", "Where the operator sets the ESP proposals.")),
         iface("mgmt-https", "Management web interface and REST API (HTTPS, port 443)", "management", [
             ("protocol", "TLS"), ("protocolVersion", "1.3"),
@@ -384,7 +392,10 @@ def gate_interfaces(version):
             # AES-256 key wrapping needs no change for post-quantum security.
             ("enablementMethod", "already-enabled"),
             ("certificationImpact", "none"),
-            ("trustServiceDependencies", "none")]),
+            ("trustServiceDependencies", "none")]
+            + purpose("key-protection", "no-change-needed", validated="in-validated-mode")
+            + purpose("key-establishment", "not-applicable") + purpose("entity-authentication", "not-applicable")
+            + purpose("key-derivation", "not-applicable")),
     ]
 
 

@@ -645,14 +645,14 @@ A policy reads facts from one or more CBOMs and produces a dated result. The res
 | Policy                                           | Version | What it decides                                                                                                            |
 |-------------------------------|------------|---------------------------------------------------------|
 | `algorithm-transition` | 0.8     | Whether each algorithm is acceptable on a date, following the transition schedule in NIST IR 8547 (final)                  |
-| `readiness-gap`        | 0.8     | For each interface and purpose, the gap between what the product can do, what the deployment permits and what was observed |
+| `readiness-gap`        | 0.9     | For each interface and purpose, the gap between what the product can do, what the deployment permits and what was observed |
 | `edge-posture`         | 0.7     | The post-quantum posture of a connection, read from the records of both its ends                                           |
 
 | Result                                                                         | Documents read                                 | Summary on 25 October 2026                                                                                 |
 |---------------------------|------------------------|------------------------------------------------|
 | [`result-algorithm-transition-keycloak-product.json`](../../docs/methodology/examples/results/result-algorithm-transition-keycloak-product.json)  | the Keycloak product record                    | 81 acceptable, 48 of indeterminate strength, 13 decided by the peer, 2 not fixed by the product, 15 not applicable |
 | [`result-algorithm-transition-sso-prod-observed.json`](../../docs/methodology/examples/results/result-algorithm-transition-sso-prod-observed.json) | the observed deployment record                 | 15 acceptable, 3 of indeterminate strength, 13 not applicable                                              |
-| [`result-readiness-gap-sso-prod.json`](../../docs/methodology/examples/results/result-readiness-gap-sso-prod.json)                 | the product record and both deployment records | 1 enabled but not negotiated, 14 not capable, 4 unprotected, 1 unknown, 4 not applicable, 4 not deployed   |
+| [`result-readiness-gap-sso-prod.json`](../../docs/methodology/examples/results/result-readiness-gap-sso-prod.json)                 | the product record and both deployment records | 1 enabled but not negotiated, 12 not capable, 4 unprotected, 1 unknown, 6 not applicable, 4 not deployed   |
 | [`result-edge-posture-sso-db.json`](../../docs/methodology/examples/results/result-edge-posture-sso-db.json)                    | the Keycloak records and the PostgreSQL record | Key establishment is limited by Keycloak's end; for entity authentication neither end permits post-quantum |
 
 To reproduce a result, run from `docs/methodology/`:

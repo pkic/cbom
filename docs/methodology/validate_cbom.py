@@ -174,7 +174,7 @@ def ver_tuple(s):
 # it for group keys; C17 rejects it everywhere else. See decision 0013.
 ATTRIBUTE_CONSTRAINTS = ("present", "minCount", "enum", "enumFull", "enumRef",
                          "startsWith", "literals", "literalStages", "refersToCited",
-                         "refersToLocal", "inSubjectList")
+                         "refersToLocal", "inSubjectList", "contradictedBy")
 PRODUCT_CONSTRAINTS = ("minInterfaces", "minInterfacesOfType", "minProviders",
                        "subjectIdentified", "productAttribute", "enumRef",
                        "orDeclaredAbsent", "absenceEnumRef", "absenceConditions",
@@ -1584,6 +1584,21 @@ def in_scope_keys(rule, profile):
     return set((profile.get("scope") or {}).get(scope_key) or [])
 
 
+def contradiction(iface, entry, member, key):
+    """What the interface itself states against the value of a group entry, or None.
+
+    'contradictedBy' lists, per value and per key, the interface attributes that must not name anything. A producer
+    who answers that a purpose does not arise, and names an algorithm for it, has made two statements of which one
+    is wrong (decision 0030). 'none' and an attribute that is not stated contradict nothing."""
+    value = entry.get(member["attribute"])
+    table = (member["constraint"].get("contradictedBy") or {}).get(value) or {}
+    for attr in table.get(key, []):
+        named = [v for v in _as_list(iface.get(attr)) if v != "none"]
+        if named:
+            return "= %r, but the interface states %s %s" % (value, attr, ", ".join(map(str, named[:3])))
+    return None
+
+
 def check_group_rule(iface, rule, profile):
     """Evaluate a repeated group keyed by a controlled vocabulary.
 
@@ -1628,6 +1643,10 @@ def check_group_rule(iface, rule, profile):
             if member.get("forKeys") and key not in member["forKeys"]:
                 continue
             ok, state, detail = check_rule(entry, member, profile)
+            if ok and state == "value":
+                clash = contradiction(iface, entry, member, key)
+                if clash:
+                    ok, detail = False, clash
             rows.append({"id": "%s[%s]" % (member["_qid"], key), "level": member["level"],
                          "attribute": member["attribute"], "ok": ok,
                          "state": state, "detail": detail})

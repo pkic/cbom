@@ -49,9 +49,16 @@ def ident(purl):
     return [{"party": "party:document-author", "identities": [{"scheme": "purl", "value": purl}]}]
 
 
-def capability(rows):
+PURPOSES = ("key-establishment", "encryption", "entity-authentication", "data-integrity", "non-repudiation",
+            "key-protection", "key-derivation")
+N = ("no-change-needed", None)
+
+
+def capability(by_purpose):
+    """One entry per purpose. A purpose that is not named does not arise at the interface."""
     out = []
-    for purpose, status, blocker in rows:
+    for purpose in PURPOSES:
+        status, blocker = by_purpose.get(purpose, ("not-applicable", None))
         out.append(("capabilityByPurpose:%s:capabilityStatus" % purpose, status))
         if blocker:
             out.append(("capabilityByPurpose:%s:blockedBy" % purpose, blocker))
@@ -68,7 +75,7 @@ FRAME = ("integrationConstraints", "The largest application payload is 242 bytes
          "so neither fits a frame.")
 
 
-def radio(provider_location):
+def radio(provider_location, by_purpose):
     return iface("radio-lorawan", "LoRaWAN radio link (uplink and downlink)", "interconnect", [
         ("protocol", "LoRaWAN"), ("protocolVersion", "1.0.4"),
         ("endpointRole:client", "endpoint:sensor"), ("endpointRole:server", "endpoint:network-server"),
@@ -77,32 +84,31 @@ def radio(provider_location):
         ("authenticationSupported", "AES-128-CMAC"),
         ("algorithmSelection", "None: the algorithms are fixed by the LoRaWAN specification"), FRAME,
         ("keysStoredIn", "sto-keys"), ("terminationOptions", "device"),
-        ("executionEnvironment", provider_location)])
+        ("executionEnvironment", provider_location)] + capability(by_purpose))
 
 
 # --- S1: no update path -----------------------------------------------------------------------
 S1 = {"serial": "10700001-5e45-4e01-9a01-000000000001", "sbom": "10700001-5e45-4e01-9a01-0000000000b1",
       "purl": "pkg:generic/example-sensors/soil-sensor-s1@1.3.0",
       "fw": "pkg:generic/example-sensors/s1-firmware@1.3.0"}
-S1_CAP = [("key-establishment", "not-planned", "hardware"), ("encryption", "available", None),
-          ("entity-authentication", "not-planned", "hardware"), ("data-integrity", "available", None),
-          ("non-repudiation", "not-planned", "product"), ("key-protection", "not-planned", "hardware"),
-          ("key-derivation", "available", None)]
+# The radio uses symmetric keys only. Nothing protects the keys in flash, and the hardware offers no way to.
+S1_RADIO = {"encryption": N, "entity-authentication": N, "data-integrity": N, "key-derivation": N}
+S1_STORE = {p: ("not-planned", "hardware") for p in ("encryption", "data-integrity", "key-protection")}
 
 # --- S2: updatable over the air -----------------------------------------------------------------
 S2 = {"serial": "10700002-5e45-4e01-9a01-000000000001", "sbom": "10700002-5e45-4e01-9a01-0000000000b1",
       "purl": "pkg:generic/example-sensors/soil-sensor-s2@2.0.1",
       "fw": "pkg:generic/example-sensors/s2-firmware@2.0.1"}
-S2_CAP = [("key-establishment", "not-planned", "standard"), ("encryption", "available", None),
-          ("entity-authentication", "planned", "standard"), ("data-integrity", "available", None),
-          ("non-repudiation", "planned", "standard"), ("key-protection", "available", None),
-          ("key-derivation", "available", None)]
+S2_RADIO = S1_RADIO
+# The update image is signed with ECDSA.
+S2_UPDATE = {"encryption": N, "entity-authentication": ("planned", "standard"), "data-integrity": N,
+             "non-repudiation": ("planned", "standard"), "key-derivation": N}
+S2_STORE = {"encryption": N, "data-integrity": N, "key-protection": N}
 
 
-def library(ref, name, version, purl, cap, enablement, transitionMode, extra=()):
+def library(ref, name, version, purl, enablement, transitionMode, extra=()):
     return {"type": "library", "bom-ref": ref, "name": name, "version": version,
-            "properties": props([("enablementMethod", enablement), ("transitionMode", transitionMode)] + list(extra)
-                                + capability(cap)),
+            "properties": props([("enablementMethod", enablement), ("transitionMode", transitionMode)] + list(extra)),
             "identifiers": ident(purl)}
 
 
@@ -149,16 +155,16 @@ def sbom(m, model, version, libs):
 
 
 def s1():
-    libs = [library("lib:s1-firmware", "S1 firmware and LoRaWAN stack (illustrative)", "1.3.0", S1["fw"], S1_CAP,
+    libs = [library("lib:s1-firmware", "S1 firmware and LoRaWAN stack (illustrative)", "1.3.0", S1["fw"],
                     "not-available", "switch-over")]
     comps = libs + [
-        radio("mcu-internal"),
+        radio("mcu-internal", S1_RADIO),
         iface("sto-keys", "LoRaWAN root key (AppKey) and device identity", "storage", [
             ("encryption", "none"), ("keyWrapping", "none"),
             ("algorithmSelection", "Not applicable"),
             ("integrationConstraints", "The root key is written at manufacture into the microcontroller's internal "
                                        "flash, with read-out protection set."),
-            ("keyReplaceable", "not-replaceable"), ("keyProvisioning", "factory-injected")])]
+            ("keyReplaceable", "not-replaceable"), ("keyProvisioning", "factory-injected")] + capability(S1_STORE))]
     subject_props = [("coverage", "all"), ("subjectType", "product"),
                      ("absent:management-interface", "no-configuration-surface"),
                      ("updateMechanism", "none"), ("updateSupportStatus", "never-offered"),
@@ -169,10 +175,10 @@ def s1():
 
 
 def s2():
-    libs = [library("lib:s2-firmware", "S2 firmware and LoRaWAN stack (illustrative)", "2.0.1", S2["fw"], S2_CAP,
+    libs = [library("lib:s2-firmware", "S2 firmware and LoRaWAN stack (illustrative)", "2.0.1", S2["fw"],
                     "software-update", "side-by-side", [("availableFromVersion", "unreleased")])]
     comps = libs + [
-        radio("secure-element"),
+        radio("secure-element", S2_RADIO),
         iface("upd-fuota", "Firmware update over the air (LoRaWAN FUOTA)", "management", [
             ("protocol", "LoRaWAN FUOTA"), ("protocolVersion", "1.0.0"),
             ("endpointRole:client", "endpoint:sensor"), ("endpointRole:server", "endpoint:fuota-server"),
@@ -186,13 +192,13 @@ def s2():
             ("updateAuthoritySupported", ["platform", "vendor"]),
             ("updateVerificationAlgorithm", "ECDSA-P-256-SHA-256"), ("verifierReplaceable", "bootloader-update"),
             ("keysStoredIn", "sto-keys"), ("terminationOptions", "device"),
-            ("executionEnvironment", "secure-element")]),
+            ("executionEnvironment", "secure-element")] + capability(S2_UPDATE)),
         iface("sto-keys", "LoRaWAN root key and firmware verification key, in a secure element", "storage", [
             ("encryption", "AES-128-CCM"), ("keyWrapping", "AES-128-KW"),
             ("algorithmSelection", "Not applicable"),
             ("integrationConstraints", "The secure element holds the root key and the firmware verification key, "
                                        "which a signed update can replace."),
-            ("keyReplaceable", "software-update"), ("keyProvisioning", "provisioned-at-onboarding")])]
+            ("keyReplaceable", "software-update"), ("keyProvisioning", "provisioned-at-onboarding")] + capability(S2_STORE))]
     subject_props = [("coverage", "all"), ("subjectType", "product"),
                      ("updateMechanism", "remote-managed"), ("updateSupportStatus", "supported"),
                      ("resourceLimits", "flash=262144 ram=65536 frame=242"),

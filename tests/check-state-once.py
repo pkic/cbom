@@ -63,4 +63,27 @@ before = effective(copy.deepcopy(doc))
 lib = S.state_once(doc)["inventories"][0]["components"][0]
 report([p["name"] for p in lib["properties"]] == [S.P + "executionEnvironment"] and effective(doc) == before,
        "a shared fact moves, and a fact that one interface does not state stays where it is")
+
+
+def purpose(name, status):
+    return prop("capabilityByPurpose:%s:capabilityStatus" % name, status)
+
+
+def shared(*statuses):
+    """The status that the library ends up with when its interfaces state these."""
+    refs = [chr(97 + i) for i in range(len(statuses))]
+    d = {"specVersion": "2.0", "inventories": [{"subject": {}, "components": [{"type": "library", "bom-ref": "lib"}] + [
+        {"type": "service", "bom-ref": r, "properties": [prop("interfaceType", "service"), purpose("encryption", s)]}
+        for r, s in zip(refs, statuses)]}], "dependencies": [{"ref": "lib", "provides": refs}]}
+    was = effective(copy.deepcopy(d))
+    lib_ = S.state_once(d)["inventories"][0]["components"][0]
+    return [p["value"] for p in lib_.get("properties", [])] if effective(d) == was else "changed"
+
+
+report(shared("not-planned", "not-planned", "not-planned") == [], "a library never carries not-planned")
+report(shared("not-planned", "not-planned", "not-planned", "available", "available") == ["available"],
+       "the most common value that may move is the one that moves")
+report(shared("not-applicable", "not-applicable", "available") == [] and
+       shared("not-applicable", "not-applicable") == ["not-applicable"],
+       "not-applicable moves only if it holds for every interface of the library")
 sys.exit(1 if failures else 0)

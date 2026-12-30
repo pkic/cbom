@@ -620,8 +620,11 @@ class, and `not-applicable` means that no algorithm is applied for that purpose 
 Proposed. Report `not-applicable` for key establishment and entity authentication on a storage interface. Add
 SCRAM-SHA-256 to the classification set as not quantum-vulnerable, and decide whether a symmetric method meets the
 target or needs a class of its own. Correct the published result in the same change.
-From policy version 0.8 on, the second result is `unknown` and names SCRAM-SHA-256 (R2-59). It no longer misleads, but
-the question of how to classify a symmetric method stays open.
+Applied in readiness-gap 0.9, on 30 December 2026 (decision 0030). The policy now reads the two new values of
+`capabilityStatus`. A storage interface is `not-applicable` for key establishment and entity authentication, and the
+published result is corrected. Password login with SCRAM-SHA-256 meets the target, because the product record states
+`no-change-needed`. Still to decide: whether the classification set should list SCRAM-SHA-256. Without a product record,
+the policy still reports `unknown` for it.
 
 **R2-57 — Whether a CBOM states how strong each finding is.**
 From: discussion #134, 13 to 24 December 2026. Settled: a CBOM should record the tool, its version, its inputs and
@@ -725,11 +728,11 @@ the CBOM itself has no value for this. The examples therefore write `not-planned
 purpose that the supplier has decided not to migrate and for a purpose that does not arise. For example, the
 interface that stores nginx's server key states that key establishment is not planned. A buyer reads this as a
 refusal. Across the conforming example records, 260 entries have this value.
-Proposed. Add `not-applicable` to the vocabulary of `capabilityStatus`. It needs no `blockedBy`. Every purpose still has
-an entry, so an omission stays visible. An interface that could protect its traffic and does not, such as plain
-HTTP, keeps `not-planned`, because there the supplier has made a choice. The alternative is to let an interface leave
-out a purpose that does not arise. That gives a smaller file, but a reader can no longer tell an answer from an
-omission. Decide this together with R2-56, which raises the same point for the readiness-gap policy. Not yet applied.
+Proposed, and applied on 30 December 2026 (decision 0030). `capabilityStatus` has two more values. `not-applicable` means
+that the purpose does not arise at the interface. `no-change-needed` means that only symmetric or hash-based algorithms,
+passwords or physical protection serve it. Neither needs a blocker. Every purpose still has an entry. An interface that
+could protect its traffic and does not, such as plain HTTP, keeps `not-planned`. The validator rejects `not-applicable`
+if the interface names an algorithm for that purpose. All example records were checked again and corrected.
 
 **R2-61 — Implementation facts of a product that is its own implementation.**
 From: the same review. Settled: a fact about the implementation is stated once, on the library that provides the

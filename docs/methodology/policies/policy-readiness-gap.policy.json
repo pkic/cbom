@@ -2,7 +2,7 @@
   "policyFormat": "pkic.cbom.policy",
   "policyFormatVersion": "0.2",
   "policyId": "pkic.example.policy.readiness-gap",
-  "version": "0.8",
+  "version": "0.9",
   "title": "Post-quantum readiness gap, one interface at a time",
   "status": "illustrative",
   "interpretation": "interpretive",
@@ -51,17 +51,23 @@
     }
   },
   "classes": {
-    "target-met": "Every value observed (or, without an observation, configured) meets the target.",
+    "target-met": "Every value observed (or, without an observation, configured) meets the target, or the product record states that this purpose needs no change and no value is quantum-vulnerable.",
     "enabled-not-negotiated": "The deployment permits a target value, and at least one session was seen to negotiate a value that does not meet it. The limit is the other endpoint, a fallback path, or this endpoint's own preference for another value. The class does not say which.",
     "capable-not-enabled": "The product can do it, and the deployment does not permit it. The operator acts, by configuration.",
     "not-capable": "The product cannot do it. The supplier acts, or the product is upgraded or replaced; the product record says what blocks it.",
-    "not-applicable": "No algorithm is applied for this purpose at this interface.",
+    "not-applicable": "No algorithm is applied for this purpose at this interface, or the product record states that the purpose does not arise there.",
     "unknown": "A stage needed to decide is missing or declares the value unknown, or the classification set does not know an algorithm name that decides the class. The finding then lists the name and the classes that are possible.",
     "capable": "The product can do it. No deployment record was supplied, so whether it is enabled is not evidenced.",
     "unprotected": "The interface applies no cryptography at all at the latest stage supplied. Its traffic is exposed whatever the product can do.",
     "not-deployed": "The product has the interface and the deployment records do not: it is not configured in this deployment."
   },
   "changelog": [
+    {
+      "version": "0.9",
+      "date": "2026-12-30",
+      "kind": "editorial",
+      "summary": "Reads the two values added to capabilityStatus (decision 0030, R2-56 and R2-60). 'not-applicable' in the product record gives the class of the same name, and 'no-change-needed' gives target-met unless a value is quantum-vulnerable. In the published result, key establishment and entity authentication at the realm key store move from not-capable to not-applicable."
+    },
     {
       "version": "0.8",
       "date": "2026-12-28",

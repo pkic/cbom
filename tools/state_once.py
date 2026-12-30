@@ -31,6 +31,18 @@ def _facts(component):
     return out
 
 
+def _may_move(key, value, count, users):
+    """Whether a value that `count` of a library's interfaces share may be written on the library.
+
+    A library that supports ML-KEM must not carry "key establishment: not planned" because most interfaces of the
+    product do not use it. That is a statement about the product, and it stays on the interfaces. "Not applicable"
+    moves only if it holds for every interface that the library provides (decision 0030)."""
+    if not key.startswith("purpose:"):
+        return True
+    status = next((v for n, v in value if n.endswith(":capabilityStatus")), None)
+    return status != "not-planned" and (status != "not-applicable" or count == users)
+
+
 def state_once(doc):
     """Move each shared fact to its library. Changes the document in place and returns it."""
     components = {c["bom-ref"]: c for c in doc["inventories"][0]["components"]}
@@ -46,9 +58,11 @@ def state_once(doc):
             # that nobody made for it.
             if key in stated or any(key not in f for f in facts):
                 continue
-            value, count = collections.Counter(tuple(f[key]) for f in facts).most_common(1)[0]
-            if count < 2:
+            shared = [(v, n) for v, n in collections.Counter(tuple(f[key]) for f in facts).most_common()
+                      if n > 1 and _may_move(key, v, n, len(users))]
+            if not shared:
                 continue
+            value = shared[0][0]
             moved += [{"name": n, "value": v} for n, v in value]
             names = {n for n, _ in value}
             for user, f in zip(users, facts):

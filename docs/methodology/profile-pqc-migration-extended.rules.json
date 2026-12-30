@@ -150,7 +150,17 @@
             "entity-authentication",
             "non-repudiation"
           ],
-          "note": "Who must be able to verify the signature. SHOULD, because no producer reports it yet; the extended depth stays reachable."
+          "note": "Who must be able to verify the signature. SHOULD, because no producer reports it yet; the extended depth stays reachable.",
+          "requiredWhen": {
+            "attribute": "capabilityStatus",
+            "in": [
+              "available",
+              "committed",
+              "planned",
+              "under-evaluation",
+              "not-planned"
+            ]
+          }
         },
         {
           "id": "G1.6",
@@ -164,7 +174,17 @@
             "entity-authentication",
             "non-repudiation"
           ],
-          "note": "The kind of trust anchor under which the product accepts the other party's credentials."
+          "note": "The kind of trust anchor under which the product accepts the other party's credentials.",
+          "requiredWhen": {
+            "attribute": "capabilityStatus",
+            "in": [
+              "available",
+              "committed",
+              "planned",
+              "under-evaluation",
+              "not-planned"
+            ]
+          }
         }
       ],
       "note": "Adds two members to the inherited capability group, asked for the signing purposes only. Asking for more facts is a tightening; at SHOULD no verdict changes."
@@ -472,6 +492,17 @@
         {
           "kind": "relaxing",
           "summary": "pci-pts-hsm added to productCertificationVocabulary. A record that used the value before failed P2 and now conforms."
+        }
+      ]
+    },
+    {
+      "version": "0.3",
+      "date": "2026-12-30",
+      "summary": "Follows the two values added to capabilityStatus in pqc-migration (decision 0030). The version is unchanged because no release has been published.",
+      "changes": [
+        {
+          "kind": "relaxing",
+          "summary": "G1.5 and G1.6 are not asked for where the purpose is 'no-change-needed' or 'not-applicable', because there is then no signature to verify."
         }
       ]
     }

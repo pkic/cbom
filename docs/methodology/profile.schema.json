@@ -579,6 +579,21 @@
           "pattern": "^[a-z][A-Za-z0-9]*$",
           "$comment": "The value is one of the values the record declares in the named attribute of its subject, such as a zone from the system's zones."
         },
+        "contradictedBy": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z0-9]*$"
+              },
+              "minItems": 1
+            }
+          },
+          "$comment": "For a member of a group rule. Per value and per key of the group, the attributes of the interface that must not name anything other than 'none'. The rule fails where one does, because the record then makes two statements of which one is wrong."
+        },
         "coversCitedInterfaces": {
           "const": true,
           "$comment": "Every interface of every cited record supplied to the evaluator is the target of some correspondsTo in this record."

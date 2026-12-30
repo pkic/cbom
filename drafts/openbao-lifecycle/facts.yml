@@ -119,13 +119,24 @@ interfaces:
       - >-
         There is no ML-KEM key type. An application that asks for one gets 'unknown key type'. RSA is the only
         asymmetric type that can encrypt. The project's roadmap lists ML-KEM as missing here.
+      - A key that is imported travels under an RSA-4096 wrapping key, according to the API documentation. This was not tested.
       - >-
         A key can leave OpenBao only if it was made with exportable=true or allow_plaintext_backup=true. Both are off
         by default, and neither can be switched off again for that key.
       - Besides these key operations it encrypts, decrypts, signs and verifies for the caller.
     keysStoredIn: sto-storage
     trustServiceDependencies: random-bit-generator
-    capable: [data-integrity, non-repudiation]
+    capable:
+      key-establishment:
+        status: planned
+        blockedBy: product
+        roadmapRef: https://openbao.org/community/rfcs/pqc/
+      encryption: no-change-needed
+      entity-authentication: no-change-needed
+      data-integrity: no-change-needed
+      non-repudiation: available
+      key-protection: no-change-needed
+      key-derivation: no-change-needed
     defaultState: disabled
     uses: [svc-api, sto-storage]
     guidance:
@@ -166,7 +177,9 @@ interfaces:
       - The caller gets the private key of an issued certificate. OpenBao does not keep it.
     keysStoredIn: sto-storage
     trustServiceDependencies: random-bit-generator
-    capable: [entity-authentication, data-integrity, non-repudiation]
+    capable:
+      entity-authentication: available
+      non-repudiation: available
     defaultState: disabled
     uses: [svc-api, sto-storage]
     guidance:
@@ -198,7 +211,15 @@ interfaces:
     keysStoredIn: sto-storage
     trustServiceDependencies: random-bit-generator
     terminatedBy: workload
-    capable: [key-establishment, encryption, key-derivation]
+    capable:
+      key-establishment: available
+      encryption: no-change-needed
+      entity-authentication:
+        status: planned
+        blockedBy: product
+        roadmapRef: https://openbao.org/community/rfcs/pqc/
+      data-integrity: no-change-needed
+      key-derivation: no-change-needed
     defaultState: enabled
     uses: [sto-storage]
 
@@ -219,7 +240,10 @@ interfaces:
     transitionMode: unknown
     keysStoredIn: out-of-band
     trustServiceDependencies: random-bit-generator
-    capable: none
+    capable:
+      encryption: no-change-needed
+      data-integrity: no-change-needed
+      key-protection: no-change-needed
     defaultState: enabled
 
 references:

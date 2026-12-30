@@ -73,9 +73,9 @@ The meaning and the permitted values of each attribute are on the
 
 | Key | What the kit does with it |
 |---|---|
-| `capable: tls` | States that a post-quantum option is available for the five purposes that TLS has. Use it only if this is true for your build, for the signature of the certificate too |
-| `capable: none` | States that no purpose has a post-quantum option |
-| `capable: [encryption, data-integrity]` | States it for the purposes in the list only. The others are `key-establishment`, `entity-authentication`, `key-derivation`, `non-repudiation` and `key-protection` |
+| `capable: tls` | For an interface that uses TLS or SSH. Key establishment and entity authentication are `available`. Encryption, data integrity and key derivation are `no-change-needed`. Use it only if both statements are true for your build, for the signature of the certificate too |
+| `capable: unprotected` | For a connection that uses no cryptography. The same five purposes are `not-planned` |
+| `capable:` with a list | The status of each purpose that arises at the interface, for example `encryption: no-change-needed`. A purpose that you do not name is written as `not-applicable` |
 | `library: provides` | The interfaces that the library implements. An interface whose `implementingLibrary` is the library's package URL is added to the list |
 | `interface-defaults` | Facts that are the same for every interface. An interface can state its own value |
 | `uses` | The other interfaces that this one depends on, such as the storage of its key |
@@ -84,11 +84,33 @@ The meaning and the permitted values of each attribute are on the
 
 Write every fact on its interface in `facts.yml`. If most interfaces of a library share a fact about the implementation,
 such as `executionEnvironment` or a capability, the kit writes it once on the library, and the interfaces inherit it. An
-interface keeps only a value that differs. The validator reads both forms in the same way.
+interface keeps only a value that differs. `not-planned` always stays on the interface, because it says something about
+the product and not about the library. The validator reads both forms in the same way.
 
-For a purpose without a post-quantum option, the kit writes `not-planned`. For an available one, it writes that no
-validated mode exists. If this is wrong for your product, for example because its module is FIPS 140-3 validated, please
-open an issue. The kit does not cover that case yet.
+The seven purposes are `key-establishment`, `encryption`, `entity-authentication`, `data-integrity`, `key-derivation`,
+`non-repudiation` and `key-protection`. Give each one that arises one of these statuses:
+
+| Status | Use it if |
+|---|---|
+| `available` | A post-quantum algorithm can be used today, possibly after a change of configuration |
+| `no-change-needed` | Only symmetric or hash-based algorithms, passwords or physical protection serve the purpose. Do not use it for an algorithm that must be replaced for another reason, such as MD5 |
+| `committed`, `planned`, `under-evaluation` | A change is needed, and the project has said that it will make it, plans it or is looking at it. Add `blockedBy` and `roadmapRef` if you can |
+| `not-planned` | A change is needed and nobody has announced one. This includes traffic or stored data without protection |
+
+If a status needs more than one word, write it as a list:
+
+```yaml
+    capable:
+      key-establishment:
+        status: planned
+        blockedBy: product
+        roadmapRef: https://example.org/roadmap
+      encryption: no-change-needed
+```
+
+Without `blockedBy`, the kit writes `product`. For an available purpose it writes that no validated mode exists. If this
+is wrong for your product, for example because its module is FIPS 140-3 validated, please open an issue. The kit does not
+cover that case yet.
 
 ### Values from the measurement
 

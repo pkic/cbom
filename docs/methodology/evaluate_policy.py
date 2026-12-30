@@ -217,6 +217,10 @@ def meets(policy_target, name, classify):
     return not fams or cls.get("family") in fams
 
 
+def quantum_vulnerable(name, classify):
+    return bool((classify(name) or {}).get("quantumVulnerable"))
+
+
 def unclassified(values, classify):
     """The algorithm names among the values that the classification set does not know."""
     out = []
@@ -295,6 +299,10 @@ def readiness_gap(policy, docs, date, registry):
             latest_iface = o or c
             stages_present = [v for v in (vp, vc, vo) if v]
 
+            status = entry.get("capabilityStatus")
+            # The producer's statement that nothing has to change does not stand against a quantum-vulnerable name.
+            exposed = sorted({v for v in capability + vc + vo if quantum_vulnerable(v, classify)})
+
             def decide(met):
                 """The class and an optional note, for one way of judging whether a name meets the target."""
                 if (conf or obs) and not (c or o):
@@ -304,11 +312,15 @@ def readiness_gap(policy, docs, date, registry):
                     return "unprotected", None
                 if stages_present and all(v == ["none"] for v in stages_present):
                     return "not-applicable", None
+                if status == "not-applicable" and not (latest and latest != ["none"]):
+                    return "not-applicable", None
                 if latest and latest != ["none"] and all(met(v) for v in latest):
                     return "target-met", None if o else "configured, not observed"
+                if status == "no-change-needed" and not exposed:
+                    return "target-met", "the product record states that this purpose needs no change"
                 if c and any(met(v) for v in vc) and o and not all(met(v) for v in vo):
                     return "enabled-not-negotiated", None
-                if any(met(v) for v in capability) or entry.get("capabilityStatus") == "available":
+                if any(met(v) for v in capability) or status == "available":
                     return ("capable-not-enabled" if (c or o) else "capable"), None
                 if p is None:
                     return "unknown", "no product record to say what the product can do"
@@ -321,6 +333,8 @@ def readiness_gap(policy, docs, date, registry):
             if possible:
                 cls, note = "unknown", "the classification set does not know every name that decides the class"
                 finding["possibleClasses"] = possible
+            if status == "no-change-needed" and exposed:
+                note = "the product record states that no change is needed, but %s is quantum-vulnerable" % exposed[0]
             if note:
                 finding["note"] = note
             if cls in ("not-capable", "capable", "capable-not-enabled") and entry:

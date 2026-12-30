@@ -558,7 +558,7 @@
   "pqc-migration#G1": {
    "title": "Give a post-quantum status for every cryptographic purpose",
    "why": "Key establishment may be ready while authentication is not. One answer for the whole interface would hide that.",
-   "how": "Add an entry for each purpose that is named here. Where the capability is not available yet, also say what blocks it. Answer not-planned where nothing is planned.",
+   "how": "Add an entry for each purpose that is named here. Where a change is needed and not yet available, also say what blocks it. Answer not-planned where a change is needed and nothing is planned, no-change-needed where only symmetric or hash-based algorithms are used, and not-applicable where the purpose does not arise at the interface.",
    "place": "interface-properties",
    "properties": {
     "capabilityByPurpose:{purpose}:capabilityStatus": "planned",
@@ -568,7 +568,7 @@
   "pqc-migration#G1.1": {
    "title": "State the capability status of this purpose",
    "why": "The reader plans around what exists now and what is only planned.",
-   "how": "Choose available only if a customer can use it today. Do not give a date.",
+   "how": "Choose available only if a customer can use a post-quantum algorithm today. Do not choose not-applicable if the interface names an algorithm for this purpose. Do not give a date.",
    "place": "interface-properties",
    "properties": {
     "capabilityByPurpose:{purpose}:capabilityStatus": "available"

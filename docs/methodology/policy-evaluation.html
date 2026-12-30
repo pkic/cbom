@@ -93,7 +93,7 @@ nav: policyeval
     <thead><tr><th>Artefact</th><th>File (in <code>docs/methodology/</code>)</th><th>What it is</th></tr></thead>
     <tbody>
       <tr><td>Policy format</td><td><code>policy.schema.json</code></td><td>The structure of a policy: identifier, version, status, source, method, its status and interpretation, a classification of algorithm names or a shared classification set pinned by digest, and either a dated schedule or a set of targets per purpose.</td></tr>
-      <tr><td>Readiness-gap policy</td><td><code>policies/policy-readiness-gap.policy.json</code></td><td>Example policy <code>pkic.example.policy.readiness-gap</code>, version 0.8, method <code>readiness-gap</code>.</td></tr>
+      <tr><td>Readiness-gap policy</td><td><code>policies/policy-readiness-gap.policy.json</code></td><td>Example policy <code>pkic.example.policy.readiness-gap</code>, version 0.9, method <code>readiness-gap</code>.</td></tr>
       <tr><td>Algorithm-transition policy</td><td><code>policies/policy-algorithm-transition.policy.json</code></td><td>Example policy <code>pkic.example.policy.algorithm-transition</code>, version 0.8, method <code>algorithm-transition</code>.</td></tr>
       <tr><td>Edge-posture policy</td><td><code>policies/policy-edge-posture.policy.json</code></td><td>Example policy <code>pkic.example.policy.edge-posture</code>, version 0.7, method <code>edge-posture</code>.</td></tr>
       <tr><td>Classification format</td><td><code>classification.schema.json</code></td><td>The structure of a shared classification set: the family, security strength and quantum vulnerability of each algorithm name. Facts only; no judgement.</td></tr>
@@ -138,7 +138,7 @@ nav: policyeval
       <tr><td><code>not-capable</code></td><td>The product cannot do it. The product record says what blocks it.</td><td>The supplier, or the operator by upgrading or replacing the product.</td></tr>
       <tr><td><code>unprotected</code></td><td>The interface applies no cryptography at all at the latest stage supplied.</td><td>Not fixed by the class. The traffic is exposed whatever the product can do.</td></tr>
       <tr><td><code>not-deployed</code></td><td>The product has the interface, and the deployment records do not.</td><td>Nobody, in this deployment.</td></tr>
-      <tr><td><code>not-applicable</code></td><td>No algorithm does this job at this interface.</td><td>Nobody.</td></tr>
+      <tr><td><code>not-applicable</code></td><td>No algorithm does this job at this interface, or the product record says that the job does not arise there.</td><td>Nobody.</td></tr>
       <tr><td><code>unknown</code></td><td>A stage needed to decide is missing, or declares the value unknown, or the classification set does not know an algorithm name that decides the class. The finding then lists the name.</td><td>Whoever can supply the missing record, or the maintainer of the classification set.</td></tr>
     </tbody>
   </table>
@@ -165,7 +165,7 @@ nav: policyeval
   <table>
     <thead><tr><th>Result (in <code>examples/results/</code>)</th><th>Records read</th><th>Summary</th></tr></thead>
     <tbody>
-      <tr><td><code>result-readiness-gap-sso-prod.json</code></td><td>product, configured and observed records</td><td>28 findings: 14 <code>not-capable</code>, 4 <code>unprotected</code>, 4 <code>not-deployed</code>, 4 <code>not-applicable</code>, 1 <code>enabled-not-negotiated</code>, 1 <code>unknown</code>.</td></tr>
+      <tr><td><code>result-readiness-gap-sso-prod.json</code></td><td>product, configured and observed records</td><td>28 findings: 12 <code>not-capable</code>, 6 <code>not-applicable</code>, 4 <code>unprotected</code>, 4 <code>not-deployed</code>, 1 <code>enabled-not-negotiated</code>, 1 <code>unknown</code>.</td></tr>
       <tr><td><code>result-algorithm-transition-keycloak-product.json</code></td><td>product record</td><td>159 findings. 81 algorithms are acceptable on the evaluation date, and 48 are <code>indeterminate-strength</code> because their names do not give the key size or curve. 75 of the acceptable values are quantum-vulnerable and become deprecated after 2030: 8 at 112 bits and 67 at 128 bits or more. 13 values are <code>decided-by-peer</code>, 2 are <code>not-fixed-by-product</code>, and 15 are <code>not-applicable</code>.</td></tr>
       <tr><td><code>result-algorithm-transition-sso-prod-observed.json</code></td><td>observed record</td><td>31 findings. 15 algorithms are acceptable on the evaluation date, and 3 (RSA-PKCS1-1.5-SHA-256) are <code>indeterminate-strength</code>. 9 of the acceptable values are quantum-vulnerable and become deprecated after 2030: 3 at 112 bits (RSA-2048) and 6 at 128 bits or more. 13 values are <code>not-applicable</code>.</td></tr>
       <tr><td><code>result-edge-posture-sso-db.json</code></td><td>the Keycloak product, configured and observed records, and the database team's configured record</td><td>2 findings for the connection from Keycloak to PostgreSQL. Key establishment is <code>limited-by-end</code>: the database permits X25519MLKEM768, and Keycloak's <code>int-db</code> does not, because its Java provider is blocked (planned, JEP 527). Entity authentication is <code>neither-end-permits</code>.</td></tr>

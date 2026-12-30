@@ -131,7 +131,7 @@ interfaces:
     keysStoredIn: none
     trustServiceDependencies: none
     terminatedBy: none
-    capable: none
+    capable: unprotected
     defaultState: enabled
 
   svc-basic:
@@ -162,7 +162,8 @@ interfaces:
     keysStoredIn: out-of-band
     trustServiceDependencies: none
     terminatedBy: workload
-    capable: entity-authentication
+    capable:
+      entity-authentication: no-change-needed
     defaultState: disabled
     guidance:
       url: https://nginx.org/en/docs/http/ngx_http_auth_basic_module.html
@@ -217,7 +218,7 @@ interfaces:
     keysStoredIn: none
     trustServiceDependencies: none
     terminatedBy: none
-    capable: none
+    capable: unprotected
     defaultState: disabled
 
   int-ocsp:
@@ -245,7 +246,9 @@ interfaces:
     keysStoredIn: none
     trustServiceDependencies: revocation-responder
     terminatedBy: workload
-    capable: [entity-authentication, data-integrity]
+    capable:
+      entity-authentication: available
+      data-integrity: available
     defaultState: disabled
 
   sto-serverkey:
@@ -265,7 +268,10 @@ interfaces:
     transitionMode: unknown
     keysStoredIn: out-of-band
     trustServiceDependencies: none
-    capable: none
+    capable:
+      encryption: no-change-needed
+      data-integrity: not-planned
+      key-protection: not-planned
     defaultState: disabled
     guidance:
       url: https://nginx.org/en/docs/http/ngx_http_ssl_module.html
@@ -291,7 +297,10 @@ interfaces:
     transitionMode: unknown
     keysStoredIn: product-managed
     trustServiceDependencies: random-bit-generator
-    capable: [encryption, data-integrity]
+    capable:
+      encryption: no-change-needed
+      data-integrity: no-change-needed
+      key-protection: not-planned
     defaultState: enabled
 
 references:
