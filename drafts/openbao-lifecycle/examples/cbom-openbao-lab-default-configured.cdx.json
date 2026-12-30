@@ -170,10 +170,6 @@
               "value": "ecdsa_secp256r1_sha256"
             },
             {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:golang/std@1.27.5"
-            },
-            {
               "name": "pkic:profile:correspondsTo",
               "value": "urn:cdx:764340d6-99be-59d3-a5c2-1ae00df2720f/1#svc-api"
             },
@@ -231,10 +227,6 @@
             {
               "name": "pkic:profile:authentication",
               "value": "OpenBao token (bearer secret)"
-            },
-            {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:golang/std@1.27.5"
             },
             {
               "name": "pkic:profile:managesKeys",
@@ -330,10 +322,6 @@
             {
               "name": "pkic:profile:authentication",
               "value": "OpenBao token (bearer secret)"
-            },
-            {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:golang/std@1.27.5"
             },
             {
               "name": "pkic:profile:managesKeys",
@@ -435,10 +423,6 @@
               "value": "ecdsa_secp521r1_sha512"
             },
             {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:golang/std@1.27.5"
-            },
-            {
               "name": "pkic:profile:correspondsTo",
               "value": "urn:cdx:764340d6-99be-59d3-a5c2-1ae00df2720f/1#int-cluster"
             },
@@ -478,10 +462,6 @@
               "value": "AES-256-GCM"
             },
             {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:golang/std@1.27.5"
-            },
-            {
               "name": "pkic:profile:correspondsTo",
               "value": "urn:cdx:764340d6-99be-59d3-a5c2-1ae00df2720f/1#sto-storage"
             }
@@ -495,6 +475,16 @@
       "ref": "deployment:openbao-lab",
       "dependsOn": [
         "lib:go-std",
+        "svc-api",
+        "mgmt-transit",
+        "mgmt-pki",
+        "int-cluster",
+        "sto-storage"
+      ]
+    },
+    {
+      "ref": "lib:go-std",
+      "provides": [
         "svc-api",
         "mgmt-transit",
         "mgmt-pki",
@@ -526,7 +516,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "083f1143084be5042451cce82232510cfbd5b1a62b0c269cf148c18877b54f80"
+          "content": "51ad76f14a3a42f60f347a3c8a6e676cddea1cfd83db937c3a14df55b69c6f13"
         }
       ]
     },

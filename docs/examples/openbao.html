@@ -1,0 +1,78 @@
+---
+layout: default
+title: OpenBao 2.7.4
+example: openbao
+eyebrow: Real examples · Key management
+heading: OpenBao 2.7.4
+lede: "The connection to the server is post-quantum by default. The keys that it holds for others are not, unless someone asks for them."
+---
+
+<div class="callout"><strong>Draft.</strong> The working group wrote this example. The OpenBao developers have not reviewed it.</div>
+
+<p>OpenBao stores secrets and keys. Its Transit engine encrypts and signs for other applications, and its PKI engine issues certificates. A CBOM of OpenBao therefore has to answer two questions: how are the connections protected, and which keys does the server make for others?</p>
+
+<h2>What we did</h2>
+<p>On 30 December 2026 we ran the OpenBao 2.7.4 release with four listener configurations and connected test clients to each. We then made keys in the Transit and PKI engines, checked them with OpenSSL, and captured the traffic between two nodes of a cluster.</p>
+
+<h2>What the records show</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Stage</th><th style="min-width:190px">Question it answers</th><th>Default</th><th>Hybrid group only</th><th>Classical groups only</th><th>ML-DSA certificate</th></tr></thead>
+  <tbody>
+    <tr><td><code>implemented</code></td><td>What can the product do?</td><td colspan="4">It supports hybrid key exchange, and ML-DSA for certificates and for the keys it holds. It has no ML-KEM type for those keys.</td></tr>
+    <tr><td><code>configured</code></td><td>Does the listener permit hybrid key exchange?</td><td>Yes</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+    <tr><td><code>observed</code></td><td>What did an OpenSSL 3.5 client negotiate?</td><td>X25519MLKEM768</td><td>X25519MLKEM768</td><td>X25519</td><td>X25519MLKEM768</td></tr>
+    <tr><td><code>observed</code></td><td>What did a client with X25519 only get?</td><td>X25519</td><td>Refused</td><td>X25519</td><td>X25519</td></tr>
+    <tr><td><code>observed</code></td><td>How did the server sign?</td><td>ECDSA P-256</td><td>ECDSA P-256</td><td>ECDSA P-256</td><td>ML-DSA-65</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The keys that the server holds do not depend on the listener:</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>What we asked for</th><th>What we got</th></tr></thead>
+  <tbody>
+    <tr><td>A Transit key, with no type</td><td>AES-256-GCM</td></tr>
+    <tr><td>A Transit key for ML-DSA</td><td>ML-DSA-44, 65 or 87. OpenSSL verified the signatures</td></tr>
+    <tr><td>A Transit key for ML-KEM</td><td>Refused: unknown key type</td></tr>
+    <tr><td>A PKI root, with no type</td><td>RSA-2048</td></tr>
+    <tr><td>A certificate from an ML-DSA root, with a default role</td><td>A certificate for an RSA-2048 key</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="check">If you run an OpenBao server</h2>
+<p>Check what your listener negotiates. This command needs OpenSSL 3.5 or newer:</p>
+<pre><code>openssl s_client -connect openbao.example.org:8200 &lt;/dev/null 2&gt;&amp;1 | grep -i "group"</code></pre>
+<p>If the result is not <code>X25519MLKEM768</code>, look for a <code>tls_key_exchange_preferences</code> line in the listener block and remove it. A proxy in front of the server can also be the cause.</p>
+<p>Then look at the keys. This shows the type of a Transit key and of a PKI role:</p>
+<pre><code>bao read transit/keys/my-key
+bao read pki/roles/my-role</code></pre>
+<p>We also found the following:</p>
+<ul>
+  <li><strong>Change the role as well as the root.</strong> Each has its own <code>key_type</code>, and both default to RSA.</li>
+  <li><strong>The cluster port has no setting.</strong> With the listener set to the hybrid group only, port 8201 still accepted X25519 and P-256. Two nodes used the hybrid group with each other.</li>
+  <li><strong>An ML-DSA key file from OpenSSL has to be converted.</strong> OpenSSL writes the seed and the expanded key, and the server does not start with such a file. This command writes the seed alone:
+<pre><code>openssl pkey -in key.pem -provparam ml-dsa.output_formats=seed-only -out seed.pem</code></pre></li>
+  <li><strong>Plan for encryption separately.</strong> RSA is the only asymmetric type in Transit that can encrypt. The project's <a href="https://openbao.org/community/rfcs/pqc/">roadmap</a> lists ML-KEM for Transit as open.</li>
+</ul>
+
+<h2 id="lessons">If you write CBOMs</h2>
+<ul>
+  <li><strong>Describe the keys, not only the connections.</strong> For a key manager they are the main question. Our example readiness-gap policy does not look at them yet (<a href="{{ site.repo.url }}/blob/main/questions-after-release-1.md">question R2-62</a>).</li>
+  <li><strong>State the default as well as the capability.</strong> "Supports ML-DSA" is true, and an application that asks for nothing still gets RSA.</li>
+  <li><strong>List every port.</strong> The listener and the cluster port use the same library, but only one of them follows the setting.</li>
+</ul>
+
+<h2 id="records">The records</h2>
+<p>Every record is valid CycloneDX 2.0. <em>Read</em> opens it as a page, with the result for each profile. The product record does not conform to the procurement profile, because it covers a part of the product only and says so.</p>
+{% include example-records.html %}
+<p>The <a href="{{ site.repo.url }}/tree/main/drafts/openbao-lifecycle">example's folder</a> also holds the evidence and the scripts. Its README explains how to repeat the lab and lists every result.</p>
+
+<h2 id="limits">Limits</h2>
+<p>The lab used one machine, and each connection was made once. We looked at the listener, the cluster port, the storage, Transit and PKI. We did not look at the SSH, database and other engines, at login methods other than tokens, or at HSM seals and automatic unsealing. Some of these hold keys too.</p>
+
+<p class="toolbar">
+  <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}">All real examples</a>
+  <a class="btn btn-ghost" href="{{ '/examples/' | relative_url }}#own">Add your own</a>
+</p>

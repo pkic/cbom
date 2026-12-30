@@ -124,6 +124,32 @@
                 }
               ]
             }
+          ],
+          "properties": [
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            }
           ]
         },
         {
@@ -258,10 +284,6 @@
             {
               "name": "pkic:profile:authentication",
               "value": "deployment-defined"
-            },
-            {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:generic/openssl@3.5.9"
             },
             {
               "name": "pkic:profile:protocolVersionsSupported",
@@ -468,14 +490,6 @@
               "value": "workload"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "software"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "none"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "not-applicable"
             },
@@ -518,22 +532,6 @@
             {
               "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
               "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
-              "value": "product"
             },
             {
               "name": "pkic:profile:defaultState",
@@ -1118,10 +1116,6 @@
               "value": "none"
             },
             {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:generic/openssl@3.5.9"
-            },
-            {
               "name": "pkic:profile:algorithmSelection",
               "value": "The operator chooses the format of each key file. swanctl can decrypt a file with a passphrase."
             },
@@ -1143,14 +1137,6 @@
             },
             {
               "name": "pkic:profile:trustServiceDependencies",
-              "value": "none"
-            },
-            {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "software"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
               "value": "none"
             },
             {
@@ -1198,22 +1184,6 @@
               "value": "product"
             },
             {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
-              "value": "product"
-            },
-            {
               "name": "pkic:profile:defaultState",
               "value": "enabled"
             }
@@ -1247,6 +1217,13 @@
         "peer-ike",
         "peer-esp",
         "mgmt-vici",
+        "sto-private"
+      ]
+    },
+    {
+      "ref": "lib:openssl",
+      "provides": [
+        "peer-ike",
         "sto-private"
       ]
     },

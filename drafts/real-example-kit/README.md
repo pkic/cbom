@@ -3,7 +3,7 @@
 Working draft, 28 December 2026. Use this kit to describe a real product in CBOMs and measure how it behaves. You fill
 in one file, `facts.yml`, and one command writes the records and checks them. You do not need to write any Python.
 
-The [OpenSSH](../openssh-lifecycle), [nginx](../nginx-lifecycle) and [PostgreSQL](../postgres-lifecycle) examples are made with this kit. You can read
+The [strongSwan](../strongswan-lifecycle), [OpenBao](../openbao-lifecycle), [OpenSSH](../openssh-lifecycle), [nginx](../nginx-lifecycle) and [PostgreSQL](../postgres-lifecycle) examples are made with this kit. You can read
 the results on the [Real examples](https://pkic.github.io/cbom/examples/) page.
 
 ## Choose how far to go

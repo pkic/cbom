@@ -126,10 +126,6 @@
               "value": "ECDSA-secp256r1"
             },
             {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:generic/openssl@3.5.9"
-            },
-            {
               "name": "pkic:profile:correspondsTo",
               "value": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1#peer-ike"
             },
@@ -367,10 +363,6 @@
               "value": "none"
             },
             {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:generic/openssl@3.5.9"
-            },
-            {
               "name": "pkic:profile:correspondsTo",
               "value": "urn:cdx:bc6e12d6-7769-5665-81cc-8787d02abd1b/1#sto-private"
             }
@@ -387,6 +379,13 @@
         "peer-ike",
         "peer-esp",
         "mgmt-vici",
+        "sto-private"
+      ]
+    },
+    {
+      "ref": "lib:openssl",
+      "provides": [
+        "peer-ike",
         "sto-private"
       ]
     }
@@ -414,7 +413,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "16120ac7a63ebe2900570a04420330bf1a00399b6c86e258128d08174fbb5279"
+          "content": "352c3b274adc531aa073ac545caff52671da25105547c8df00084eebee9bebe3"
         }
       ]
     },

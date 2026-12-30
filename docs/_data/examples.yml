@@ -15,6 +15,50 @@
 # stage     product, configured, observed or sbom
 
 examples:
+  - id: strongswan
+    name: strongSwan
+    version: "6.2.0"
+    kind: VPN
+    measured: 2026-12-30
+    folder: drafts/strongswan-lifecycle
+    finding: "ML-KEM is supported but not in the default proposals. The gateway that answers decides, so the result can depend on who starts."
+    records:
+      - { file: cbom-strongswan-6.2.0-product.cdx.json, stage: product, what: "What strongSwan can do: four interfaces" }
+      - { file: cbom-strongswan-lab-default-configured.cdx.json, stage: configured, what: "What the gateway permits: no proposals set" }
+      - { file: cbom-strongswan-lab-default-observed.cdx.json, stage: observed, what: "What was negotiated: no proposals set" }
+      - { file: cbom-strongswan-lab-hybrid-configured.cdx.json, stage: configured, what: "What the gateway permits: ML-KEM required" }
+      - { file: cbom-strongswan-lab-hybrid-observed.cdx.json, stage: observed, what: "What was negotiated: ML-KEM required" }
+      - { file: cbom-strongswan-lab-hybrid-optional-configured.cdx.json, stage: configured, what: "What the gateway permits: ML-KEM optional, in one proposal" }
+      - { file: cbom-strongswan-lab-hybrid-optional-observed.cdx.json, stage: observed, what: "What was negotiated: ML-KEM optional, in one proposal" }
+      - { file: cbom-strongswan-lab-hybrid-then-default-configured.cdx.json, stage: configured, what: "What the gateway permits: ML-KEM first, then the defaults" }
+      - { file: cbom-strongswan-lab-hybrid-then-default-observed.cdx.json, stage: observed, what: "What was negotiated: ML-KEM first, then the defaults" }
+      - { file: cbom-strongswan-lab-default-then-hybrid-configured.cdx.json, stage: configured, what: "What the gateway permits: the defaults first, then ML-KEM" }
+      - { file: cbom-strongswan-lab-default-then-hybrid-observed.cdx.json, stage: observed, what: "What was negotiated: the defaults first, then ML-KEM" }
+      - { file: cbom-strongswan-lab-hybrid-ike-only-configured.cdx.json, stage: configured, what: "What the gateway permits: ML-KEM required for IKE only" }
+      - { file: cbom-strongswan-lab-hybrid-ike-only-observed.cdx.json, stage: observed, what: "What was negotiated: ML-KEM required for IKE only" }
+      - { file: cbom-strongswan-lab-hybrid-mldsa-configured.cdx.json, stage: configured, what: "What the gateway permits: ML-KEM required, with ML-DSA certificates" }
+      - { file: cbom-strongswan-lab-hybrid-mldsa-observed.cdx.json, stage: observed, what: "What was negotiated: ML-KEM required, with ML-DSA certificates" }
+      - { file: strongswan-6.2.0-sbom.cdx.json, stage: sbom, what: "The SBOM that the product record cites" }
+
+  - id: openbao
+    name: OpenBao
+    version: "2.7.4"
+    kind: Key management
+    measured: 2026-12-30
+    folder: drafts/openbao-lifecycle
+    finding: "The connection is post-quantum by default. The keys that the server holds for others are not."
+    records:
+      - { file: cbom-openbao-2.7.4-product.cdx.json, stage: product, what: "What OpenBao can do: five interfaces" }
+      - { file: cbom-openbao-lab-default-configured.cdx.json, stage: configured, what: "What the server permits: default settings" }
+      - { file: cbom-openbao-lab-default-observed.cdx.json, stage: observed, what: "What was negotiated: default settings" }
+      - { file: cbom-openbao-lab-hybrid-only-configured.cdx.json, stage: configured, what: "What the server permits: hybrid group only" }
+      - { file: cbom-openbao-lab-hybrid-only-observed.cdx.json, stage: observed, what: "What was negotiated: hybrid group only" }
+      - { file: cbom-openbao-lab-classical-only-configured.cdx.json, stage: configured, what: "What the server permits: classical groups only" }
+      - { file: cbom-openbao-lab-classical-only-observed.cdx.json, stage: observed, what: "What was negotiated: classical groups only" }
+      - { file: cbom-openbao-lab-mldsa-certificate-configured.cdx.json, stage: configured, what: "What the server permits: an ML-DSA certificate" }
+      - { file: cbom-openbao-lab-mldsa-certificate-observed.cdx.json, stage: observed, what: "What was negotiated: an ML-DSA certificate" }
+      - { file: openbao-2.7.4-sbom.cdx.json, stage: sbom, what: "The SBOM that the product record cites" }
+
   - id: openssh
     name: OpenSSH
     version: "10.7p1"
@@ -68,6 +112,4 @@ examples:
 
 # Products we would like to see, each because it teaches something the others do not.
 wanted:
-  - { name: strongSwan, why: "A VPN. Each end can start the connection, so neither is only a server." }
-  - { name: OpenBao, why: "Key management: keys that are stored and used for others, not only TLS." }
   - { name: Apache Kafka, why: "A Java server, which normally uses Java's own TLS and not OpenSSL." }

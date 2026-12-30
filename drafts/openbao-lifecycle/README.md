@@ -67,17 +67,18 @@ We ran the same release with four listener configurations.
 
 ## Findings for the methodology
 
-1. **No policy looks at the keys that a product holds for others.** `keyTypesSupported` and `keyTypes` say that the PKI
-   engine makes RSA-2048 keys by default. The example readiness-gap policy reads only the key exchange and the
-   authentication of each interface, so it says nothing about these keys. For a key manager they are the main question.
+1. **No policy looks at the keys that a product holds for others.** The product record says that Transit
+   and PKI support ML-DSA, and the configured records say that this server holds RSA-2048 keys too. The example readiness-gap policy reads only the key exchange and the
+   authentication of each interface, so it says nothing about these keys. For a key manager they are the main question. Proposed as R2-62.
 2. **The profile cannot say what a key is used for.** `keyOperations` has values for the life of a key, such as
    `generate` and `export`. It has none for encrypting, decrypting, signing or verifying for a caller, which is what
    Transit is for. The record states it in `integrationConstraints`.
-3. **A default is not the same as a capability.** `keyTypesSupported` lists ML-DSA and RSA side by side. No attribute
-   states which one an application gets if it does not ask. This is the same gap as in case 4 of R2-48.
+3. **A default is not the same as a capability.** `keyTypesSupported` lists ML-DSA and RSA side by side. `keyTypes`
+   is meant for the keys that are held, and a product record describes no keys. We entered the default there, because no
+   attribute states which type an application gets if it does not ask.
 4. **An interface that was not observed can look worse than it is.** The cluster port permits hybrid key exchange, but
    the observed record does not cover it. The policy reports `capable-not-enabled`, as it does for a server on which the
-   hybrid group is switched off.
+   hybrid group is switched off. This is the last open point of R2-59.
 
 ## How it was measured
 
