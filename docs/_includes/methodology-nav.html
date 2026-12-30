@@ -4,12 +4,15 @@ Section navigation for the methodology. Rendered from _data/methodology_nav.yml.
 The page marks itself current by setting 'nav:' in its front matter to the 'id'
 of its entry in the data file.
 
-Layout: a sticky left rail on wide screens, and a plain grouped block above the
-content on narrow ones. Styling is in methodology/styles.css under "section
-navigation". No JavaScript is involved, so the navigation works with scripting
-disabled and degrades to a list.
+Layout: a sticky left rail on wide screens. Below 1100px the list is a menu above
+the content, closed until the reader opens it. Styling is in methodology/styles.css
+under "section navigation". The list is open in the HTML and the script closes it
+on a narrow screen, so with scripting disabled the reader still sees every link.
+tools/preview.py writes the same markup.
 {%- endcomment -%}
 <aside class="sidenav" aria-label="Methodology sections">
+  <details class="sidenav-menu" open>
+  <summary>All methodology pages</summary>
   {%- for grp in site.data.methodology_nav %}
   <div class="sidenav-group">{{ grp.group }}</div>
   <ul>
@@ -18,4 +21,13 @@ disabled and degrades to a list.
     {%- endfor %}
   </ul>
   {%- endfor %}
+  </details>
+  <script>
+  (function (menu) {
+    var wide = window.matchMedia("(min-width:1100px)");
+    function set() { menu.open = wide.matches; }
+    set();
+    wide.addEventListener("change", set);
+  })(document.currentScript.previousElementSibling);
+  </script>
 </aside>

@@ -203,8 +203,9 @@ runs on every published example.
 
 CycloneDX 2.0 is the target carrier. It is not yet released. The profiles are pinned to
 `CycloneDX/specification` branch `2.0-dev`, commit `76f185c` (23 October 2026), and the pinned
-schema is in `tests/schemas/cyclonedx-2.0/` in the repository. Ecma is expected to ratify the
-release in December 2026.
+schema is in `tests/schemas/cyclonedx-2.0/` in the repository. The draft has
+changed since that commit: by 29 December 2026 it had renamed `bom-ref` to `refId`, removed
+`metadata.supplier`, and replaced `cipherSuites` with `composition`.
 
 **What changes for the profiles.**
 
@@ -215,7 +216,7 @@ release in December 2026.
   on the subject, including schemes that the algorithm-level `certificationLevel` enumeration did
   not list. `rotation` on keys and `renewal` on certificates describe how those are replaced; no
   rule reads them yet. The profile's capability-by-purpose group still has no native home.
-- **Supported and in-use algorithms.** `cipherSuites` still list the supported set.
+- **Supported and in-use algorithms.** In the pinned schema, `cipherSuites` still list the supported set.
   `cryptoRefArray` is removed, so the in-use reading moved to `relatedCryptographicAssets`.
 - **Risks are ignored.** CycloneDX 2.0 adds a root `risks` array. A risk can reference a
   cryptographic asset and carries a status and an owner; each response carries a strategy,

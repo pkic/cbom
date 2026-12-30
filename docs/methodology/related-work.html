@@ -24,11 +24,11 @@ nav: related
 <main>
   <div class="crumb">PUBLICATION 3 · APPLYING THE METHODOLOGY</div>
   <h1>Related work</h1>
-  <div class="pubref"><span class="pubref-where">Chapter 17</span> This page explains chapter 17, <em>Related work</em>, of <em>Applying the methodology</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-3-Applying-the-methodology.docx" download>Download Publication 3 (Word)</a></div><!-- /pubref -->
+  <div class="pubref"><span class="pubref-where">Chapter 17</span> This page explains chapter 17, <em>Related work</em>, of <em>Applying the methodology</em>. If the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-3-Applying-the-methodology.docx" download>Download Publication 3 (Word)</a></div><!-- /pubref -->
   <p class="lead">Several other efforts address related parts of the same problem, and two of them are within the PKI Consortium. Knowing how they relate to CBOM profiles tells an adopter which artifact answers which question, and where one depends on another.</p>
 
   <h2>PQC Maturity Model</h2>
-  <p>The <a href="https://pkic.org/wg/pqc/pqcmm/">PQC Maturity Model</a> is maintained by the PKI Consortium Post-Quantum Cryptography Working Group and is at version 1.0.1 at the time of writing. Unlike most maturity models, which assess an organization's internal posture, the PQCMM assesses products and services in the supply chain. That makes its subject the same as the subject of the interface model used here: a product treated from the outside, by a party that did not build it.</p>
+  <p>The <a href="https://pkic.org/wg/pqc/pqcmm/">PQC Maturity Model</a> is maintained by the PKI Consortium Post-Quantum Cryptography Working Group and is at version 1.0.1 at the time of writing. Unlike most maturity models, which assess an organisation's internal posture, the PQCMM assesses products and services in the supply chain. That makes its subject the same as the subject of the interface model used here: a product treated from the outside, by a party that did not build it.</p>
   <p>The model defines six cumulative levels. A product claiming a level satisfies every requirement of the levels below it.</p>
   <div style="overflow:auto">
   <table>
@@ -50,7 +50,7 @@ nav: related
   <div class="banner">The relationship is a dependency, not just a general alignment. The two efforts are not competing descriptions of the same thing. The PQCMM requires an artifact, the CBOM, and CBOM profiles define what that artifact must contain.</div>
 
   <h3>How the two divide the work</h3>
-  <p>The two efforts complement each other without overlapping, and the architecture of this methodology already allows for this. <a href="policy-evaluation.html">Policy Evaluation</a> states that derived judgements (conclusions drawn from facts against criteria that change over time) are computed by external versioned policy from the facts a CBOM discloses, and names cryptographic maturity as one of its examples. The PQCMM is an instance of exactly that external policy.</p>
+  <p>The two efforts complement each other without overlapping, and the architecture of this methodology already allows for this. <a href="policy-evaluation.html">Policy Evaluation</a> states that derived judgements (conclusions drawn from facts against criteria that change over time) are computed by external versioned policy from the facts a CBOM discloses, and names cryptographic maturity as one of its examples. The PQCMM is an instance of that external policy.</p>
   <div style="overflow:auto">
   <table>
     <thead><tr><th></th><th>PQC Maturity Model</th><th>CBOM profiles</th></tr></thead>
@@ -83,17 +83,17 @@ nav: related
   <p>The mapping above is offered as an observation and has not been agreed with the PQC Working Group. Establishing whether a conforming CBOM could serve as evidence for a PQCMM assessment is work for the two groups together.</p>
 
   <h3>A difference to reconcile</h3>
-  <p>The two efforts treat external schemes differently, and both positions are correct for their purpose. The PQCMM references schemes such as CycloneDX and Package URL by name. It deliberately accepts whichever version is current, so that the model does not go out of date as those schemes are revised. This methodology fixes the versions of the carrier format (the format a CBOM is written in, such as CycloneDX) that a profile accepts, using a declared acceptance range. It does so because a validator has to know which structures it can read before it evaluates anything. See <a href="versioning.html">Versioning</a>.</p>
+  <p>The two efforts treat external schemes differently, and both positions are correct for their purpose. The PQCMM references schemes such as CycloneDX and Package URL by name. It accepts whichever version is current, so that the model does not go out of date as those schemes are revised. This methodology fixes the versions of the carrier format (the format a CBOM is written in, such as CycloneDX) that a profile accepts, using a declared acceptance range. It does so because a validator has to know which structures it can read before it evaluates anything. See <a href="versioning.html">Versioning</a>.</p>
   <p>The two positions do not conflict. A maturity criterion that asks whether a product supports CBOMs is satisfied by support for the scheme in general. A validator that checks a specific document needs to know which version that document uses. Anyone reading both should not take the difference as a disagreement about how schemes are referenced.</p>
 
   <h3>Timing</h3>
-  <p>A certification programme is planned, under which independent assessors validate vendor evidence and formal certificates are issued. It is targeted for announcement at the Post-Quantum Cryptography Conference in Amsterdam on 1 to 3 December 2026. Assessment practice for Level 4 will settle while that programme is being designed. Work done before then can help shape what "CBOM support" is taken to mean. Work done afterwards will have to be reconciled with an interpretation that is already in use.</p>
+  <p>A certification programme is planned, under which independent assessors validate vendor evidence and formal certificates are issued. The PKI Consortium planned to announce it at the Post-Quantum Cryptography Conference in Amsterdam on 1 to 3 December 2026. We had found no published announcement by 30 December 2026. Until the programme defines how Level 4 is assessed, the two groups can still agree what "CBOM support" means. After that, any other definition has to be reconciled with the one that assessors already use.</p>
 
   <h2>PQC Capabilities Matrix</h2>
   <p>The <a href="https://pkic.org/wg/pqc/pqccm/">PQC Capabilities Matrix</a> is a further output of the same working group, recording which products support which post-quantum capabilities. Its subject overlaps with the declared capability attributes of the migration profile. The relationship has not yet been examined.</p>
 
   <h2>PKI Maturity Model</h2>
-  <p>The <a href="https://pkic.org/wg/pkimm/">PKI Maturity Model</a> assesses an organization's PKI operation rather than a product, and includes a post-quantum category within a broader framework. It sits at a different level from both the PQCMM and this methodology. An operator may run a mature PKI operation and still deploy products with no post-quantum capability. The reverse is equally possible. The two assessments therefore answer different questions about different subjects.</p>
+  <p>The <a href="https://pkic.org/wg/pkimm/">PKI Maturity Model</a> assesses an organisation's PKI operation rather than a product, and includes a post-quantum category within a broader framework. It works at a different level from both the PQCMM and this methodology. An operator may run a mature PKI operation and still deploy products with no post-quantum capability. The reverse is equally possible. The two assessments therefore answer different questions about different subjects.</p>
 
   <h2>What the working group is asked to decide</h2>
   <ul>

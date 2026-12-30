@@ -24,13 +24,13 @@ nav: dataexp
 <main>
   <div class="crumb">PUBLICATION 2 · PROFILES AND CONFORMANCE</div>
   <h1>Data exposure and the harvest-now-decrypt-later threat</h1>
-  <div class="pubref"><span class="pubref-where">Section 11.6 of chapter 11</span> This page explains section 11.6 of chapter 11, <em>Confidentiality and data exposure</em>, of <em>Profiles and conformance</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
+  <div class="pubref"><span class="pubref-where">Section 11.6 of chapter 11</span> This page explains section 11.6 of chapter 11, <em>Confidentiality and data exposure</em>, of <em>Profiles and conformance</em>. If the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-2-Profiles-and-conformance.docx" download>Download Publication 2 (Word)</a></div><!-- /pubref -->
   <p class="lead">An adversary who records encrypted traffic today can decrypt it once a cryptographically relevant quantum computer exists. This is the harvest-now-decrypt-later threat. The exposure it creates is not visible in the cryptography a CBOM currently discloses. It also depends on how long the data must remain confidential, and on whether the traffic can be captured at all. Assessing the exposure needs further facts, and those facts belong partly to the supplier and partly to the operator.</p>
   <div class="banner warn">Illustrative. The positions on this page are settled provisionally and can still be reopened. The vendor states the data an interface carries for the product's own operation. The operator states the payload, in its own data register, and a deployment record points to that register. No example profile yet requires the register fields listed below.</div>
 
   <h2>What makes this threat different</h2>
   <p>Most cryptographic risk looks forward. When a weakness is found in an algorithm, it affects traffic sent from then on, and the remedy is to stop using the algorithm. The harvest-now-decrypt-later threat looks back. It affects traffic that has already been sent. An adversary records traffic today and decrypts it years later, once a cryptographically relevant quantum computer exists. Nothing done at that point can make the recorded data confidential again.</p>
-  <p>So the decision to migrate has to be taken before such a computer exists, and nobody knows exactly when that will be. An organization that waits for confirmation will already have lost the confidentiality of the traffic it was protecting.</p>
+  <p>So the decision to migrate has to be taken before such a computer exists, and nobody knows exactly when that will be. An organisation that waits for confirmation will already have lost the confidentiality of the traffic it was protecting.</p>
   <p>The threat does not affect all data equally. Data that ceases to be sensitive within a year is largely unaffected, because a recording made today has little value by the time it can be read. Data that must remain confidential for decades is exposed now, regardless of the algorithm protecting it, if that algorithm is one a quantum computer will break.</p>
 
   <h2>Why the cryptography alone does not answer the question</h2>
@@ -75,7 +75,7 @@ nav: dataexp
   </figure>
 
   <h2>The three quantities</h2>
-  <p>The assessment comes down to comparing three periods of time. This way of framing the problem comes from Michele Mosca. Two of the periods describe the organization. The third describes the outside world.</p>
+  <p>The assessment comes down to comparing three periods of time. This way of framing the problem comes from Michele Mosca. Two of the periods describe the organisation. The third describes the outside world.</p>
   <table>
     <thead><tr><th>Quantity</th><th>Meaning</th><th>Known by</th></tr></thead>
     <tbody>
@@ -84,7 +84,7 @@ nav: dataexp
       <tr><td><strong>Time to capability</strong></td><td>How long until a cryptographically relevant quantum computer exists</td><td>Nobody. It is an estimate that changes with published research and national guidance</td></tr>
     </tbody>
   </table>
-  <p>Suppose the confidentiality lifetime plus the migration time is greater than the time to capability. Then data being transmitted now will be readable before it stops being sensitive. The organization is already exposed, and the exposure grows with every day the interface continues to operate.</p>
+  <p>Suppose the confidentiality lifetime plus the migration time is greater than the time to capability. Then data being transmitted now will be readable before it stops being sensitive. The organisation is already exposed, and the exposure grows with every day the interface continues to operate.</p>
   <p>The methodology supplies the migration time through the migration profile. That profile records what is needed to reach a quantum-safe capability and what is blocking it. The methodology does not carry the confidentiality lifetime in any record. A deployment record points to the place where the operator records it, under the <code>data-register</code> context (see <a href="#data-register">The data-register pointer</a>). The fields the register should hold are listed under <a href="#register-fields">What the data register records</a>.</p>
 
   <h2>Two kinds of data, with different owners</h2>
@@ -107,7 +107,7 @@ nav: dataexp
   <h3>The intrinsic case carries the worse exposure</h3>
   <p>Of the two kinds of data, intrinsic data carries the greater exposure. This is the kind the vendor can describe.</p>
   <p>Take a management session protected by a classical key exchange, carrying a device credential. An adversary records the session now and decrypts it in 2035. If that credential is a certificate with a twenty-year validity, or a key held in hardware that cannot be rotated in the field, the adversary does not obtain stale information. It obtains a working secret. The confidentiality lifetime of that payload equals the lifetime of the credential, and the vendor knows that lifetime because the vendor chose it.</p>
-  <p>Ordinary business information loses sensitivity as it ages, which is what makes short confidentiality lifetimes tolerable. Credentials and key material do not lose sensitivity in this way, and may still be live when the recording is read. A model that accepts only facts stated by the operator leaves out intrinsic data. Intrinsic data is the half of the problem where the consequences are most serious.</p>
+  <p>Ordinary business information loses sensitivity as it ages, so a short confidentiality lifetime is acceptable for it. Credentials and key material do not lose sensitivity in this way, and may still be live when the recording is read. A model that accepts only facts stated by the operator leaves out intrinsic data. Intrinsic data is the half of the problem where the consequences are most serious.</p>
 
   <h2>Where each fact belongs</h2>
   <p><a href="lifecycle.html#product-service">Lifecycle Data</a> separates the <strong>product record</strong>, which the vendor writes about what it ships, from <strong>deployment records</strong>, which the operator writes about what it runs. Each fact about data is stated by the party that knows it. This is the same test the methodology applies everywhere.</p>
@@ -132,7 +132,7 @@ nav: dataexp
       <tr>
         <td><code>confidentialityLifetime</code></td>
         <td>How long the data carried must remain confidential</td>
-        <td>Recorded in bands: under 1 year, 1 to 5 years, 5 to 15 years, over 15 years, indefinite. A band is a fixed range of time. Bands can be compared between organizations. Specific durations and classification labels cannot. The assessment depends on this attribute</td>
+        <td>Recorded in bands: under 1 year, 1 to 5 years, 5 to 15 years, over 15 years, indefinite. A band is a fixed range of time. Bands can be compared between organisations. Specific durations and classification labels cannot. The assessment depends on this attribute</td>
       </tr>
       <tr>
         <td><code>exposure</code></td>
@@ -142,7 +142,7 @@ nav: dataexp
       <tr>
         <td><code>dataClassification</code></td>
         <td>The operator's own classification of the data</td>
-        <td>Optional. The value names the classification scheme it is drawn from. Classification labels are not comparable between organizations or jurisdictions. This attribute is therefore useful within one organization, but its values cannot be combined across suppliers</td>
+        <td>Optional. The value names the classification scheme it is drawn from. Classification labels are not comparable between organisations or jurisdictions. This attribute is therefore useful within one organisation, but its values cannot be combined across suppliers</td>
       </tr>
       <tr>
         <td><code>retentionAtRest</code></td>
@@ -175,7 +175,7 @@ nav: dataexp
 
   <h2>Decisions and what is carried forward</h2>
   <ul>
-    <li><code>dataClassification</code> is kept, as an optional field that names the scheme it comes from. Its values cannot be combined across organizations, so it is useful within one organization only.</li>
+    <li><code>dataClassification</code> is kept, as an optional field that names the scheme it comes from. Its values cannot be combined across organisations, so it is useful within one organisation only.</li>
     <li>Storage interfaces need no data fields of their own beyond <code>retentionAtRest</code>.</li>
     <li>An attribute for the vendor's intrinsic data in the product record, such as how long a credential stays valid, is carried forward past Release 1.</li>
   </ul>

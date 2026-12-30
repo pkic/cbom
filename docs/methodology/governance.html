@@ -24,7 +24,7 @@ nav: governance
 <main>
   <div class="crumb">PUBLICATION 3 · APPLYING THE METHODOLOGY</div>
   <h1>Governance</h1>
-  <div class="pubref"><span class="pubref-where">Chapter 15</span> This page explains chapter 15, <em>Governance</em>, of <em>Applying the methodology</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-3-Applying-the-methodology.docx" download>Download Publication 3 (Word)</a></div><!-- /pubref -->
+  <div class="pubref"><span class="pubref-where">Chapter 15</span> This page explains chapter 15, <em>Governance</em>, of <em>Applying the methodology</em>. If the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-3-Applying-the-methodology.docx" download>Download Publication 3 (Word)</a></div><!-- /pubref -->
   <p class="lead">Governance covers the processes and controls that apply to CBOMs and profiles over their lifetime: how they are produced, signed, distributed, changed and retired.</p>
 
   <h2>Revision states</h2>
@@ -100,7 +100,7 @@ nav: governance
   <p>Signing is now an expected practice. The 2026 minimum elements guidance lists SBOM Author Signature among its minimum elements, defined as a digital signature attributable to the SBOM author, alongside SBOM Author, SBOM Tool Name and SBOM Tool Version. A bill of materials that cannot be attributed and verified no longer meets the stated baseline. See <a href="../references/">References</a>.</p>
   <p>A CBOM should be signed so that a consumer can verify its origin and detect subsequent modification. Two distinct objects may be signed:</p>
   <ul>
-    <li><strong>The CBOM document</strong>, by a detached digital signature over the serialized file, so that any alteration is detectable.</li>
+    <li><strong>The CBOM document</strong>, by a detached digital signature over the serialised file, so that any alteration is detectable.</li>
     <li><strong>The process that produced it</strong>, as a build attestation (for example, in the in-toto or SLSA model), so that the provenance of the CBOM is itself verifiable.</li>
   </ul>
   <p>Signing depends on key management: the protection and rotation of signing keys, and a means for consumers to establish trust in the signing identity. Because the subject matter is cryptography, the signature algorithms are themselves in scope. A signature gives assurance only for as long as its algorithm remains strong. A CBOM signed with a classical algorithm can therefore be relied on only until that algorithm can be broken. For that reason, the choice of signing algorithm should follow the same rules as the cryptography the CBOM describes. The minimum elements guidance takes the same view, referring authors to the ENISA agreed cryptographic mechanisms for the signature itself.</p>
@@ -169,7 +169,7 @@ nav: governance
 
   <h3>D · SBOM referencing an external CBOM</h3>
   <p>The SBOM is the entry point and links to the CBOM as an external artifact. This is the arrangement the site describes for SPDX, because SPDX 3.0.1 has no cryptographic object model, so the practical option today is an SPDX SBOM alongside a CycloneDX CBOM.</p>
-  <p>Its strengths are distributional. Existing supply-chain processes already request, store and verify SBOMs, so a CBOM reached from an SBOM inherits those processes rather than requiring its own. Access can also be separated, which matters when an organization is willing to publish software composition more widely than cryptographic configuration. The weakness is that cryptography becomes a secondary artifact. A consumer that stops at the SBOM, or whose tooling ignores unfamiliar external references, never sees the CBOM at all, and there is no signal in the SBOM that anything is missing.</p>
+  <p>Its strengths are distributional. Existing supply-chain processes already request, store and verify SBOMs, so a CBOM reached from an SBOM inherits those processes rather than requiring its own. Access can also be separated, which matters when an organisation is willing to publish software composition more widely than cryptographic configuration. The weakness is that cryptography becomes a secondary artifact. A consumer that stops at the SBOM, or whose tooling ignores unfamiliar external references, never sees the CBOM at all, and there is no signal in the SBOM that anything is missing.</p>
 
   <h3>Comparison</h3>
   <div style="overflow:auto">
@@ -223,7 +223,7 @@ nav: governance
       <tr><td><strong>Names</strong></td><td>The consortium keeps a register of profile names under <code>pkic.</code>. Anyone else names a profile in a name space they already control, such as their own domain written in reverse. The prefix <code>pkic.example</code> is reserved for examples.</td></tr>
       <tr><td><strong>Ownership</strong></td><td>Ownership is tiered. The working group owns the baseline. A sector body owns the profiles it derives. The consortium runs the register and the archive.</td></tr>
       <tr><td><strong>Succession</strong></td><td>If an owner stops maintaining a profile for a stated period, or a working group or sector body closes, ownership passes to the consortium.</td></tr>
-      <tr><td><strong>Signing and identity</strong></td><td>The publisher signs each published profile, which shows who published it. A conformance claim records the hash of the profile text, which names exactly one version of one file.</td></tr>
+      <tr><td><strong>Signing and identity</strong></td><td>The publisher signs each published profile, which shows who published it. A conformance claim records the hash of the profile text, which identifies one version of one file.</td></tr>
       <tr><td><strong>Archive</strong></td><td>The publisher keeps every published version available, through the register, addressed by version. See below.</td></tr>
       <tr><td><strong>Review cadence</strong></td><td>A stated review period, and a review whenever a carrier format is released, so that a profile is examined on a schedule and not only when somebody notices a problem. Still to be set.</td></tr>
       <tr><td><strong>Deprecation and withdrawal</strong></td><td>How a profile is retired, the minimum notice, and what becomes of claims that cite it. A withdrawn profile does not invalidate past claims, which were correct when made. Still to be set.</td></tr>
@@ -238,12 +238,12 @@ nav: governance
   <div class="banner warn">Conformance depends on this obligation. A profile published without a durable, versioned address undermines every claim that cites it, and the failure is not apparent until a claim is checked.</div>
 
   <h3>Mappings track something the group does not control</h3>
-  <p>A mapping states where each attribute sits in a concrete format. When CycloneDX or SPDX publishes a release, the mapping may become incomplete, or a limitation the documentation records may stop being true. The working group does not control either event.</p>
+  <p>A mapping states where each attribute is written in a concrete format. When CycloneDX or SPDX publishes a release, the mapping may become incomplete, or a limitation the documentation records may stop being true. The working group does not control either event.</p>
   <p>So every statement about a limitation of a format names the version it describes, for example "CycloneDX 2.0 has no object for a cryptographic relationship". A statement written this way stays true of that version and never goes out of date. When a new release appears, the statement is checked against it, and is either repeated for the new version or left as history. No one has to watch the formats for the documentation to stay accurate.</p>
 
   <h2>Distribution, retention, and immutability</h2>
   <p>Published CBOM revisions should be immutable. A correction or update is issued as a new revision rather than as a change to the existing one. A new revision replaces its predecessor but does not delete it. The registry governs access control and retention. Retention of superseded revisions provides the audit trail on which progress tracking and incident investigation depend.</p>
-  <p>Immutability does not remove the obligation to correct. The minimum elements guidance expects organizations to accommodate updates to bill-of-materials data, including corrections, and expects authors to correct errors promptly. The two work together: the erroneous revision is retained for audit and a corrected revision supersedes it.</p>
+  <p>Immutability does not remove the obligation to correct. The minimum elements guidance expects organisations to accommodate updates to bill-of-materials data, including corrections, and expects authors to correct errors promptly. The two work together: the erroneous revision is retained for audit and a corrected revision supersedes it.</p>
 
   <h2>Conformance-claim governance</h2>
   <p>A conformance claim references the profile version, the carrier format version, and the CBOM content revision (see <a href="versioning.html">Versioning</a>). Claims are recorded so that a stated result can be reproduced and audited. A claim that omits any of these three references is not reproducible. The form of a claim, the identification of the party making it, and the distinction between a self-declared and an attested claim are specified in <a href="conformance.html">Conformance</a>.</p>

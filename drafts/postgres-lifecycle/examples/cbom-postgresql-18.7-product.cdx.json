@@ -120,6 +120,76 @@
                 }
               ]
             }
+          ],
+          "properties": [
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            }
           ]
         },
         {
@@ -284,10 +354,6 @@
               "value": "ssl_groups = 'X25519MLKEM768:X25519:prime256v1'"
             },
             {
-              "name": "pkic:profile:transitionMode",
-              "value": "side-by-side"
-            },
-            {
               "name": "pkic:profile:integrationConstraints",
               "value": "The default is ssl_groups = 'X25519:prime256v1'. PostgreSQL always passes this list to OpenSSL, so the hybrid default of OpenSSL 3.5 does not apply."
             },
@@ -320,72 +386,8 @@
               "value": "workload"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "software"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "none"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "not-applicable"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
-              "value": "product"
             },
             {
               "name": "pkic:profile:defaultState",
@@ -1065,10 +1067,6 @@
               "value": "already-enabled"
             },
             {
-              "name": "pkic:profile:transitionMode",
-              "value": "side-by-side"
-            },
-            {
               "name": "pkic:profile:integrationConstraints",
               "value": "sslmode defaults to 'prefer': the connection falls back to plaintext if the primary has no TLS, and the certificate is not verified."
             },
@@ -1093,72 +1091,8 @@
               "value": "workload"
             },
             {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "software"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
-              "value": "none"
-            },
-            {
               "name": "pkic:profile:certificationImpact",
               "value": "not-applicable"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:encryption:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:data-integrity:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
-              "value": "available"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-derivation:validatedModeAvailability",
-              "value": "no-validated-mode"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
-              "value": "product"
             },
             {
               "name": "pkic:profile:defaultState",
@@ -1343,10 +1277,6 @@
               "value": "none"
             },
             {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:generic/openssl@3.5.9"
-            },
-            {
               "name": "pkic:profile:algorithmSelection",
               "value": "The operator chooses the format of the key file. ssl_passphrase_command supplies the passphrase of an encrypted one."
             },
@@ -1368,14 +1298,6 @@
             },
             {
               "name": "pkic:profile:trustServiceDependencies",
-              "value": "none"
-            },
-            {
-              "name": "pkic:profile:executionEnvironment",
-              "value": "software"
-            },
-            {
-              "name": "pkic:profile:moduleValidationScheme",
               "value": "none"
             },
             {
@@ -1420,22 +1342,6 @@
             },
             {
               "name": "pkic:profile:capabilityByPurpose:key-derivation:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:non-repudiation:blockedBy",
-              "value": "product"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
-              "value": "not-planned"
-            },
-            {
-              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
               "value": "product"
             },
             {
@@ -1610,7 +1516,8 @@
       "ref": "lib:openssl",
       "provides": [
         "svc-tls",
-        "int-replication"
+        "int-replication",
+        "sto-serverkey"
       ]
     },
     {

@@ -343,10 +343,6 @@
               "value": "none"
             },
             {
-              "name": "pkic:profile:implementingLibrary",
-              "value": "pkg:generic/openssl@3.5.9"
-            },
-            {
               "name": "pkic:profile:correspondsTo",
               "value": "urn:cdx:90571835-0000-4000-8000-000000000001/1#sto-serverkey"
             }
@@ -397,7 +393,8 @@
     {
       "ref": "lib:openssl",
       "provides": [
-        "svc-tls"
+        "svc-tls",
+        "sto-serverkey"
       ]
     }
   ],
@@ -424,7 +421,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "29fb8cf1029b8572c78cf27df91d938cbb3592e458d32194877d55e0c94a61cb"
+          "content": "a99d4ee07bbe61681217d60400a9898e68cf2243ee3f68db896701f29cba3ec0"
         }
       ]
     },

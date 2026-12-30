@@ -24,7 +24,7 @@ nav: introduction
 <main>
   <div class="crumb">PUBLICATION 1 · FOUNDATIONS</div>
   <h1>Introduction</h1>
-  <div class="pubref"><span class="pubref-where">Chapter 1</span> This page explains chapter 1, <em>Introduction</em>, of <em>Foundations</em>, with diagrams, worked examples and checks you can run. The publication is the authoritative text: where the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-1-Foundations.docx" download>Download Publication 1 (Word)</a></div><!-- /pubref -->
+  <div class="pubref"><span class="pubref-where">Chapter 1</span> This page explains chapter 1, <em>Introduction</em>, of <em>Foundations</em>. If the two differ, the publication applies. <a href="../assets/publications/CBOM-Profiles-Publication-1-Foundations.docx" download>Download Publication 1 (Word)</a></div><!-- /pubref -->
   <p class="lead">No prior knowledge of bills of materials is assumed. A buyer asks a question about one product. The product's CBOM cannot answer it. A profile changes that, by stating which facts the CBOM must contain. Every other section expands on a step in this example.</p>
 
   <h2>The problem, in one example</h2>
@@ -52,23 +52,23 @@ interfaces    11 declared
 not declared  the Admin REST API and Admin Console
               the management listener (port 9000)</code></pre>
 
-  <p>Three months later a weakness is published that affects the interfaces an administrator uses to manage the server. The question that lands on your desk is whether this product is affected, and if it is, which of the several hundred instances you operate.</p>
-  <p>Document A cannot answer. It describes the interfaces that serve users and connect to other systems. It says nothing about the interfaces an administrator connects to. The vendor was not careless. It described eleven interfaces accurately and in full. Nothing required it to declare the management interfaces as well.</p>
+  <p>Three months later a weakness is published that affects the interfaces an administrator uses to manage the server. You have to find out whether this product is affected and, if it is, which of the several hundred instances you operate.</p>
+  <p>Document A cannot answer. It describes the interfaces that serve users and connect to other systems. It leaves out the interfaces an administrator connects to. The vendor was not careless. It described eleven interfaces accurately and in full. Nothing required it to declare the management interfaces as well.</p>
   <p>A CBOM format defines what a document <em>may</em> record. It does not define what a document <em>must</em> record. A vendor that answers a request for a CBOM with Document A has complied with the format and left the buyer no better off.</p>
-  <p>Document A is not an unusual document. It is the ordinary result of asking a supplier for a CBOM without saying what the CBOM is for.</p>
+  <p>Suppliers often send a document like this when the buyer has not said what the CBOM is for.</p>
 
   <h2>Why asking for everything does not work</h2>
   <p>The obvious remedy is to ask for everything, and it makes matters worse. A large product performs thousands of cryptographic operations. A document listing all of them buries the two or three facts that any particular decision depends on. Covering everything does not make a document useful, and in practice no supplier would produce such a document.</p>
   <p>There is no absolute standard of completeness for a CBOM. Completeness is relative to a purpose. The question "does this document contain everything?" therefore has no answer. The question "does it contain what this decision needs?" does have one. That second question can be answered only if the decision has first been written down in a form that a machine, and not only a person, can check.</p>
 
   <h2>What a profile is</h2>
-  <p>A profile is a short list of rules stating which attributes a CBOM must carry to support one stated decision, for one stated reader. It is a minimum reporting requirement. It is not a schema, and it is not a format.</p>
+  <p>A profile is a short list of rules stating which attributes a CBOM must carry to support one stated decision, for one stated reader. It sets the minimum that a CBOM must report. The CBOM is still written in a format such as CycloneDX.</p>
 
   <h3>The example used throughout: the Interface Disclosure Baseline</h3>
-  <p>Every profile begins by naming who reads the document and what they are deciding. Without a named reader and a named decision, there is no principled point at which to stop adding rules.</p>
+  <p>Every profile begins by naming who reads the document and what they are deciding. Without a named reader and a named decision, nothing tells the author when to stop adding rules.</p>
   <div style="overflow:auto">
   <table>
-    <thead><tr><th></th><th>The Interface Disclosure Baseline, v0.9</th></tr></thead>
+    <thead><tr><th></th><th>The Interface Disclosure Baseline, v0.10</th></tr></thead>
     <tbody>
       <tr><td><strong>Reader</strong></td><td>An operator or purchaser holding a product it did not build and cannot inspect, keeping a cryptographic inventory across an estate.</td></tr>
       <tr><td><strong>Decision</strong></td><td>When a weakness is published against an algorithm, a protocol version or a library, which of the deployed interfaces are affected. And, set beside the record from last quarter, what has changed.</td></tr>
@@ -76,8 +76,8 @@ not declared  the Admin REST API and Admin Console
     </tbody>
   </table>
   </div>
-  <p>Naming the four actions is what allows the rest of the profile to be justified or challenged. A reader with only one available action is not making a decision. A profile written for such a reader has no test for whether it asks for the right things.</p>
-  <p>The baseline has twenty-three rules, of three kinds. Product rules constrain the document as a whole. Interface rules constrain each interface. Reference rules constrain the pointers the document carries to context it does not contain.</p>
+  <p>Because the four actions are named, a reviewer can ask of each rule which action it supports. A reader with only one available action is not making a decision. A profile written for such a reader has no test for whether it asks for the right things.</p>
+  <p>The baseline has twenty-seven rules, of three kinds. Product rules constrain the document as a whole. Interface rules constrain each interface. Reference rules constrain the pointers the document carries to context it does not contain.</p>
 
   <h3>Product rules: constraints on the set of interfaces</h3>
   <table>
@@ -107,13 +107,17 @@ not declared  the Admin REST API and Admin Console
       <tr><td>I6</td><td><code>endpointRoles</code></td><td><span class="must">MUST</span></td><td>Who is at each end, so the interface can be located in a topology</td></tr>
       <tr><td>I7</td><td><code>interfaceType</code></td><td><span class="must">MUST</span></td><td>One of five values, among them service, management and interconnect. P2 is checked against this</td></tr>
       <tr><td>I8</td><td><code>lifecycleStage</code></td><td><span class="must">MUST</span></td><td>Whether the value was implemented, configured or observed, which is how much weight the reader should give it. It must agree with the stage the document declares under P6. The baseline does not accept <code>intended</code></td></tr>
-      <tr><td>I9</td><td><code>implementingLibrary</code></td><td><span class="must">MUST</span></td><td>Which library implements it, so an advisory against that library can be matched. This is the only rule in the profile that a producer may answer by withholding the value</td></tr>
+      <tr><td>I9</td><td><code>implementingLibrary</code></td><td><span class="must">MUST</span></td><td>Which library implements it, so an advisory against that library can be matched. This is the only MUST rule in the profile that a producer may answer by withholding the value</td></tr>
       <tr><td>I10</td><td><code>keyWrapping</code></td><td><span class="must">MUST</span></td><td>On a storage interface: how stored keys are protected. Keycloak stores its realm key material in the database in plaintext</td></tr>
       <tr><td>I11</td><td><code>defaultState</code></td><td><span class="should">SHOULD</span></td><td>At <code>implemented</code>: whether the interface is enabled or disabled as shipped. Keycloak's plaintext HTTP listener is disabled by default</td></tr>
+      <tr><td>I12</td><td><code>intrinsicData</code></td><td><span class="may">MAY</span></td><td>Which data the interface carries for the product's own operation, such as credentials or configuration</td></tr>
+      <tr><td>I13</td><td><code>credentialLifetime</code></td><td><span class="may">MAY</span></td><td>How long a credential, key or token that the interface carries stays valid</td></tr>
+      <tr><td>I14</td><td><code>terminatedBy</code></td><td><span class="may">MAY</span></td><td>What terminates the interface's cryptography: the product itself, or another component such as an ingress</td></tr>
+      <tr><td>I15</td><td><code>integrityProtection</code></td><td><span class="may">MAY</span></td><td>On a storage interface: how the stored content is protected against unauthorised change</td></tr>
     </tbody>
   </table>
   </div>
-  <p>Some products do not fix a value themselves. Keycloak does not choose its server certificate; the operator does. For this reason I3 to I5 accept a literal value in place of an algorithm. <code>none</code> means that no algorithm does this job, and it is accepted at any stage. <code>deployment-defined</code> means that the operator chooses. <code>peer-defined</code> means that the other endpoint decides, or that the value is negotiated with it, as on the connection Keycloak opens to its database. These two literals are accepted only at <code>implemented</code>, because a deployment record knows the answer. The reason is simple: a rule that no honest subject can satisfy is wrong, not strict.</p>
+  <p>Some products do not fix a value themselves. Keycloak does not choose its server certificate; the operator does. For this reason I3 to I5 accept a literal value in place of an algorithm. <code>none</code> means that no algorithm does this job, and it is accepted at any stage. <code>deployment-defined</code> means that the operator chooses. <code>peer-defined</code> means that the other endpoint decides, or that the value is negotiated with it, as on the connection Keycloak opens to its database. These two literals are accepted only at <code>implemented</code>, because a deployment record knows the answer. A supplier may not know it. If the rule accepted only an algorithm name, that supplier could not meet the rule truthfully.</p>
 
   <h3>Reference rules: pointers to context</h3>
   <p>A CBOM does not carry everything a reader needs. It points to some things instead: the software bill of materials, the vendor's vulnerability statements, the advisory feed. The reference rules require those pointers. The validator checks the pointer and never the target. See <a href="context.html">Context Pointers</a>.</p>
@@ -130,10 +134,10 @@ not declared  the Admin REST API and Admin Console
     </tbody>
   </table>
   </div>
-  <p>Twenty-three rules is the entire profile. It is short on purpose. It names the minimum needed to support one decision and then stops. Because the profile is short, a vendor can satisfy it and a buyer can insist on it.</p>
+  <p>These twenty-seven rules are the entire profile. They ask for the minimum needed to support one decision. Because the profile is short, a vendor can satisfy it and a buyer can insist on it.</p>
 
   <h3>What the profile does not say</h3>
-  <p>No rule asks whether the cryptography is any good. Whether a product is post-quantum ready is not a fact about the product. It is a judgement made against criteria that change over time, and it is kept outside the document, in versioned <a href="policy-evaluation.html">policy</a>. The CBOM carries the facts. The policy reaches the verdict. The verdict is dated so that a reader can tell which criteria produced it.</p>
+  <p>No rule asks whether the cryptography is any good. Whether a product is post-quantum ready is not a fact about the product. It is a judgement made against criteria that change over time, and it is kept outside the document, in versioned <a href="policy-evaluation.html">policy</a>. The CBOM states the facts. A policy is then applied to them, and the result carries a date, so that a reader can tell which version of the policy was used.</p>
 
   <h2>Evaluating two documents against the profile</h2>
   <p>Document A is the one above, published as <a href="examples/cbom-keycloak-product-fail-P2.cdx.json"><code>cbom-keycloak-product-fail-P2.cdx.json</code></a>. Document B is the vendor's full build record, <a href="examples/cbom-keycloak-product.cdx.json"><code>cbom-keycloak-product.cdx.json</code></a>. It declares all thirteen interfaces, including the Admin REST API and the management listener.</p>
@@ -146,13 +150,13 @@ not declared  the Admin REST API and Admin Console
       <tr><td>P3 &nbsp;the subject is identified</td><td><span class="pass">passes</span></td><td><span class="pass">passes</span></td></tr>
       <tr><td>P4 &nbsp;the interface list states its completeness</td><td><span class="pass">passes</span></td><td><span class="pass">passes</span></td></tr>
       <tr><td>P5, P6 &nbsp;subject type and one lifecycle stage</td><td><span class="pass">passes</span></td><td><span class="pass">passes</span></td></tr>
-      <tr><td>I1 to I11 &nbsp;on every declared interface</td><td><span class="pass">passes</span> (11 interfaces)</td><td><span class="pass">passes</span> (13 interfaces)</td></tr>
+      <tr><td>I1 to I15 &nbsp;on every declared interface</td><td><span class="pass">passes</span> (11 interfaces)</td><td><span class="pass">passes</span> (13 interfaces)</td></tr>
       <tr><td>R1 to R6 &nbsp;pointers to context</td><td><span class="pass">passes</span></td><td><span class="pass">passes</span></td></tr>
       <tr><td><strong>Verdict</strong></td><td><strong>does not conform</strong></td><td><strong>conforms</strong></td></tr>
     </tbody>
   </table>
   </div>
-  <div class="banner">Document A contains no false statement, and every attribute it does carry is correct. It fails because conformance is measured against what a decision needs, not against whether the statements are true. A profile exists to catch exactly this failure: an accurate document that omits the one thing its reader needs. No check based on the format alone can find it.</div>
+  <div class="banner">Document A contains no false statement, and every attribute it does carry is correct. It fails because conformance is measured against what a decision needs, not against whether the statements are true. A profile exists to catch this failure: an accurate document that omits the one thing its reader needs. No check based on the format alone can find it.</div>
   <p>The <a href="demo.html">Demo</a> shows the reports the reference validator produced for both records, and for the other Keycloak records: the four disclosure outcomes, a design record, the deployment records and the CycloneDX 1.7 legacy form.</p>
 
   <h2>The four disclosure outcomes</h2>
@@ -175,11 +179,11 @@ not declared  the Admin REST API and Admin Console
   <p>Everything above can be understood without the rest of the documentation. The other sections expand on it.</p>
   <div class="cards">
     <a class="card" href="demo.html"><div class="num">interactive</div><h3>Demo</h3><p>Read the validator's reports for the Keycloak records, rule by rule, including the four disclosure outcomes and the deployment joins.</p></a>
-    <a class="card" href="index.html"><div class="num">map</div><h3>Overview</h3><p>What each section covers, and two suggested routes through the material, depending on why you are reading.</p></a>
+    <a class="card" href="index.html"><div class="num">map</div><h3>Overview</h3><p>What each section covers, and three suggested routes through the material, one for each kind of reader.</p></a>
     <a class="card" href="challenges.html"><div class="num">background</div><h3>Challenges</h3><p>Why CBOMs behave the way Document A did, and what SBOM adoption already established about it.</p></a>
     <a class="card" href="method.html"><div class="num">procedure</div><h3>Method</h3><p>The twelve steps for defining a profile, if you are here to write one rather than to read one.</p></a>
   </div>
-  <p><a href="terms.html">Terms</a> is a glossary and sits in the Reference group. Use it to look up an unfamiliar word. It is not intended to be read first.</p>
+  <p><a href="terms.html">Terms</a> is a glossary. Use it to look up an unfamiliar word.</p>
 
   <p style="font-size:13px;color:var(--muted)">The methodology works a single example all the way through: Keycloak 26.7.3, expressed in CycloneDX 2.0, with a CycloneDX 1.7 legacy form. The material is a draft for comment from the PKIC CBOM Profiles Working Group. Its positions are settled provisionally and can be reopened.</p>
 
