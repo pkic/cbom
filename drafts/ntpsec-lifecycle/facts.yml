@@ -1,0 +1,571 @@
+# NTPsec 1.2.6 at three lifecycle stages. drafts/real-example-kit/build.py writes the records in examples/
+# from this file and from evidence/. The product facts come from the public source at tag NTPsec_1_2_6.
+#
+#   python3 drafts/real-example-kit/build.py drafts/ntpsec-lifecycle
+
+written: "2026-12-31T07:00:00Z"
+
+author:
+  name: BeatQuantum Limited
+  url: https://beatquantum.com
+
+lists:
+  # An OpenSSL 3.5.10 default build. The lab negotiated the eight groups that the default server permits, and signed
+  # with ecdsa_secp256r1_sha256. A separate case negotiated MLKEM768.
+  groups: &openssl-groups
+    [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM512, MLKEM768, MLKEM1024, x25519,
+     secp256r1, secp384r1, secp521r1, x448, ffdhe2048, ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192]
+  signatures: &openssl-signatures
+    [ecdsa_secp256r1_sha256, ecdsa_secp384r1_sha384, ecdsa_secp521r1_sha512, ed25519, rsa_pss_rsae_sha256,
+     rsa_pss_rsae_sha384, rsa_pss_rsae_sha512, mldsa44, mldsa65, mldsa87]
+  aeads: &aeads [AES-SIV-CMAC-256, AES-SIV-CMAC-384, AES-SIV-CMAC-512]
+  macs: &macs
+    [AES-128-CMAC, AES-192-CMAC, AES-256-CMAC, "HMAC with a digest of OpenSSL, cut to 20 bytes",
+     "digest of the key and the packet, such as SHA-1 or MD5"]
+
+product:
+  id: ntpsec
+  name: NTPsec
+  version: "1.2.6"
+  purl: &product pkg:gitlab/ntpsec/ntpsec@NTPsec_1_2_6
+  description: >-
+    The NTPsec time daemon ntpd, as a server and as a client, built from the source release with OpenSSL 3.5.10 and
+    without reference clocks. Described by BeatQuantum Limited from the public source, not by the NTPsec project.
+  supplier:
+    name: NTPsec project
+    url: https://www.ntpsec.org
+  subject:
+    coverage: all
+    productCertificationScheme: none
+    absent:vulnerability-statements: not-published
+    absent:support-lifecycle: not-published
+    absent:roadmap: not-published
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. NTPsec 1.2.6 built with OpenSSL 3.5.10. Real values from the
+    public source at tag NTPsec_1_2_6, partly confirmed in a lab. Not reviewed by the NTPsec project. Network Time
+    Security uses two protocols: a TLS handshake that sets up keys, and time packets that those keys protect.
+
+library:
+  id: openssl
+  name: OpenSSL
+  version: "3.5.10"
+  purl: &library pkg:generic/openssl@3.5.10
+  provides: [svc-ntske, int-ntske]
+
+interface-defaults:
+  executionEnvironment: software
+  moduleValidationScheme: none
+  certificationImpact: not-applicable
+
+interfaces:
+
+  svc-ntske:
+    name: NTS key establishment, server side (TCP 4460)
+    type: service
+    protocol: TLS
+    protocolVersion: "1.3"
+    endpointRole:client: endpoint:nts-client
+    endpointRole:server: endpoint:ntpd
+    keyExchange: [X25519MLKEM768, x25519]
+    encryption: AES-256-GCM
+    authentication: deployment-defined
+    protocolVersionsSupported: "1.3"
+    keyExchangeSupported: *openssl-groups
+    authenticationSupported: *openssl-signatures
+    algorithmSelection: >-
+      nts tlsecdhcurves, nts tlsciphersuites, nts mintls and nts maxtls in ntp.conf. The certificate in nts cert decides
+      the signature.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        Without nts tlsecdhcurves, NTPsec sets no group list, so the default of OpenSSL applies. In OpenSSL 3.5 that
+        default starts with X25519MLKEM768.
+      - >-
+        nts tlsecdhcurves with classical groups only, such as X25519:prime256v1, switches the hybrid group off. The line
+        applies to the server and to the client of the same ntpd.
+      - >-
+        nts tlsecdhcurves X25519MLKEM768 refuses a client without the hybrid group. That client then gets no keys, and
+        no protected time.
+      - >-
+        nts tlsecdhcurves MLKEM768 also refuses an NTPsec client with default settings, because the default groups of
+        OpenSSL 3.5 do not include a pure ML-KEM group. Such a client needs MLKEM768 in its own nts tlsecdhcurves line.
+      - >-
+        The log line of a session names the TLS version and the cipher suite, but not the key exchange group
+        (NTPsec issue 908).
+      - >-
+        Without an ntskelog statistics file, the log reports a refused TLS handshake as OK (NTPsec issue 914). The
+        counters of ntpq -c ntsinfo and the ntskelog file are right.
+      - >-
+        The handshake sets up the keys of svc-ntp-nts, so a recorded handshake with a classical group puts those keys at
+        risk from a later quantum computer.
+    keysStoredIn: sto-serverkey
+    trustServiceDependencies: [certificate-authority, random-bit-generator]
+    terminatedBy: workload
+    capable: tls
+    defaultState: disabled
+    uses: [sto-serverkey, sto-cookiekeys]
+    guidance:
+      url: https://docs.ntpsec.org/latest/NTS-QuickStart.html
+      comment: How to switch NTS on, for a server and for a client.
+
+  svc-ntp-nts:
+    name: Time packets protected by NTS, server side (UDP 123)
+    type: service
+    protocol: NTP
+    protocolVersion: "4"
+    endpointRole:client: endpoint:nts-client
+    endpointRole:server: endpoint:ntpd
+    keyExchange: none
+    encryption: AES-SIV-CMAC-256
+    authentication: AES-SIV-CMAC-256
+    implementingLibrary: *product
+    protocolVersionsSupported: "4"
+    keyExchangeSupported: none
+    authenticationSupported: *aeads
+    algorithmSelection: >-
+      The client offers a list during the key establishment, and the server takes the first entry that it supports. nts
+      aead in ntp.conf sets what this ntpd asks for as a client.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        The keys come from the TLS handshake of svc-ntske, by the exporter of TLS 1.3 (RFC 8915, 5.1). This interface has
+        no key exchange of its own.
+      - >-
+        The time itself is authenticated, not encrypted. Only the new cookies in an answer are encrypted.
+      - >-
+        The length of the cookie shows an observer which AEAD is in use: 104, 136 or 168 bytes.
+      - NTPsec implements AES-SIV itself (libaes_siv) with the AES and CMAC of OpenSSL.
+    keysStoredIn: sto-cookiekeys
+    trustServiceDependencies: random-bit-generator
+    terminatedBy: workload
+    capable:
+      encryption: no-change-needed
+      entity-authentication: no-change-needed
+      data-integrity: no-change-needed
+    defaultState: disabled
+    uses: [svc-ntske, sto-cookiekeys]
+    guidance:
+      url: https://docs.ntpsec.org/latest/ntp_conf.html
+      comment: The nts options, aead among them.
+
+  svc-ntp-mac:
+    name: Time packets with a message authentication code, server and client side (UDP 123)
+    type: service
+    protocol: NTP
+    protocolVersion: "4"
+    endpointRole:client: endpoint:ntp-client
+    endpointRole:server: endpoint:ntpd
+    keyExchange: none
+    encryption: none
+    authentication: deployment-defined
+    implementingLibrary: *library
+    protocolVersionsSupported: ["3", "4"]
+    keyExchangeSupported: none
+    authenticationSupported: *macs
+    algorithmSelection: The type of each key in the file named by keys. ntpkeygen makes AES keys only.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - Both sides need the same key, which the operator distributes by other means.
+      - A key can still have the type MD5 or SHA-1. RFC 8573 replaces MD5 with AES-CMAC.
+    keysStoredIn: sto-symkeys
+    trustServiceDependencies: none
+    terminatedBy: workload
+    capable:
+      entity-authentication: no-change-needed
+      data-integrity: no-change-needed
+    defaultState: disabled
+    uses: [sto-symkeys]
+    guidance:
+      url: https://docs.ntpsec.org/latest/ntp_keys.html
+      comment: The format of the key file and the key types.
+
+  svc-ntp-plain:
+    name: Time packets without authentication, server and client side (UDP 123)
+    type: service
+    protocol: NTP
+    protocolVersion: "4"
+    endpointRole:client: endpoint:ntp-client
+    endpointRole:server: endpoint:ntpd
+    keyExchange: none
+    encryption: none
+    authentication: none
+    implementingLibrary: *product
+    protocolVersionsSupported: ["1", "2", "3", "4"]
+    keyExchangeSupported: none
+    authenticationSupported: none
+    algorithmSelection: The server and pool lines of ntp.conf. A line without nts or key uses no authentication.
+    enablementMethod: not-available
+    transitionMode: side-by-side
+    integrationConstraints: >-
+      A server with NTS still answers clients that do not use it, unless a restrict line stops this. Protecting the traffic
+      means using svc-ntp-nts.
+    keysStoredIn: none
+    trustServiceDependencies: none
+    terminatedBy: none
+    capable:
+      entity-authentication: not-planned
+      data-integrity: not-planned
+    defaultState: enabled
+
+  int-ntske:
+    name: NTS key establishment, client side
+    type: interconnect
+    protocol: TLS
+    protocolVersion: "1.3"
+    endpointRole:client: endpoint:ntpd
+    endpointRole:server: endpoint:nts-server
+    keyExchange: peer-defined
+    encryption: peer-defined
+    authentication: peer-defined
+    protocolVersionsSupported: "1.3"
+    keyExchangeSupported: *openssl-groups
+    authenticationSupported: *openssl-signatures
+    algorithmSelection: >-
+      The nts lines of ntp.conf, the same as for svc-ntske. Without them, the client offers the defaults of OpenSSL,
+      X25519MLKEM768 first.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        The client verifies the certificate of the server, with the root certificates of the system or those of the ca
+        option. The noval option switches this off.
+      - The log of the client does not name the key exchange group either (NTPsec issue 908).
+    keysStoredIn: none
+    trustServiceDependencies: [certificate-authority, random-bit-generator]
+    terminatedBy: workload
+    capable: tls
+    defaultState: disabled
+    guidance:
+      url: https://docs.ntpsec.org/latest/NTS-QuickStart.html
+      comment: The nts option of a server line.
+
+  int-ntp-nts:
+    name: Time packets protected by NTS, client side
+    type: interconnect
+    protocol: NTP
+    protocolVersion: "4"
+    endpointRole:client: endpoint:ntpd
+    endpointRole:server: endpoint:nts-server
+    keyExchange: none
+    encryption: peer-defined
+    authentication: peer-defined
+    implementingLibrary: *product
+    protocolVersionsSupported: "4"
+    keyExchangeSupported: none
+    authenticationSupported: *aeads
+    algorithmSelection: >-
+      nts aead, or the aead option of a server line. The default request is AES-SIV-CMAC-256.
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints: The keys come from the TLS handshake of int-ntske. They stay in memory.
+    keysStoredIn: product-managed
+    trustServiceDependencies: random-bit-generator
+    terminatedBy: workload
+    capable:
+      encryption: no-change-needed
+      entity-authentication: no-change-needed
+      data-integrity: no-change-needed
+    defaultState: disabled
+    uses: [int-ntske]
+
+  mgmt-control:
+    name: Control messages of ntpq (NTP mode 6, UDP 123)
+    type: management
+    protocol: NTP
+    protocolVersion: "2"
+    endpointRole:administrator: endpoint:ntpq
+    endpointRole:server: endpoint:ntpd
+    keyExchange: none
+    encryption: none
+    authentication: deployment-defined
+    implementingLibrary: *library
+    protocolVersionsSupported: ["1", "2", "3", "4"]
+    keyExchangeSupported: none
+    authenticationSupported: *macs
+    algorithmSelection: controlkey names the key, and its type in the key file decides the algorithm.
+    managesKeys: "no"
+    enablementMethod: already-enabled
+    transitionMode: side-by-side
+    integrationConstraints:
+      - >-
+        Most requests that read the state of the daemon need no authentication. Changing its configuration needs a message
+        authentication code with the controlkey.
+      - ntpq of this release sends version 2. ntpd accepts versions 1 to 4.
+      - >-
+        The traffic is not encrypted. The example configuration of the release permits these messages from the same machine
+        only (restrict default noquery).
+    keysStoredIn: sto-symkeys
+    trustServiceDependencies: none
+    terminatedBy: workload
+    capable:
+      encryption: not-planned
+      entity-authentication: no-change-needed
+      data-integrity: no-change-needed
+    defaultState: enabled
+    uses: [sto-symkeys]
+    guidance:
+      url: https://docs.ntpsec.org/latest/access.html
+      comment: The restrict lines that decide who may send these messages.
+
+  sto-serverkey:
+    name: Private key of the NTS server certificate (nts key)
+    type: storage
+    encryption: none
+    keyWrapping: none
+    keyWrappingSupported: none
+    implementingLibrary: *library
+    algorithmSelection: The operator chooses the key type. ntp.conf has no option for a passphrase.
+    enablementMethod: not-available
+    transitionMode: unknown
+    keysStoredIn: out-of-band
+    trustServiceDependencies: none
+    capable:
+      encryption: not-planned
+      data-integrity: not-planned
+      key-protection: not-planned
+    defaultState: disabled
+    guidance:
+      url: https://docs.ntpsec.org/latest/NTS-QuickStart.html
+      comment: Where the server certificate and its key are configured.
+
+  sto-cookiekeys:
+    name: Keys that encrypt the NTS cookies (nts cookie, by default /var/lib/ntp/nts-keys)
+    type: storage
+    encryption: none
+    keyWrapping: none
+    keyWrappingSupported: none
+    implementingLibrary: *product
+    algorithmSelection: >-
+      Fixed at AES-SIV-CMAC-256 for a new file. An operator can change the key length in the file to use 384 or 512.
+    enablementMethod: not-available
+    transitionMode: unknown
+    integrationConstraints:
+      - >-
+        The server keeps no state for a client. It puts the keys of the session into a cookie, encrypts it with AES-SIV,
+        and the client sends it back.
+      - >-
+        ntpd makes a new key every day and keeps the last ten. Whoever has this file can read the session keys in the
+        cookies of about ten days, whatever key exchange group the client used.
+      - ntpd writes the file in clear, readable by its owner only.
+    keysStoredIn: product-managed
+    trustServiceDependencies: random-bit-generator
+    capable:
+      encryption: not-planned
+      data-integrity: not-planned
+      key-protection: not-planned
+    defaultState: disabled
+
+  sto-symkeys:
+    name: Shared keys for message authentication codes (keys)
+    type: storage
+    encryption: none
+    keyWrapping: none
+    keyWrappingSupported: none
+    implementingLibrary: *product
+    algorithmSelection: Not applicable. The file is plain text.
+    enablementMethod: not-available
+    transitionMode: unknown
+    keysStoredIn: out-of-band
+    trustServiceDependencies: none
+    capable:
+      encryption: not-planned
+      data-integrity: not-planned
+      key-protection: not-planned
+    defaultState: disabled
+    guidance:
+      url: https://docs.ntpsec.org/latest/ntp_keys.html
+      comment: The key file.
+
+references:
+  - type: advisories
+    url: https://www.ntpsec.org/security.html
+    context: advisories
+    comment: Security page of the NTPsec project.
+  - type: security-contact
+    url: https://www.ntpsec.org/security.html
+    context: security-contact
+    comment: How to report a security problem.
+
+# ---------------------------------------------------------------------- the lab server
+deployment:
+  id: ntpsec-lab
+  name: NTPsec lab server of BeatQuantum
+  description: >-
+    NTPsec 1.2.6 with OpenSSL 3.5.10 on Debian 13, built and run by the scripts in lab/. Configuration: ${title}. It
+    holds no real data and is not a BeatQuantum service.
+  tag: tag:beatquantum.com,2026:cbom-lab/ntpsec
+
+evidence:
+  lab: ${name}           # evidence/<configuration>.json, from lab/run_lab.sh
+
+configurations:
+  default:
+    title: no nts tlsecdhcurves line, so the default of OpenSSL applies
+    default-client: negotiated ${lab.passiveCapture.0.group}
+    effect: The server prefers X25519MLKEM768, and still accepts clients that have classical groups only.
+    x25519-only: negotiated x25519 and then received protected time
+  classical-only:
+    title: nts tlsecdhcurves X25519:prime256v1
+    default-client: negotiated ${lab.passiveCapture.0.group}
+    effect: The server does not permit X25519MLKEM768. A client that offers only this group cannot connect.
+    x25519-only: negotiated x25519 and then received protected time
+  hybrid-only:
+    title: nts tlsecdhcurves X25519MLKEM768
+    default-client: negotiated ${lab.passiveCapture.0.group}
+    effect: The server requires X25519MLKEM768. A client without it gets no keys, and so no protected time.
+    x25519-only: was refused (alert ${lab.passiveCapture.2.alert}) and sent no time request
+  mlkem768-only:
+    title: nts tlsecdhcurves MLKEM768
+    default-client: was refused (alert ${lab.passiveCapture.0.alert}) and sent no time request
+    effect: >-
+      The server requires MLKEM768 without a classical group beside it. An NTPsec client with default settings is refused,
+      and needs MLKEM768 in its own nts tlsecdhcurves line.
+    x25519-only: was refused (alert ${lab.passiveCapture.2.alert}) and sent no time request
+
+configured:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'configured'. A real lab server: ${title}. The groups and cipher suites were
+    confirmed one at a time. No symmetric keys and no upstream servers are configured.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "The setting and what the server accepted: evidence/${name}.json. lab/run_lab.sh holds the full configuration."
+  provides: [svc-ntske]
+  interfaces:
+    svc-ntske:
+      name: NTS key establishment on ntp.lab.internal:4460
+      type: service
+      protocol: TLS
+      protocolVersion: ${lab.acceptedVersions}
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:ntpd
+      keyExchange: ${lab.acceptedGroups | groups}
+      encryption: ${lab.acceptedCipherSuites | ciphers}
+      authentication: ${lab.serverSignature}
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-serverkey
+      integrationConstraints: ["${effect}"]
+      terminatedBy: workload
+    svc-ntp-nts:
+      name: Protected time on ntp.lab.internal:123
+      type: service
+      protocol: NTP
+      protocolVersion: "4"
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:ntpd
+      keyExchange: none
+      encryption: *aeads
+      authentication: *aeads
+      implementingLibrary: *product
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: sto-cookiekeys
+      integrationConstraints:
+        - The keys come from svc-ntske, so the key exchange group there decides how well they are protected.
+        - The server took the first AEAD of the client's list that it supports. All three were confirmed.
+      terminatedBy: workload
+    svc-ntp-plain:
+      name: Time without authentication on ntp.lab.internal:123
+      type: service
+      protocol: NTP
+      protocolVersion: "4"
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:ntpd
+      keyExchange: none
+      encryption: none
+      authentication: none
+      implementingLibrary: *product
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: none
+      integrationConstraints: No restrict line stops clients that do not use NTS.
+      terminatedBy: none
+    mgmt-control:
+      name: Control messages of ntpq
+      type: management
+      protocol: NTP
+      protocolVersion: "2"
+      endpointRole:administrator: endpoint:ntpq
+      endpointRole:server: endpoint:ntpd
+      keyExchange: none
+      encryption: none
+      authentication: none
+      implementingLibrary: *product
+      managesKeys: "no"
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      keysStoredIn: none
+      integrationConstraints: No controlkey is set, so ntpq can only read.
+      terminatedBy: workload
+    sto-serverkey:
+      name: Key file of the server certificate
+      type: storage
+      encryption: none
+      keyWrapping: none
+      implementingLibrary: *library
+      correspondsTo: product
+    sto-cookiekeys:
+      name: File with the cookie keys
+      type: storage
+      encryption: none
+      keyWrapping: none
+      implementingLibrary: *product
+      correspondsTo: product
+
+observed:
+  comment: >-
+    DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The same lab server, seen from the network: ${title}. The key exchange
+    groups, the cipher suites and the time packets come from a packet capture. The capture cannot show the certificate in
+    TLS 1.3, so the signature algorithm comes from an active probe.
+  when: ${lab.observedAt}
+  source: lab
+  source-comment: "Each handshake and each kind of time packet in the captures: evidence/${name}.json."
+  subject:
+    absent:management-interface: not-reached
+  interfaces:
+    svc-ntske:
+      name: NTS key establishment on ntp.lab.internal:4460
+      type: service
+      protocol: TLS
+      protocolVersion: ${lab | seen-versions}
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:ntpd
+      keyExchange: ${lab | seen-groups}
+      encryption: ${lab | seen-ciphers}
+      authentication: ${lab.serverSignature}
+      implementingLibrary: *library
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      observationMethod: [passive-sensor, active-probe]
+      observedAt: ${lab.observedAt}
+      integrationConstraints:
+        - An ntpd client with default settings offered X25519MLKEM768 first and ${default-client}.
+        - An ntpd client that offered x25519 only ${x25519-only}.
+        - An ntpd client that added MLKEM768 to its groups negotiated ${lab.passiveCapture.3.group}.
+        - Every connection came from a test client. The evidence states what each one offered.
+      terminatedBy: workload
+    svc-ntp-nts:
+      name: Protected time on ntp.lab.internal:123
+      type: service
+      protocol: NTP
+      protocolVersion: "4"
+      endpointRole:client: endpoint:lab-client
+      endpointRole:server: endpoint:ntpd
+      keyExchange: none
+      encryption: ${lab.timePackets | each cookieAead}
+      authentication: ${lab.timePackets | each cookieAead}
+      implementingLibrary: *product
+      correspondsTo: product
+      connectsTo: peer-not-recorded
+      observationMethod: [passive-sensor, active-probe]
+      observedAt: ${lab.observedAt}
+      integrationConstraints:
+        - The AEAD follows from the length of the cookie. It agrees with the log of each client.
+        - >-
+          The server answered an unchanged copy of a request, and did not answer a copy with one bit changed in the time
+          stamp, the authenticator or the cookie.
+        - Nothing in these packets shows which key exchange group protected their keys.
+      terminatedBy: workload
