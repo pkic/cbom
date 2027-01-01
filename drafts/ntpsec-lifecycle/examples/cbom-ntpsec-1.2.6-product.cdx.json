@@ -1,0 +1,1810 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'implemented'. NTPsec 1.2.6 built with OpenSSL 3.5.10. Real values from the public source at tag NTPsec_1_2_6, partly confirmed in a lab. Not reviewed by the NTPsec project. Network Time Security uses two protocols: a TLS handshake that sets up keys, and time packets that those keys protect.",
+  "serialNumber": "urn:uuid:b6499ec3-535f-5a71-8f25-fae9674addc2",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-31T07:00:00Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "supplier": {
+      "name": "BeatQuantum Limited",
+      "url": [
+        "https://beatquantum.com"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "app:ntpsec",
+        "name": "NTPsec",
+        "version": "1.2.6",
+        "description": "The NTPsec time daemon ntpd, as a server and as a client, built from the source release with OpenSSL 3.5.10 and without reference clocks. Described by BeatQuantum Limited from the public source, not by the NTPsec project.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "product"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "all"
+          },
+          {
+            "name": "pkic:profile:productCertificationScheme",
+            "value": "none"
+          },
+          {
+            "name": "pkic:profile:absent:vulnerability-statements",
+            "value": "not-published"
+          },
+          {
+            "name": "pkic:profile:absent:support-lifecycle",
+            "value": "not-published"
+          },
+          {
+            "name": "pkic:profile:absent:roadmap",
+            "value": "not-published"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": "purl",
+                "value": "pkg:gitlab/ntpsec/ntpsec@NTPsec_1_2_6"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "BeatQuantum Limited",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://beatquantum.com"
+                }
+              ]
+            }
+          },
+          {
+            "bom-ref": "party:supplier",
+            "roles": [
+              {
+                "role": "supplier"
+              }
+            ],
+            "organization": {
+              "name": "NTPsec project",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://www.ntpsec.org"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "lib:openssl",
+          "name": "OpenSSL",
+          "version": "3.5.10",
+          "identifiers": [
+            {
+              "party": "party:document-author",
+              "identities": [
+                {
+                  "scheme": "purl",
+                  "value": "pkg:generic/openssl@3.5.10"
+                }
+              ]
+            }
+          ],
+          "properties": [
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "available"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:validatedModeAvailability",
+              "value": "no-validated-mode"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-ntske",
+          "name": "NTS key establishment, server side (TCP 4460)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:nts-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP256r1MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP384r1MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x448"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe2048"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe3072"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe4096"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe6144"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe8192"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp384r1_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp521r1_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa44"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa65"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa87"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "nts tlsecdhcurves, nts tlsciphersuites, nts mintls and nts maxtls in ntp.conf. The certificate in nts cert decides the signature."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Without nts tlsecdhcurves, NTPsec sets no group list, so the default of OpenSSL applies. In OpenSSL 3.5 that default starts with X25519MLKEM768."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "nts tlsecdhcurves with classical groups only, such as X25519:prime256v1, switches the hybrid group off. The line applies to the server and to the client of the same ntpd."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "nts tlsecdhcurves X25519MLKEM768 refuses a client without the hybrid group. That client then gets no keys, and no protected time."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "nts tlsecdhcurves MLKEM768 also refuses an NTPsec client with default settings, because the default groups of OpenSSL 3.5 do not include a pure ML-KEM group. Such a client needs MLKEM768 in its own nts tlsecdhcurves line."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The log line of a session names the TLS version and the cipher suite, but not the key exchange group (NTPsec issue 908)."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Without an ntskelog statistics file, the log reports a refused TLS handshake as OK (NTPsec issue 914). The counters of ntpq -c ntsinfo and the ntskelog file are right."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The handshake sets up the keys of svc-ntp-nts, so a recorded handshake with a classical group puts those keys at risk from a later quantum computer."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-serverkey"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "certificate-authority"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.ntpsec.org/latest/NTS-QuickStart.html",
+              "comment": "How to switch NTS on, for a server and for a client.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-ntp-nts",
+          "name": "Time packets protected by NTS, server side (UDP 123)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "NTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:nts-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-SIV-CMAC-256"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "AES-SIV-CMAC-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:gitlab/ntpsec/ntpsec@NTPsec_1_2_6"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-SIV-CMAC-256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-SIV-CMAC-384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-SIV-CMAC-512"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The client offers a list during the key establishment, and the server takes the first entry that it supports. nts aead in ntp.conf sets what this ntpd asks for as a client."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The keys come from the TLS handshake of svc-ntske, by the exporter of TLS 1.3 (RFC 8915, 5.1). This interface has no key exchange of its own."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The time itself is authenticated, not encrypted. Only the new cookies in an answer are encrypted."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The length of the cookie shows an observer which AEAD is in use: 104, 136 or 168 bytes."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "NTPsec implements AES-SIV itself (libaes_siv) with the AES and CMAC of OpenSSL."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-cookiekeys"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.ntpsec.org/latest/ntp_conf.html",
+              "comment": "The nts options, aead among them.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-ntp-mac",
+          "name": "Time packets with a message authentication code, server and client side (UDP 123)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "NTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:ntp-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-128-CMAC"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-192-CMAC"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-256-CMAC"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "HMAC with a digest of OpenSSL, cut to 20 bytes"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "digest of the key and the packet, such as SHA-1 or MD5"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The type of each key in the file named by keys. ntpkeygen makes AES keys only."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Both sides need the same key, which the operator distributes by other means."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "A key can still have the type MD5 or SHA-1. RFC 8573 replaces MD5 with AES-CMAC."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-symkeys"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.ntpsec.org/latest/ntp_keys.html",
+              "comment": "The format of the key file and the key types.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-ntp-plain",
+          "name": "Time packets without authentication, server and client side (UDP 123)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "NTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:ntp-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:gitlab/ntpsec/ntpsec@NTPsec_1_2_6"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "2"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The server and pool lines of ntp.conf. A line without nts or key uses no authentication."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "A server with NTS still answers clients that do not use it, unless a restrict line stops this. Protecting the traffic means using svc-ntp-nts."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "int-ntske",
+          "name": "NTS key establishment, client side",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "interconnect"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:nts-server"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "X25519MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP256r1MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "SecP384r1MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM512"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM768"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "MLKEM1024"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x25519"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp256r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp384r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "secp521r1"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "x448"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe2048"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe3072"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe4096"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe6144"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "ffdhe8192"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp384r1_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ecdsa_secp521r1_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "ed25519"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "rsa_pss_rsae_sha512"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa44"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa65"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "mldsa87"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The nts lines of ntp.conf, the same as for svc-ntske. Without them, the client offers the defaults of OpenSSL, X25519MLKEM768 first."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The client verifies the certificate of the server, with the root certificates of the system or those of the ca option. The noval option switches this off."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The log of the client does not name the key exchange group either (NTPsec issue 908)."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "certificate-authority"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.ntpsec.org/latest/NTS-QuickStart.html",
+              "comment": "The nts option of a server line.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "int-ntp-nts",
+          "name": "Time packets protected by NTS, client side",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "interconnect"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "NTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:nts-server"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "peer-defined"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:gitlab/ntpsec/ntpsec@NTPsec_1_2_6"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-SIV-CMAC-256"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-SIV-CMAC-384"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-SIV-CMAC-512"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "nts aead, or the aead option of a server line. The default request is AES-SIV-CMAC-256."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "already-enabled"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "side-by-side"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The keys come from the TLS handshake of int-ntske. They stay in memory."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "product-managed"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "mgmt-control",
+          "name": "Control messages of ntpq (NTP mode 6, UDP 123)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "management"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "NTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "2"
+            },
+            {
+              "name": "pkic:profile:endpointRole:administrator",
+              "value": "endpoint:ntpq"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "deployment-defined"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "1"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "2"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "3"
+            },
+            {
+              "name": "pkic:profile:protocolVersionsSupported",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:keyExchangeSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-128-CMAC"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-192-CMAC"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "AES-256-CMAC"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "HMAC with a digest of OpenSSL, cut to 20 bytes"
+            },
+            {
+              "name": "pkic:profile:authenticationSupported",
+              "value": "digest of the key and the packet, such as SHA-1 or MD5"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "controlkey names the key, and its type in the key file decides the algorithm."
+            },
+            {
+              "name": "pkic:profile:managesKeys",
+              "value": "no"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Most requests that read the state of the daemon need no authentication. Changing its configuration needs a message authentication code with the controlkey."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ntpq of this release sends version 2. ntpd accepts versions 1 to 4."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The traffic is not encrypted. The example configuration of the release permits these messages from the same machine only (restrict default noquery)."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "sto-symkeys"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "no-change-needed"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "enabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.ntpsec.org/latest/access.html",
+              "comment": "The restrict lines that decide who may send these messages.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-serverkey",
+          "name": "Private key of the NTS server certificate (nts key)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "The operator chooses the key type. ntp.conf has no option for a passphrase."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.ntpsec.org/latest/NTS-QuickStart.html",
+              "comment": "Where the server certificate and its key are configured.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-cookiekeys",
+          "name": "Keys that encrypt the NTS cookies (nts cookie, by default /var/lib/ntp/nts-keys)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:gitlab/ntpsec/ntpsec@NTPsec_1_2_6"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "Fixed at AES-SIV-CMAC-256 for a new file. An operator can change the key length in the file to use 384 or 512."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The server keeps no state for a client. It puts the keys of the session into a cookie, encrypts it with AES-SIV, and the client sends it back."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ntpd makes a new key every day and keeps the last ten. Whoever has this file can read the session keys in the cookies of about ten days, whatever key exchange group the client used."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "ntpd writes the file in clear, readable by its owner only."
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "product-managed"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "random-bit-generator"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "sto-symkeys",
+          "name": "Shared keys for message authentication codes (keys)",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "storage"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrapping",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:keyWrappingSupported",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:gitlab/ntpsec/ntpsec@NTPsec_1_2_6"
+            },
+            {
+              "name": "pkic:profile:algorithmSelection",
+              "value": "Not applicable. The file is plain text."
+            },
+            {
+              "name": "pkic:profile:enablementMethod",
+              "value": "not-available"
+            },
+            {
+              "name": "pkic:profile:transitionMode",
+              "value": "unknown"
+            },
+            {
+              "name": "pkic:profile:keysStoredIn",
+              "value": "out-of-band"
+            },
+            {
+              "name": "pkic:profile:trustServiceDependencies",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:executionEnvironment",
+              "value": "software"
+            },
+            {
+              "name": "pkic:profile:moduleValidationScheme",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:certificationImpact",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-establishment:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:encryption:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:entity-authentication:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:data-integrity:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-derivation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:non-repudiation:capabilityStatus",
+              "value": "not-applicable"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:capabilityStatus",
+              "value": "not-planned"
+            },
+            {
+              "name": "pkic:profile:capabilityByPurpose:key-protection:blockedBy",
+              "value": "product"
+            },
+            {
+              "name": "pkic:profile:defaultState",
+              "value": "disabled"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "documentation",
+              "url": "https://docs.ntpsec.org/latest/ntp_keys.html",
+              "comment": "The key file.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "configuration-guidance"
+                },
+                {
+                  "name": "pkic:profile:accessProtocol",
+                  "value": "web-page"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:ntpsec",
+      "dependsOn": [
+        "lib:openssl",
+        "svc-ntske",
+        "svc-ntp-nts",
+        "svc-ntp-mac",
+        "svc-ntp-plain",
+        "int-ntske",
+        "int-ntp-nts",
+        "mgmt-control",
+        "sto-serverkey",
+        "sto-cookiekeys",
+        "sto-symkeys"
+      ]
+    },
+    {
+      "ref": "lib:openssl",
+      "provides": [
+        "svc-ntske",
+        "int-ntske",
+        "svc-ntp-mac",
+        "mgmt-control",
+        "sto-serverkey"
+      ]
+    },
+    {
+      "ref": "svc-ntske",
+      "dependsOn": [
+        "sto-serverkey",
+        "sto-cookiekeys"
+      ]
+    },
+    {
+      "ref": "svc-ntp-nts",
+      "dependsOn": [
+        "svc-ntske",
+        "sto-cookiekeys"
+      ]
+    },
+    {
+      "ref": "svc-ntp-mac",
+      "dependsOn": [
+        "sto-symkeys"
+      ]
+    },
+    {
+      "ref": "int-ntp-nts",
+      "dependsOn": [
+        "int-ntske"
+      ]
+    },
+    {
+      "ref": "mgmt-control",
+      "dependsOn": [
+        "sto-symkeys"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "complete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:8d988ce1-9387-518c-9732-d9f7f910bac9/1",
+      "comment": "Companion SBOM: examples/ntpsec-1.2.6-sbom.cdx.json.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "sbom"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "12bd189a0a9c9b4afdec2eb912076ab33173a5c803c2642024992365d4536c3b"
+        }
+      ]
+    },
+    {
+      "type": "advisories",
+      "url": "https://www.ntpsec.org/security.html",
+      "comment": "Security page of the NTPsec project.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "advisories"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    },
+    {
+      "type": "security-contact",
+      "url": "https://www.ntpsec.org/security.html",
+      "comment": "How to report a security problem.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "security-contact"
+        },
+        {
+          "name": "pkic:profile:accessProtocol",
+          "value": "web-page"
+        }
+      ]
+    }
+  ]
+}
