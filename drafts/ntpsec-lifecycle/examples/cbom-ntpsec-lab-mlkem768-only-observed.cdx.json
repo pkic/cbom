@@ -1,0 +1,335 @@
+{
+  "specFormat": "CycloneDX",
+  "specVersion": "2.0",
+  "$comment": "DRAFT EXAMPLE CBOM, lifecycle stage 'observed'. The same lab server, seen from the network: nts tlsecdhcurves MLKEM768. The key exchange groups, the cipher suites and the time packets come from a packet capture. The capture cannot show the certificate in TLS 1.3, so the signature algorithm comes from an active probe.",
+  "serialNumber": "urn:uuid:b83b9993-1166-50e2-ad05-f41dde3aa7aa",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-31T06:57:00Z",
+    "lifecycles": [
+      {
+        "phase": "discovery"
+      }
+    ],
+    "supplier": {
+      "name": "BeatQuantum Limited",
+      "url": [
+        "https://beatquantum.com"
+      ]
+    }
+  },
+  "inventories": [
+    {
+      "bom-ref": "inventory:subject",
+      "subject": {
+        "type": "application",
+        "bom-ref": "deployment:ntpsec-lab",
+        "name": "NTPsec lab server of BeatQuantum",
+        "description": "NTPsec 1.2.6 with OpenSSL 3.5.10 on Debian 13, built and run by the scripts in lab/. Configuration: nts tlsecdhcurves MLKEM768. It holds no real data and is not a BeatQuantum service.",
+        "properties": [
+          {
+            "name": "pkic:profile:subjectType",
+            "value": "deployment"
+          },
+          {
+            "name": "pkic:profile:coverage",
+            "value": "partial"
+          },
+          {
+            "name": "pkic:profile:absent:management-interface",
+            "value": "not-reached"
+          }
+        ],
+        "identifiers": [
+          {
+            "party": "party:document-author",
+            "identities": [
+              {
+                "scheme": {
+                  "name": "tag-uri",
+                  "description": "A tag URI (RFC 4151)."
+                },
+                "value": "tag:beatquantum.com,2026:cbom-lab/ntpsec"
+              }
+            ]
+          }
+        ],
+        "parties": [
+          {
+            "bom-ref": "party:document-author",
+            "roles": [
+              {
+                "role": "author"
+              }
+            ],
+            "organization": {
+              "name": "BeatQuantum Limited",
+              "url": [
+                {
+                  "name": "website",
+                  "url": "https://beatquantum.com"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "components": [
+        {
+          "type": "service",
+          "bom-ref": "svc-ntske",
+          "name": "NTS key establishment on ntp.lab.internal:4460",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "TLS"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "1.3"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:lab-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "MLKEM768"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-256-GCM"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "ecdsa_secp256r1_sha256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:generic/openssl@3.5.10"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:b6499ec3-535f-5a71-8f25-fae9674addc2/1#svc-ntske"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:observationMethod",
+              "value": "passive-sensor"
+            },
+            {
+              "name": "pkic:profile:observationMethod",
+              "value": "active-probe"
+            },
+            {
+              "name": "pkic:profile:observedAt",
+              "value": "2026-12-31T06:57:00Z"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "An ntpd client with default settings offered X25519MLKEM768 first and was refused (alert 40) and sent no time request."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "An ntpd client that offered x25519 only was refused (alert 40) and sent no time request."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "An ntpd client that added MLKEM768 to its groups negotiated MLKEM768."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Every connection came from a test client. The evidence states what each one offered."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "evidence",
+              "url": "https://github.com/pkic/cbom/blob/main/drafts/ntpsec-lifecycle/evidence/mlkem768-only.json",
+              "comment": "Each handshake and each kind of time packet in the captures: evidence/mlkem768-only.json.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "observation-evidence"
+                }
+              ],
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "b6d6cbefe8814446e77d8b21fc3c3a6d304fcf03d4623f4e90791bd3f18e5801"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "bom-ref": "svc-ntp-nts",
+          "name": "Protected time on ntp.lab.internal:123",
+          "properties": [
+            {
+              "name": "pkic:profile:interfaceType",
+              "value": "service"
+            },
+            {
+              "name": "pkic:profile:protocol",
+              "value": "NTP"
+            },
+            {
+              "name": "pkic:profile:protocolVersion",
+              "value": "4"
+            },
+            {
+              "name": "pkic:profile:endpointRole:client",
+              "value": "endpoint:lab-client"
+            },
+            {
+              "name": "pkic:profile:endpointRole:server",
+              "value": "endpoint:ntpd"
+            },
+            {
+              "name": "pkic:profile:keyExchange",
+              "value": "none"
+            },
+            {
+              "name": "pkic:profile:encryption",
+              "value": "AES-SIV-CMAC-256"
+            },
+            {
+              "name": "pkic:profile:authentication",
+              "value": "AES-SIV-CMAC-256"
+            },
+            {
+              "name": "pkic:profile:implementingLibrary",
+              "value": "pkg:gitlab/ntpsec/ntpsec@NTPsec_1_2_6"
+            },
+            {
+              "name": "pkic:profile:correspondsTo",
+              "value": "urn:cdx:b6499ec3-535f-5a71-8f25-fae9674addc2/1#svc-ntp-nts"
+            },
+            {
+              "name": "pkic:profile:connectsTo",
+              "value": "peer-not-recorded"
+            },
+            {
+              "name": "pkic:profile:observationMethod",
+              "value": "passive-sensor"
+            },
+            {
+              "name": "pkic:profile:observationMethod",
+              "value": "active-probe"
+            },
+            {
+              "name": "pkic:profile:observedAt",
+              "value": "2026-12-31T06:57:00Z"
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The AEAD follows from the length of the cookie. It agrees with the log of each client."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "The server answered an unchanged copy of a request, and did not answer a copy with one bit changed in the time stamp, the authenticator or the cookie."
+            },
+            {
+              "name": "pkic:profile:integrationConstraints",
+              "value": "Nothing in these packets shows which key exchange group protected their keys."
+            },
+            {
+              "name": "pkic:profile:terminatedBy",
+              "value": "workload"
+            }
+          ],
+          "externalReferences": [
+            {
+              "type": "evidence",
+              "url": "https://github.com/pkic/cbom/blob/main/drafts/ntpsec-lifecycle/evidence/mlkem768-only.json",
+              "comment": "Each handshake and each kind of time packet in the captures: evidence/mlkem768-only.json.",
+              "properties": [
+                {
+                  "name": "pkic:profile:context",
+                  "value": "observation-evidence"
+                }
+              ],
+              "hashes": [
+                {
+                  "alg": "SHA-256",
+                  "content": "b6d6cbefe8814446e77d8b21fc3c3a6d304fcf03d4623f4e90791bd3f18e5801"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "deployment:ntpsec-lab",
+      "dependsOn": [
+        "svc-ntske",
+        "svc-ntp-nts"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "kind": "components",
+      "aggregate": "incomplete",
+      "targets": [
+        "inventory:subject"
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "bom",
+      "url": "urn:cdx:b6499ec3-535f-5a71-8f25-fae9674addc2/1",
+      "comment": "The product record of the release this server runs.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d54ff91f9c7bb8cdf3c9af5f8f3d9db52f66bb4bce6891a936aff9b06a1552d6"
+        }
+      ]
+    },
+    {
+      "type": "bom",
+      "url": "urn:cdx:b67b23dc-30e1-51c3-b77b-732820947854/1",
+      "comment": "The configured record of the same configuration.",
+      "properties": [
+        {
+          "name": "pkic:profile:context",
+          "value": "cited-document"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8e6810d5584aa8a67c50bd4f9946864a1d6beaf49bc2e880f446d99b6383911d"
+        }
+      ]
+    }
+  ]
+}
